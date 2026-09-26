@@ -99,6 +99,7 @@
 /* =========================================================
    RESPONSIVIDADE — CELULAR E TABLET
    ========================================================= */
+.mobile-menu-button { display: none; }
 
 @media (max-width: 900px) {
   .sidebar {
@@ -180,7 +181,7 @@
     cursor: pointer;
   }
 
-  .mobile-menu-button { display: none; }\n\n  .mobile-menu-button {
+  .mobile-menu-button {
     display: inline-grid;
     place-items: center;
     flex: 0 0 38px;
