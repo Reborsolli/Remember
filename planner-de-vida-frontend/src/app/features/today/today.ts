@@ -502,7 +502,7 @@ export class Today {
     request.subscribe({
       next: (created: PlannerEvent) => {
         this.setUrgency(`event-${created.id}`, this.eventForm.urgency);
-        if (this.creatingRecurringMagnet) {
+        if (this.creatingRecurringMagnet || (!this.editingEvent && !this.eventForm.startTime)) {
           this.setUnscheduled(created.id, true);
         } else if (this.editingEvent && this.eventForm.startTime) {
           this.setUnscheduled(this.editingEvent.id, false);
