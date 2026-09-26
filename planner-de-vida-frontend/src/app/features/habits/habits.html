@@ -1,1 +1,46 @@
-<div class="page"><div class="heading"><div><span>PLANEJAMENTO</span><h1>Hábitos</h1><p>Crie hábitos e marque a conclusão diretamente no banco.</p></div><button (click)="add()">+ Novo hábito</button></div><div class="list">@for(h of items;track h.id){<article class="card"><div class="icon">✓</div><div><h3>{{h.name}}</h3><p>{{h.description||'Hábito ativo'}}</p></div></article>} @empty{<article class="card">Nenhum hábito.</article>}</div></div>
+<div class="page">
+  <div class="heading">
+    <div>
+      <span>PLANEJAMENTO</span>
+      <h1>Hábitos</h1>
+      <p>Marque cada hábito quando concluir. A conclusão fica salva para o dia.</p>
+    </div>
+    <button type="button" (click)="add()">+ Novo hábito</button>
+  </div>
+
+  @if (error) {
+    <div class="error">{{ error }}</div>
+  }
+
+  <div class="list">
+    @for (h of items; track h.id) {
+      <article class="card" [class.completed]="h.completed">
+        <button
+          class="habit-check"
+          type="button"
+          (click)="toggle(h)"
+          [attr.aria-label]="h.completed ? 'Desmarcar hábito' : 'Marcar hábito como concluído'"
+        >
+          {{ h.completed ? '✓' : '' }}
+        </button>
+
+        <div class="habit-content">
+          <h3 [class.done]="h.completed">{{ h.name }}</h3>
+          <p>{{ h.description || (h.completed ? 'Concluído hoje' : 'Ainda não concluído hoje') }}</p>
+        </div>
+
+        <button class="status" type="button" (click)="toggle(h)">
+          {{ h.completed ? 'Concluído' : 'Marcar' }}
+        </button>
+      </article>
+    } @empty {
+      <article class="card empty-card">
+        <div class="icon">✓</div>
+        <div>
+          <h3>Nenhum hábito</h3>
+          <p>Crie seu primeiro hábito para começar a acompanhar sua rotina.</p>
+        </div>
+      </article>
+    }
+  </div>
+</div>
