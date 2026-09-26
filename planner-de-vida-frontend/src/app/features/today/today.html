@@ -12,6 +12,77 @@
     <div class="quote">“Grandes conquistas começam<br>com pequenos passos diários.” 🌿</div>
   </section>
 
+
+  <section class="magnet-board panel">
+    <div class="board-head">
+      <div>
+        <span class="board-kicker">LOUSA DO DIA</span>
+        <h2>O que está acontecendo hoje?</h2>
+        <p>Arraste os ímãs para organizar seu presente.</p>
+      </div>
+      <button class="board-add" type="button" (click)="openNewEvent()">+ Novo ímã</button>
+    </div>
+
+    <div class="board-zones">
+      <section class="board-zone now-zone" (dragover)="allowBoardDrop($event)" (drop)="dropBoard('agora', $event)">
+        <div class="zone-head"><span>Agora</span><small>neste momento</small></div>
+        <div class="magnet-list">
+          @for (item of boardItemsFor('agora'); track item.id) {
+            <article class="magnet-card" draggable="true" (dragstart)="dragBoard(item, $event)">
+              <span class="magnet-pin">{{ item.icon }}</span>
+              <div><strong>{{ item.title }}</strong><small>{{ item.kind }}</small></div>
+            </article>
+          } @empty {
+            <div class="zone-empty">Solte aqui o que precisa da sua atenção agora.</div>
+          }
+        </div>
+      </section>
+
+      <section class="board-zone next-zone" (dragover)="allowBoardDrop($event)" (drop)="dropBoard('proximo', $event)">
+        <div class="zone-head"><span>Próximo</span><small>em seguida</small></div>
+        <div class="magnet-list">
+          @for (item of boardItemsFor('proximo'); track item.id) {
+            <article class="magnet-card" draggable="true" (dragstart)="dragBoard(item, $event)">
+              <span class="magnet-pin">{{ item.icon }}</span>
+              <div><strong>{{ item.title }}</strong><small>{{ item.kind }}</small></div>
+            </article>
+          } @empty {
+            <div class="zone-empty">O próximo passo fica aqui.</div>
+          }
+        </div>
+      </section>
+
+      <section class="board-zone later-zone" (dragover)="allowBoardDrop($event)" (drop)="dropBoard('mais-tarde', $event)">
+        <div class="zone-head"><span>Mais tarde</span><small>depois</small></div>
+        <div class="magnet-list">
+          @for (item of boardItemsFor('mais-tarde'); track item.id) {
+            <article class="magnet-card" draggable="true" (dragstart)="dragBoard(item, $event)">
+              <span class="magnet-pin">{{ item.icon }}</span>
+              <div><strong>{{ item.title }}</strong><small>{{ item.kind }}</small></div>
+            </article>
+          } @empty {
+            <div class="zone-empty">Deixe aqui o que pode esperar.</div>
+          }
+        </div>
+      </section>
+
+      <section class="board-zone today-zone" (dragover)="allowBoardDrop($event)" (drop)="dropBoard('hoje', $event)">
+        <div class="zone-head"><span>Hoje</span><small>visão do dia</small></div>
+        <div class="magnet-list">
+          @for (item of boardItemsFor('hoje'); track item.id) {
+            <article class="magnet-card" draggable="true" (dragstart)="dragBoard(item, $event)">
+              <span class="magnet-pin">{{ item.icon }}</span>
+              <div><strong>{{ item.title }}</strong><small>{{ item.kind }}</small></div>
+            </article>
+          } @empty {
+            <div class="zone-empty">Seu dia começa aqui.</div>
+          }
+        </div>
+      </section>
+    </div>
+  </section>
+
+
   <div class="main-layout">
     <div class="agenda-column">
   <section class="agenda-panel panel">
