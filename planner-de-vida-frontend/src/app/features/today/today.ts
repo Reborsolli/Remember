@@ -644,6 +644,16 @@ export class Today {
     this.api.createNote({ title: 'Nota rápida', content }).subscribe(() => {});
   }
 
+  redActivitiesOfTheDay() {
+    const today = this.data?.date;
+    if (!today) return [];
+    return this.boardItems.filter(item =>
+      item.date === today &&
+      item.urgency === 'no-delay' &&
+      item.kind === 'Atividade'
+    );
+  }
+
   urgencyLabel(urgency: Urgency) {
     if (urgency === 'attention') return 'Precisa de atenção';
     if (urgency === 'no-delay') return 'Não pode adiar';
