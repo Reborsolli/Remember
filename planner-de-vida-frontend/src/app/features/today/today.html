@@ -50,6 +50,7 @@
                 [class.magnet-task]="item.kind === 'Atividade'"
                 draggable="true"
                 (dragstart)="dragBoard(item, $event)"
+                (dragend)="endBoardDrag()"
                 (click)="openBoardItem(item)"
               >
                 <span class="magnet-pin">{{ item.icon }}</span>
