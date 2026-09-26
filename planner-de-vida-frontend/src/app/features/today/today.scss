@@ -2414,10 +2414,28 @@
 .board-tools-row {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(150px, .75fr) minmax(180px, .9fr) minmax(250px, 1.35fr);
+  grid-template-columns: 1fr 1fr 1.35fr;
   gap: 10px;
   align-items: stretch;
   margin-top: 2px;
+  width: 100%;
+}
+
+.board-tools-row > .board-tool {
+  width: 100%;
+  min-width: 0;
+}
+
+.board-tools-row .board-tool > span:not(.board-tool-icon):not(.toggle-chevron),
+.board-tools-row .board-tool > div:not(.trash-icon) {
+  min-width: 0;
+}
+
+.board-tools-row .board-tool strong,
+.board-tools-row .board-tool small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .board-tool {
