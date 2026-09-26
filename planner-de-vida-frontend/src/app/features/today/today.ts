@@ -69,6 +69,9 @@ export class Today {
   error = '';
 
   agendaHours = Array.from({ length: 15 }, (_, i) => i + 7);
+  agendaDate = this.api.isoToday();
+  undoMessage = '';
+  private lastDeletedEvent: { event: PlannerEvent; urgency: Urgency; unscheduled: boolean } | null = null;
   showEventModal = false;
   savingEvent = false;
   editingEvent: PlannerEvent | null = null;
@@ -85,7 +88,6 @@ export class Today {
 
   screenPreferences = {
     agenda: true,
-    goals: true,
     medications: true,
     lifeWheel: true
   };
@@ -116,7 +118,6 @@ export class Today {
       const parsed = JSON.parse(saved);
       this.screenPreferences = {
         agenda: parsed.agenda !== false,
-        goals: parsed.goals !== false,
         medications: parsed.medications !== false,
         lifeWheel: parsed.lifeWheel !== false
       };
@@ -171,16 +172,6 @@ export class Today {
         });
       });
 
-      data.dailyGoals.slice(0, 2).forEach(goal => {
-        items.push({
-          id: `goal-${goal.id}`,
-          title: goal.title,
-          kind: 'Atividade',
-          icon: goal.completed ? '✅' : '🏆',
-          urgency: goal.completed ? 'good' : 'attention',
-          date: goal.goalDate || data.date
-        });
-      });
     }
 
     this.boardItems = items;
@@ -333,12 +324,20 @@ export class Today {
       return;
     }
 
+    const original = this.data?.events.find(x => x.id === item.eventId);
+    if (!original) {
+      this.endBoardDrag();
+      return;
+    }
+
     this.api.deleteEvent(item.eventId).subscribe({
       next: () => {
-        if (typeof window !== 'undefined') {
-          window.localStorage.removeItem('planner-urgency-event-' + item.eventId);
-          window.localStorage.removeItem('planner-unscheduled-event-' + item.eventId);
-        }
+        this.lastDeletedEvent = {
+          event: { ...original },
+          urgency: this.getUrgency(`event-${original.id}`),
+          unscheduled: this.isUnscheduledEvent(original.id)
+        };
+        this.undoMessage = `“${original.title}” foi para a lixeira.`;
         this.endBoardDrag();
         this.load();
       },
@@ -356,6 +355,37 @@ export class Today {
     this.draggedRecurringId = null;
   }
 
+  undoLastDelete() {
+    const deleted = this.lastDeletedEvent;
+    if (!deleted || this.savingEvent) return;
+
+    this.savingEvent = true;
+    this.api.createEvent({
+      title: deleted.event.title,
+      description: deleted.event.description ?? '',
+      eventDate: deleted.event.eventDate,
+      startTime: deleted.event.startTime || '00:00',
+      endTime: deleted.event.endTime || '00:00',
+      icon: deleted.event.icon ?? '📌',
+      completed: deleted.event.completed
+    }).subscribe({
+      next: (restored: PlannerEvent) => {
+        this.setUrgency(`event-${restored.id}`, deleted.urgency);
+        this.setUnscheduled(restored.id, deleted.unscheduled);
+        this.lastDeletedEvent = null;
+        this.undoMessage = '';
+        this.savingEvent = false;
+        this.load();
+      },
+      error: error => {
+        console.error('Erro ao restaurar ímã:', error);
+        this.savingEvent = false;
+        this.error = 'Não foi possível restaurar o ímã.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
   openBoardItem(item: BoardItem) {
     if (!item.eventId || !this.data) return;
     const event = this.data.events.find(x => x.id === item.eventId);
@@ -364,6 +394,18 @@ export class Today {
 
   openNewEventForDate(date: string) {
     this.openNewMagnet(date);
+  }
+
+  selectAgendaDay(date: string) {
+    this.agendaDate = date;
+    const insideCurrentWeek = this.weekDays.some(day => day.date === date);
+
+    if (!insideCurrentWeek) {
+      this.weekStart = this.startOfWeek(date);
+      this.buildWeekDays();
+    }
+
+    this.loadAgendaDate(date);
   }
 
   openNewMagnet(date?: string) {
@@ -383,10 +425,9 @@ export class Today {
   }
 
   changeAgendaDay(days: number) {
-    if (!this.data) return;
-    const d = new Date(`${this.data.date}T12:00:00`);
+    const d = new Date(`${this.agendaDate}T12:00:00`);
     d.setDate(d.getDate() + days);
-    this.loadAgendaDate(this.api.localIsoDate(d));
+    this.selectAgendaDay(this.api.localIsoDate(d));
   }
 
   isAgendaToday() {
@@ -394,6 +435,7 @@ export class Today {
   }
 
   private loadAgendaDate(date: string) {
+    this.agendaDate = date;
     this.loading = true;
     this.error = '';
     const start = this.weekDays[0]?.date ?? this.weekStart;
@@ -421,6 +463,7 @@ export class Today {
     const d = new Date(`${this.weekStart}T12:00:00`);
     d.setDate(d.getDate() + days);
     this.weekStart = this.api.localIsoDate(d);
+    this.agendaDate = this.weekStart;
     this.load();
   }
 
@@ -453,7 +496,7 @@ export class Today {
     const end = this.weekDays[6]?.date ?? this.weekStart;
 
     forkJoin({
-      dashboard: this.api.today(this.api.isoToday()),
+      dashboard: this.api.today(this.agendaDate),
       events: this.api.eventRange(start, end)
     }).subscribe({
       next: ({ dashboard, events }) => {
@@ -594,8 +637,15 @@ export class Today {
   deleteEvent() {
     if (!this.editingEvent || this.savingEvent) return;
     this.savingEvent = true;
+    const deleted = { ...this.editingEvent };
     this.api.deleteEvent(this.editingEvent.id).subscribe({
       next: () => {
+        this.lastDeletedEvent = {
+          event: deleted,
+          urgency: this.getUrgency(`event-${deleted.id}`),
+          unscheduled: this.isUnscheduledEvent(deleted.id)
+        };
+        this.undoMessage = `“${deleted.title}” foi excluído.`;
         this.savingEvent = false;
         this.showEventModal = false;
         this.editingEvent = null;
@@ -687,6 +737,17 @@ export class Today {
   saveQuickNote(content: string) {
     if (!content.trim()) return;
     this.api.createNote({ title: 'Nota rápida', content }).subscribe(() => {});
+  }
+
+  daySummary() {
+    const events = (this.data?.events ?? []).filter(event => event.eventDate === this.data?.date);
+    const urgent = events.filter(event => this.getUrgency(`event-${event.id}`) === 'no-delay').length;
+    const done = events.filter(event => event.completed).length + (this.data?.habits.filter(h => h.completed).length ?? 0);
+    return {
+      total: events.length + (this.data?.habits.length ?? 0),
+      done,
+      urgent
+    };
   }
 
   redActivitiesOfTheDay() {
