@@ -92,6 +92,7 @@ export class Today {
   private draggedBoardId: string | null = null;
   private draggedRecurringId: string | null = null;
   trashActive = false;
+  showRecurringMagnets = false;
 
   screenPreferences = {
     agenda: true,
@@ -113,6 +114,10 @@ export class Today {
     { id: 'mercado', title: 'Mercado', icon: '🛒', description: 'Tarefa recorrente', urgency: 'good' },
     { id: 'academia', title: 'Academia', icon: '🏃', description: 'Atividade recorrente', urgency: 'good' }
   ];
+
+  toggleRecurringMagnets() {
+    this.showRecurringMagnets = !this.showRecurringMagnets;
+  }
 
   setDayMood(mood: 'good' | 'neutral' | 'heavy') {
     this.dayMood = mood;
