@@ -5,18 +5,21 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-@Entity @Table(name="planner_events")
+@Entity
+@Table(name="planner_events")
 public class PlannerEvent {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
  @Column(nullable=false) private String title;
  private String description;
  @Column(nullable=false) private LocalDate eventDate;
- @Column(nullable=false) private LocalTime startTime;
+ private LocalTime startTime;
  private LocalTime endTime;
  private String icon;
  private boolean completed=false;
  @JsonIgnore
- @ManyToOne(fetch=FetchType.LAZY, optional=false) @JoinColumn(name="user_id") private User user;
+ @ManyToOne(fetch=FetchType.LAZY, optional=false)
+ @JoinColumn(name="user_id") private User user;
+
  public PlannerEvent() {}
  public Long getId(){return id;} public String getTitle(){return title;} public void setTitle(String v){title=v;}
  public String getDescription(){return description;} public void setDescription(String v){description=v;}
