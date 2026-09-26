@@ -72,6 +72,35 @@
     </div>
   </section>
 
+  <section class="recurring-box panel">
+    <div class="recurring-head">
+      <div>
+        <span class="board-kicker">ÍMÃS RECORRENTES</span>
+        <h2>Coisas que você faz com frequência</h2>
+        <p>Arraste um ímã para qualquer dia da semana. Ele será criado naquele dia.</p>
+      </div>
+      <button type="button" class="recurring-add" (click)="openNewEvent()">+ Criar ímã</button>
+    </div>
+
+    <div class="recurring-list">
+      @for (item of recurringMagnets; track item.id) {
+        <article
+          class="recurring-magnet"
+          draggable="true"
+          (dragstart)="dragRecurring(item, $event)"
+          (dragend)="endBoardDrag()"
+        >
+          <span class="recurring-pin">{{ item.icon }}</span>
+          <div>
+            <strong>{{ item.title }}</strong>
+            <small>{{ item.startTime }} · {{ item.description }}</small>
+          </div>
+          <span class="drag-hint">↗</span>
+        </article>
+      }
+    </div>
+  </section>
+
 
   <div class="main-layout">
     <div class="agenda-column">
