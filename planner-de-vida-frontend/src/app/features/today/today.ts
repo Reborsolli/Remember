@@ -81,6 +81,7 @@ export class Today {
   weekStart = this.startOfWeek(this.api.isoToday());
   private draggedBoardId: string | null = null;
   private draggedRecurringId: string | null = null;
+  trashActive = false;
 
   recurringMagnets: RecurringMagnet[] = [
     { id: 'limpar-sala', title: 'Limpar sala', icon: '🧹', description: 'Tarefa recorrente', startTime: '09:00', endTime: '10:00', urgency: 'good' },
@@ -255,6 +256,55 @@ export class Today {
 
     this.draggedBoardId = null;
   }
+  allowTrashDrop(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.trashActive = true;
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+  }
+
+  leaveTrashDrop() {
+    this.trashActive = false;
+  }
+
+  dropInTrash(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.trashActive = false;
+
+    const rawId = event.dataTransfer?.getData('text/plain') || '';
+    const boardId = rawId.startsWith('board:')
+      ? rawId.replace('board:', '')
+      : this.draggedBoardId;
+
+    if (!boardId) {
+      this.endBoardDrag();
+      return;
+    }
+
+    const item = this.boardItems.find(x => x.id === boardId);
+    if (!item?.eventId) {
+      this.endBoardDrag();
+      return;
+    }
+
+    this.api.deleteEvent(item.eventId).subscribe({
+      next: () => {
+        if (typeof window !== 'undefined') {
+          window.localStorage.removeItem('planner-urgency-event-' + item.eventId);
+        }
+        this.endBoardDrag();
+        this.load();
+      },
+      error: e => {
+        console.error('Erro ao excluir ímã:', e);
+        this.error = 'Não foi possível excluir o ímã. Tente novamente.';
+        this.endBoardDrag();
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
   endBoardDrag() {
     this.draggedBoardId = null;
     this.draggedRecurringId = null;
