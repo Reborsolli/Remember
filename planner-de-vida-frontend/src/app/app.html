@@ -26,7 +26,7 @@
     </div>
   }
 </div>
-      <div class="top-actions"><button class="icon-button"><mat-icon>notifications_none</mat-icon></button><div class="profile"><div class="avatar">A</div><span>Olá, Ana</span><mat-icon>expand_more</mat-icon></div></div>
+      <div class="top-actions"><button type="button" class="theme-toggle" (click)="toggleDarkMode()" [attr.aria-label]="darkMode ? 'Ativar modo claro' : 'Ativar modo noite'" [title]="darkMode ? 'Modo claro' : 'Modo noite'"><mat-icon>{{ darkMode ? 'light_mode' : 'dark_mode' }}</mat-icon><span>{{ darkMode ? 'Dia' : 'Noite' }}</span></button><button class="icon-button"><mat-icon>notifications_none</mat-icon></button><div class="profile"><div class="avatar">A</div><span>Olá, Ana</span><mat-icon>expand_more</mat-icon></div></div>
     </header>
     <section class="page-content"><router-outlet></router-outlet></section>
   </main>
