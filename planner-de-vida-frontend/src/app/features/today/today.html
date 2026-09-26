@@ -237,8 +237,8 @@
         <label class="field"><span>Dia</span><input type="date" [(ngModel)]="eventForm.eventDate"></label>
         <label class="field"><span>Horário de início</span><input type="time" [(ngModel)]="eventForm.startTime"></label>
         <label class="field"><span>Horário de fim</span><input type="time" [(ngModel)]="eventForm.endTime"></label>
-        <label class="field"><span>Status</span><select [(ngModel)]="eventForm.urgency"><option value="good">🟢 De boa</option><option value="attention">🟡 Precisa de atenção</option><option value="no-delay">🔴 Não pode adiar</option></select></label>
-        <label class="field"><span>Ícone</span><select [(ngModel)]="eventForm.icon"><option value="📌">📌 Geral</option><option value="📚">📚 Estudos</option><option value="💼">💼 Trabalho</option><option value="🏃">🏃 Exercício</option><option value="❤️">❤️ Pessoal</option><option value="🏥">🏥 Saúde</option><option value="☕">☕ Pausa</option></select></label>
+        @if (showUrgencyField) { <label class="field"><span>Status</span><select [(ngModel)]="eventForm.urgency"><option value="good">🟢 De boa</option><option value="attention">🟡 Precisa de atenção</option><option value="no-delay">🔴 Não pode adiar</option></select></label>
+        } <label class="field"><span>Ícone</span><select [(ngModel)]="eventForm.icon"><option value="📌">📌 Geral</option><option value="📚">📚 Estudos</option><option value="💼">💼 Trabalho</option><option value="🏃">🏃 Exercício</option><option value="❤️">❤️ Pessoal</option><option value="🏥">🏥 Saúde</option><option value="☕">☕ Pausa</option></select></label>
       </div>
 
       <div class="modal-footer">
