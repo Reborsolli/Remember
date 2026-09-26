@@ -16,12 +16,21 @@ export class App {
   searchText = '';
   searchResults: {type:string,title:string,route:string}[] = [];
   darkMode = false;
+  mobileMenuOpen = false;
 
   constructor() {
     if (typeof window !== 'undefined') {
       this.darkMode = window.localStorage.getItem('remember-dark-mode') === 'true';
       document.documentElement.classList.toggle('dark-mode', this.darkMode);
     }
+  }
+
+  toggleMobileMenu() {
+    this.mobileMenuOpen = !this.mobileMenuOpen;
+  }
+
+  closeMobileMenu() {
+    this.mobileMenuOpen = false;
   }
 
   toggleDarkMode() {
