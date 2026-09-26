@@ -520,7 +520,14 @@ export class Today {
   }
 
   eventsAtHour(hour: number) {
+    const today = this.data?.date;
+    if (!today) return [];
+
     return (this.data?.events ?? []).filter(event => {
+      // A agenda diária mostra somente os ímãs/compromissos
+      // que foram colocados especificamente para hoje.
+      if (event.eventDate !== today) return false;
+
       const time = this.formatTime(event.startTime);
       return Number(time.split(':')[0]) === hour;
     });
