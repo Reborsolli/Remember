@@ -83,6 +83,14 @@ export class Today {
   private draggedRecurringId: string | null = null;
   trashActive = false;
 
+  screenPreferences = {
+    agenda: true,
+    goals: true,
+    medications: true,
+    lifeWheel: true
+  };
+  showScreenPreferences = false;
+
   recurringMagnets: RecurringMagnet[] = [
     { id: 'limpar-sala', title: 'Limpar sala', icon: '🧹', description: 'Tarefa recorrente', urgency: 'good' },
     { id: 'consulta', title: 'Consulta', icon: '🩺', description: 'Compromisso recorrente', urgency: 'attention' },
@@ -90,6 +98,40 @@ export class Today {
     { id: 'mercado', title: 'Mercado', icon: '🛒', description: 'Tarefa recorrente', urgency: 'good' },
     { id: 'academia', title: 'Academia', icon: '🏃', description: 'Atividade recorrente', urgency: 'good' }
   ];
+
+  toggleScreenPreferences() {
+    this.showScreenPreferences = !this.showScreenPreferences;
+  }
+
+  closeScreenPreferences() {
+    this.showScreenPreferences = false;
+    this.saveScreenPreferences();
+  }
+
+  private loadScreenPreferences() {
+    if (typeof window === 'undefined') return;
+    try {
+      const saved = window.localStorage.getItem('planner-screen-preferences');
+      if (!saved) return;
+      const parsed = JSON.parse(saved);
+      this.screenPreferences = {
+        agenda: parsed.agenda !== false,
+        goals: parsed.goals !== false,
+        medications: parsed.medications !== false,
+        lifeWheel: parsed.lifeWheel !== false
+      };
+    } catch {
+      // Mantém as preferências padrão.
+    }
+  }
+
+  private saveScreenPreferences() {
+    if (typeof window === 'undefined') return;
+    window.localStorage.setItem(
+      'planner-screen-preferences',
+      JSON.stringify(this.screenPreferences)
+    );
+  }
 
   private buildWeekDays() {
     this.weekDays = Array.from({ length: 7 }, (_, index) => {
@@ -399,6 +441,7 @@ export class Today {
 
   constructor() {
     this.buildWeekDays();
+    this.loadScreenPreferences();
     this.load();
   }
 
