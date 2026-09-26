@@ -30,6 +30,15 @@ interface WeekDay {
   isToday: boolean;
 }
 
+interface RecurringMagnet {
+  id: string;
+  title: string;
+  icon: string;
+  description: string;
+  startTime: string;
+  endTime: string;
+}
+
 interface EventForm {
   title: string;
   description: string;
@@ -64,6 +73,15 @@ export class Today {
   weekDays: WeekDay[] = [];
   weekStart = this.startOfWeek(this.api.isoToday());
   private draggedBoardId: string | null = null;
+  private draggedRecurringId: string | null = null;
+
+  recurringMagnets: RecurringMagnet[] = [
+    { id: 'limpar-sala', title: 'Limpar sala', icon: '🧹', description: 'Tarefa recorrente', startTime: '09:00', endTime: '10:00' },
+    { id: 'consulta', title: 'Consulta', icon: '🩺', description: 'Compromisso recorrente', startTime: '10:00', endTime: '11:00' },
+    { id: 'exame', title: 'Exame', icon: '🧪', description: 'Compromisso recorrente', startTime: '11:00', endTime: '12:00' },
+    { id: 'mercado', title: 'Mercado', icon: '🛒', description: 'Tarefa recorrente', startTime: '14:00', endTime: '15:00' },
+    { id: 'academia', title: 'Academia', icon: '🏃', description: 'Atividade recorrente', startTime: '18:00', endTime: '19:00' }
+  ];
 
   private buildWeekDays() {
     this.weekDays = Array.from({ length: 7 }, (_, index) => {
@@ -123,8 +141,16 @@ export class Today {
 
   dragBoard(item: BoardItem, event: DragEvent) {
     this.draggedBoardId = item.id;
-    event.dataTransfer?.setData('text/plain', item.id);
+    this.draggedRecurringId = null;
+    event.dataTransfer?.setData('text/plain', `board:${item.id}`);
     if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+  }
+
+  dragRecurring(item: RecurringMagnet, event: DragEvent) {
+    this.draggedRecurringId = item.id;
+    this.draggedBoardId = null;
+    event.dataTransfer?.setData('text/plain', `recurring:${item.id}`);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copy';
   }
 
   allowBoardDrop(event: DragEvent) {
@@ -136,10 +162,41 @@ export class Today {
     event.preventDefault();
     event.stopPropagation();
 
-    const id = event.dataTransfer?.getData('text/plain') || this.draggedBoardId;
-    if (!id) return;
+    const rawId = event.dataTransfer?.getData('text/plain') || '';
+    const id = rawId.replace('board:', '');
+    const recurringId = rawId.startsWith('recurring:')
+      ? rawId.replace('recurring:', '')
+      : this.draggedRecurringId;
 
-    const item = this.boardItems.find(x => x.id === id);
+    if (recurringId) {
+      const preset = this.recurringMagnets.find(x => x.id === recurringId);
+      if (!preset) return;
+
+      this.api.createEvent({
+        title: preset.title,
+        description: preset.description,
+        eventDate: date,
+        startTime: preset.startTime,
+        endTime: preset.endTime,
+        icon: preset.icon,
+        completed: false
+      }).subscribe({
+        next: () => this.load(),
+        error: e => {
+          console.error('Erro ao criar ímã recorrente:', e);
+          this.error = 'Não foi possível adicionar esse ímã.';
+          this.cdr.detectChanges();
+        }
+      });
+
+      this.draggedRecurringId = null;
+      return;
+    }
+
+    const boardId = rawId.startsWith('board:') ? id : (this.draggedBoardId ?? rawId);
+    if (!boardId) return;
+
+    const item = this.boardItems.find(x => x.id === boardId);
     if (!item) return;
 
     if (item.eventId && this.data) {
@@ -180,9 +237,9 @@ export class Today {
 
     this.draggedBoardId = null;
   }
-
   endBoardDrag() {
     this.draggedBoardId = null;
+    this.draggedRecurringId = null;
   }
 
   openBoardItem(item: BoardItem) {
