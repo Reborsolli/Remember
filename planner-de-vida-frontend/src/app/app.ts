@@ -56,7 +56,5 @@ export class App {
       {label:'Metas',icon:'flag',route:'/goals'},
       {label:'Hábitos',icon:'check_circle',route:'/habits'},
       {label:'Notas',icon:'description',route:'/notes'}]},
-    {title:'ACOMPANHAMENTO',items:[
-      {label:'Métricas',icon:'bar_chart',route:'/metric'}]}
   ];
 }
