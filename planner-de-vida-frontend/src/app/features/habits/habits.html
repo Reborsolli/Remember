@@ -13,15 +13,13 @@
   }
 
   <div class="habits-table">
-    <div class="week-header" aria-hidden="true">
-      <div></div>
-      <div class="week-days">
-        @for (day of weekDays; track day.date) {
-          <div class="week-day" [class.is-today]="day.date === todayDate">
-            <span>{{ day.label.charAt(0) }}</span>
-          </div>
-        }
-      </div>
+    <div class="week-header">
+      <div class="habit-name-head"></div>
+      @for (day of weekDays; track day.date) {
+        <div class="week-day" [class.is-today]="day.date === todayDate">
+          {{ day.label.charAt(0) }}
+        </div>
+      }
       <div></div>
     </div>
 
@@ -44,7 +42,7 @@
                   [attr.aria-label]="h.name + ' — ' + day.label + ', ' + day.shortDate + (day.date === todayDate ? ' — hoje' : '') + (isCompleted(h.id, day.date) ? ': concluído' : ': não concluído')"
                   (click)="toggleDay(h, day.date)"
                 >
-                  <span>{{ isCompleted(h.id, day.date) ? '✓' : '' }}</span>
+                  {{ isCompleted(h.id, day.date) ? '✓' : '' }}
                 </button>
               </div>
             }
