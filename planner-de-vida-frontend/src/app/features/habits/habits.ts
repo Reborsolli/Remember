@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { forkJoin } from 'rxjs';
 import { ApiService, Habit, HabitDay } from '../../core/api.service';
 
 interface MonthDay {
@@ -72,22 +71,19 @@ export class Habits {
   loadMonthCompletions() {
     if (!this.monthDays.length) return;
 
-    forkJoin(
-      this.monthDays.map(day => this.api.habitCompletions(day.date))
-    ).subscribe({
-      next: responses => {
+    const start = this.monthDays[0].date;
+    const end = this.monthDays[this.monthDays.length - 1].date;
+
+    this.api.habitCompletionsMonth(start, end).subscribe({
+      next: completions => {
         const map: Record<number, string[]> = {};
 
-        responses.forEach((completions, index) => {
-          const date = this.monthDays[index].date;
+        completions.forEach(completion => {
+          const habitId = completion.habit?.id;
+          if (!habitId) return;
 
-          completions.forEach(completion => {
-            const habitId = completion.habit?.id;
-            if (!habitId) return;
-
-            if (!map[habitId]) map[habitId] = [];
-            map[habitId].push(date);
-          });
+          if (!map[habitId]) map[habitId] = [];
+          map[habitId].push(completion.completionDate);
         });
 
         this.completionMap = map;
