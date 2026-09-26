@@ -267,9 +267,8 @@
 
 .timeline {
   padding: 5px 24px 10px;
-  max-height: 300px;
-  overflow-y: auto;
-  scrollbar-width: thin;
+  max-height: none;
+  overflow: visible;
 }
 
 .time-row {
