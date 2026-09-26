@@ -43,6 +43,12 @@ interface RecurringMagnet {
   endTime?: string;
 }
 
+interface HabitMonthDay {
+  day: number;
+  date: string;
+  isToday: boolean;
+}
+
 interface EventForm {
   title: string;
   description: string;
@@ -94,6 +100,9 @@ export class Today {
     homeOrder: 'board' as 'board' | 'agenda'
   };
   showScreenPreferences = false;
+
+  habitMonthDays: HabitMonthDay[] = [];
+  habitCompletionMap: Record<number, string[]> = {};
 
   recurringMagnets: RecurringMagnet[] = [
     { id: 'limpar-sala', title: 'Limpar sala', icon: '🧹', description: 'Tarefa recorrente', urgency: 'good' },
@@ -467,6 +476,7 @@ export class Today {
       next: ({ dashboard, events }) => {
         this.data = { ...dashboard, events };
         this.buildBoardItems(this.data, events);
+        this.loadHabitMonthCompletions();
         this.loading = false;
         this.cdr.detectChanges();
       },
@@ -504,9 +514,84 @@ export class Today {
 
   constructor() {
     this.buildWeekDays();
+    this.buildHabitMonth();
     this.loadScreenPreferences();
     this.loadDayMood(this.agendaDate);
     this.load();
+  }
+
+  private buildHabitMonth() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = today.getMonth();
+    const totalDays = new Date(year, month + 1, 0).getDate();
+
+    this.habitMonthDays = Array.from({ length: totalDays }, (_, index) => {
+      const day = index + 1;
+      const date = this.api.localIsoDate(new Date(year, month, day));
+      return { day, date, isToday: date === this.api.isoToday() };
+    });
+  }
+
+  private loadHabitMonthCompletions() {
+    if (!this.habitMonthDays.length) return;
+
+    forkJoin(
+      this.habitMonthDays.map(day => this.api.habitCompletions(day.date))
+    ).subscribe({
+      next: responses => {
+        const map: Record<number, string[]> = {};
+
+        responses.forEach((completions, index) => {
+          const date = this.habitMonthDays[index].date;
+          completions.forEach(completion => {
+            const habitId = completion.habit?.id;
+            if (!habitId) return;
+            if (!map[habitId]) map[habitId] = [];
+            map[habitId].push(date);
+          });
+        });
+
+        this.habitCompletionMap = map;
+        this.cdr.detectChanges();
+      },
+      error: error => {
+        console.error('Erro ao carregar conclusões dos hábitos:', error);
+      }
+    });
+  }
+
+  habitCompleted(habitId: number, date: string) {
+    return this.habitCompletionMap[habitId]?.includes(date) ?? false;
+  }
+
+  habitColor(index: number) {
+    const colors = ['#c8a7d8', '#9fa6dc', '#d8b94d', '#62b978', '#e39a78', '#8073c7', '#d18bad', '#a98bce'];
+    return colors[index % colors.length];
+  }
+
+  toggleHabitDay(habit: HabitDay, date: string) {
+    const wasCompleted = this.habitCompleted(habit.id, date);
+
+    if (!this.habitCompletionMap[habit.id]) this.habitCompletionMap[habit.id] = [];
+
+    if (wasCompleted) {
+      this.habitCompletionMap[habit.id] = this.habitCompletionMap[habit.id].filter(item => item !== date);
+    } else {
+      this.habitCompletionMap[habit.id] = [...this.habitCompletionMap[habit.id], date];
+    }
+
+    this.api.toggleHabit(habit.id, date).subscribe({
+      error: error => {
+        console.error('Erro ao atualizar hábito:', error);
+        if (wasCompleted) {
+          this.habitCompletionMap[habit.id] = [...(this.habitCompletionMap[habit.id] ?? []), date];
+        } else {
+          this.habitCompletionMap[habit.id] = (this.habitCompletionMap[habit.id] ?? []).filter(item => item !== date);
+        }
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   load() {
