@@ -584,6 +584,33 @@
   padding: 22px 24px 18px;
 }
 
+.agenda-day-nav {
+  width: 28px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e1e7e4;
+  border-radius: 9px;
+  background: #fff;
+  color: #66736d;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: .16s ease;
+}
+
+.agenda-day-nav:hover {
+  background: #f3f8f5;
+  color: #398b68;
+  border-color: #cfe1d7;
+  transform: translateY(-1px);
+}
+
+.agenda-day-info {
+  min-width: 0;
+}
+
 .agenda-title-wrap {
   display: flex;
   align-items: center;
