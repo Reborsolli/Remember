@@ -63,20 +63,29 @@
 
 .agenda-panel {
   grid-column: 1;
-  grid-row: 2;.agenda-header {
-  display: flex;
-  align-self: start;  align-items: center;
-  justify-content: space-between;
-  padding: 0;  gap: 20px;
-  overflow: hidden;  padding: 22px 24px 18px;
-}
+  grid-row: 2;
+  overflow: hidden;
   background: linear-gradient(
-    180deg,.agenda-title-wrap {
-    #fff 0%,  display: flex;
-    #fcfdfc 100%  align-items: center;
-  );  gap: 16px;
-}
+    180deg,
+    #fff 0%,
+    #fcfdfc 100%
+  );
   margin-bottom: 0;
+}
+
+.agenda-header {
+  display: flex;
+  align-self: start;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px 18px;
+}
+
+.agenda-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 .agenda-calendar {
   width: 64px;
@@ -255,14 +264,17 @@
    ========================================================= */
 
 .timeline {
-  padding: 5px 24px 16px;
+  padding: 5px 24px 12px;
+  max-height: 470px;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .time-row {
   display: grid;
   grid-template-columns: 58px 1fr;
 
-  min-height: 58px;
+  min-height: 46px;
 }
 
 .time-label {
@@ -457,6 +469,22 @@
 
   gap: 16px;
 
+  min-width: 0;
+}
+
+.right {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.right > .habits {
+  grid-column: 1 / -1;
+}
+
+.right > .quick-note,
+.right > .life {
   min-width: 0;
 }
 
@@ -1161,10 +1189,6 @@
 
   .right {
     grid-column: 1 / -1;
-
-    display: grid;
-
-    grid-template-columns: 1fr 1fr;
   }
 }
 
@@ -1251,7 +1275,14 @@
   }
 
   .right {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .right > .habits,
+  .right > .quick-note,
+  .right > .life {
+    grid-column: auto;
   }
 
   .event-modal {
