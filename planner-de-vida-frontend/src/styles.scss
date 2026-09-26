@@ -5,23 +5,24 @@ body { color:#26332e; }
 
 
 /* =========================================================
-   TEMA NOTURNO — SUPERFÍCIE CINZA ESCURA
+   TEMA NOTURNO — CINZA CONFORTÁVEL
    ========================================================= */
 html.dark-mode,
 html.dark-mode body {
-  background: #202423;
-  color: #e2e7e4;
+  background: #303534;
+  color: #e8ecea;
 }
 
 html.dark-mode .page-content {
-  background: #202423;
+  background: #303534;
 }
 
 html.dark-mode .dashboard,
 html.dark-mode .main-layout {
-  color: #e2e7e4;
+  color: #e8ecea;
 }
 
+/* superfícies principais */
 html.dark-mode .panel,
 html.dark-mode .screen-preferences-modal,
 html.dark-mode .recurring-box,
@@ -30,14 +31,14 @@ html.dark-mode .agenda-panel,
 html.dark-mode .agenda-container,
 html.dark-mode .agenda-column > *,
 html.dark-mode .dashboard .panel {
-  background: #2a2e2d;
-  border-color: #3b4240;
-  color: #e2e7e4;
-  box-shadow: 0 7px 24px rgba(0, 0, 0, .18);
+  background: #3a3f3d;
+  border-color: #505754;
+  color: #e7ece9;
+  box-shadow: 0 7px 24px rgba(0, 0, 0, .14);
 }
 
 html.dark-mode .weekly-board {
-  background: #292d2c;
+  background: #393e3c;
 }
 
 html.dark-mode .greeting,
@@ -46,7 +47,7 @@ html.dark-mode .agenda-title,
 html.dark-mode .panel h2,
 html.dark-mode .panel h3,
 html.dark-mode .recurring-head h2 {
-  color: #edf2ef;
+  color: #f0f3f1;
 }
 
 html.dark-mode .date,
@@ -54,133 +55,136 @@ html.dark-mode .quote,
 html.dark-mode .weekly-head p,
 html.dark-mode .recurring-head p,
 html.dark-mode .board-kicker,
-html.dark-mode .section-title,
 html.dark-mode .date-label {
-  color: #9aa49f;
+  color: #b5bfba;
 }
 
+/* botões */
 html.dark-mode .customize-screen,
 html.dark-mode .recurring-add,
 html.dark-mode .board-add {
-  background: #303735;
-  border-color: #46504b;
-  color: #a8ddc2;
+  background: #454b48;
+  border-color: #5b6560;
+  color: #b5e5cc;
 }
 
 html.dark-mode .customize-screen:hover,
 html.dark-mode .recurring-add:hover,
 html.dark-mode .board-add:hover {
-  background: #39423f;
+  background: #505752;
 }
 
 html.dark-mode .screen-preferences-list {
-  background: #2a2e2d;
+  background: #3a3f3d;
 }
 
 html.dark-mode .screen-preference {
-  background: #303534;
-  border-color: #414946;
+  background: #454a48;
+  border-color: #59615e;
 }
 
 html.dark-mode .screen-preference:hover {
-  background: #373e3b;
-  border-color: #53615a;
+  background: #4d5451;
+  border-color: #69736e;
 }
 
 html.dark-mode .screen-preference strong {
-  color: #e1e8e4;
+  color: #edf2ef;
 }
 
 html.dark-mode .screen-preference small {
-  color: #9aa49f;
+  color: #b0bab5;
 }
 
 html.dark-mode .preference-icon {
-  background: #3a413e;
+  background: #505754;
 }
 
 html.dark-mode .screen-preferences-footer {
-  color: #939d98;
+  color: #adb7b2;
 }
 
+/* lousa */
 html.dark-mode .day-column {
-  background: #303433;
-  border-color: #454c49;
+  background: #444947;
+  border-color: #5a625e;
 }
 
 html.dark-mode .day-column:hover {
-  box-shadow: 0 5px 16px rgba(0, 0, 0, .22);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, .16);
 }
 
 html.dark-mode .day-header {
-  background: #383d3b !important;
-  border-bottom-color: #484f4c;
-  color: #dce3df;
+  background: #505653 !important;
+  border-bottom-color: #626a66;
+  color: #edf1ef;
 }
 
 html.dark-mode .day-header em {
-  background: rgba(255,255,255,.12);
-  color: #9ed8b9;
+  background: rgba(255,255,255,.16);
+  color: #b3e2c8;
 }
 
 html.dark-mode .magnet-card,
 html.dark-mode .recurring-magnet {
-  background: #3a3538;
-  border-color: #51494d;
-  box-shadow: 2px 3px 0 rgba(0, 0, 0, .18);
+  background: #4b4549;
+  border-color: #62595f;
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, .14);
 }
 
 html.dark-mode .magnet-card.magnet-task,
 html.dark-mode .recurring-magnet:nth-child(even) {
-  background: #3b3931;
-  border-color: #514d40;
+  background: #4d4a40;
+  border-color: #625d4f;
 }
 
 html.dark-mode .magnet-card strong,
 html.dark-mode .recurring-magnet strong {
-  color: #e2e3df;
+  color: #f0f1ed;
 }
 
 html.dark-mode .magnet-card small,
 html.dark-mode .recurring-magnet small,
 html.dark-mode .drag-hint {
-  color: #aaa49f;
+  color: #bdb9b4;
 }
 
 html.dark-mode .day-empty {
-  border-color: #4a514e;
-  color: #8e9793;
+  border-color: #68706c;
+  color: #aab3af;
 }
 
 html.dark-mode .day-add {
-  background: #343a37;
-  border-color: #53605a;
-  color: #9ed8b9;
+  background: #4b514e;
+  border-color: #69736e;
+  color: #b1e2c7;
 }
 
+/* lixeira */
 html.dark-mode .magnet-trash {
-  background: #303331;
-  border-color: #55504d;
-  color: #aaa39d;
+  background: #464a48;
+  border-color: #656b68;
+  color: #c1c7c4;
 }
 
 html.dark-mode .magnet-trash .trash-icon {
-  background: #3d3b39;
+  background: #555a57;
 }
 
 html.dark-mode .magnet-trash strong {
-  color: #d0cbc6;
+  color: #e2e7e4;
 }
 
 html.dark-mode .magnet-trash span {
-  color: #96918d;
+  color: #abb3af;
 }
 
 html.dark-mode .magnet-trash.trash-active {
-  background: #493532;
-  border-color: #a0645d;
+  background: #5a403d;
+  border-color: #b2766e;
 }
 
+/* agenda, hábitos e cartões */
 html.dark-mode .agenda-header,
 html.dark-mode .agenda-list,
 html.dark-mode .agenda-item,
@@ -190,22 +194,22 @@ html.dark-mode .metric-card,
 html.dark-mode .habit-card,
 html.dark-mode .habit-tracker,
 html.dark-mode .today-card {
-  background: #303433;
-  border-color: #454c49;
-  color: #e1e7e3;
+  background: #444947;
+  border-color: #5a625e;
+  color: #e9eeeb;
 }
 
 html.dark-mode input,
 html.dark-mode textarea,
 html.dark-mode select {
-  background: #303534;
-  border-color: #48514d;
-  color: #e4ebe7;
+  background: #454b48;
+  border-color: #626b66;
+  color: #edf2ef;
 }
 
 html.dark-mode input::placeholder,
 html.dark-mode textarea::placeholder {
-  color: #858f8a;
+  color: #a2aca7;
 }
 
 html.dark-mode button:not(.theme-toggle) {
@@ -213,5 +217,5 @@ html.dark-mode button:not(.theme-toggle) {
 }
 
 html.dark-mode a {
-  color: #9ed8b9;
+  color: #a9dfc1;
 }
