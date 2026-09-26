@@ -2550,3 +2550,120 @@ button.board-tool {
     grid-column: auto;
   }
 }
+
+
+/* Ferramentas da lousa — todas na mesma linha do ADD ÍMÃ */
+.week-actions {
+  flex-wrap: nowrap;
+}
+
+.week-actions .week-label {
+  min-width: 150px;
+}
+
+.week-actions .board-add,
+.week-actions .week-tool {
+  height: 36px;
+  min-height: 36px;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+}
+
+.week-actions .board-add {
+  white-space: nowrap;
+}
+
+.week-actions .week-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 11px;
+  border: 1px solid #e2e9e5;
+  border-radius: 9px;
+  background: #fff;
+  color: #52615a;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+.week-actions section.week-tool {
+  cursor: default;
+}
+
+.week-actions .week-tool-icon {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: #f1f6f3;
+  font-size: 13px;
+}
+
+.week-actions .magnet-trash.week-tool {
+  border-color: #eadfdd;
+  background: #fffdfc;
+}
+
+.week-actions .magnet-trash.week-tool.trash-active {
+  border-color: #dca39c;
+  background: #fff4f2;
+  transform: translateY(-1px);
+}
+
+.week-actions .recurring-toggle.week-tool {
+  cursor: pointer;
+  transition: .16s ease;
+}
+
+.week-actions .recurring-toggle.week-tool:hover,
+.week-actions .recurring-toggle.week-tool.active {
+  border-color: #b9d8c8;
+  background: #f2f9f5;
+}
+
+.week-actions .toggle-chevron {
+  margin-left: 2px;
+  font-size: 13px;
+}
+
+.recurring-box-open {
+  margin-top: 0;
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1150px) and (min-width: 761px) {
+  .weekly-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .week-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 700px) {
+  .week-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .week-actions .week-label {
+    min-width: 120px;
+    flex: 1 1 auto;
+  }
+
+  .week-actions .board-add {
+    flex: 1 1 120px;
+  }
+
+  .week-actions .week-tool {
+    flex: 1 1 120px;
+  }
+}
