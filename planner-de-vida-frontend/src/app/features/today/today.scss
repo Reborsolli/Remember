@@ -57,6 +57,184 @@
 }
 
 
+
+/* =========================================================
+   LOUSA / ÍMÃS
+   ========================================================= */
+
+.magnet-board {
+  grid-column: 1 / -1;
+  margin-top: 18px;
+  padding: 20px;
+  background:
+    linear-gradient(180deg, #fffdf9 0%, #fff 100%);
+}
+
+.board-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.board-kicker {
+  display: block;
+  margin-bottom: 4px;
+  color: #76a38e;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.board-head h2 {
+  margin: 0;
+  color: #2d3934;
+  font-size: 18px;
+}
+
+.board-head p {
+  margin: 5px 0 0;
+  color: #84908b;
+  font-size: 11px;
+}
+
+.board-add {
+  flex: none;
+  border: 1px solid #dce9e3;
+  border-radius: 11px;
+  padding: 9px 13px;
+  background: #f4faf7;
+  color: #398b68;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.board-zones {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.board-zone {
+  min-height: 132px;
+  padding: 12px;
+  border: 1px dashed #dfe8e3;
+  border-radius: 14px;
+  background: rgba(248, 251, 249, .82);
+  transition: .16s ease;
+}
+
+.board-zone:hover {
+  border-color: #9fc5b3;
+  background: #fbfefc;
+}
+
+.zone-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.zone-head span {
+  color: #3c4a44;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.zone-head small {
+  color: #9aa49f;
+  font-size: 8px;
+}
+
+.magnet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.magnet-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid #e7ebe9;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 9px rgba(42, 59, 51, .05);
+  cursor: grab;
+}
+
+.magnet-card:active {
+  cursor: grabbing;
+}
+
+.magnet-pin {
+  width: 27px;
+  height: 27px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #f3f8f5;
+  font-size: 13px;
+}
+
+.magnet-card div {
+  min-width: 0;
+}
+
+.magnet-card strong,
+.magnet-card small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.magnet-card strong {
+  color: #4b5852;
+  font-size: 10px;
+}
+
+.magnet-card small {
+  margin-top: 2px;
+  color: #98a29e;
+  font-size: 8px;
+}
+
+.zone-empty {
+  padding: 16px 8px;
+  color: #a1aaa6;
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 1000px) {
+  .board-zones {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .board-head {
+    flex-direction: column;
+  }
+
+  .board-add {
+    align-self: stretch;
+  }
+
+  .board-zones {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* =========================================================
    AGENDA
    ========================================================= */
