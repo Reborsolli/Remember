@@ -334,6 +334,130 @@
 }
 
 /* =========================================================
+   ÍMÃS RECORRENTES
+   ========================================================= */
+
+.recurring-box {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+  padding: 16px 18px;
+  background: #fff;
+}
+
+.recurring-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.recurring-head h2 {
+  margin: 0;
+  color: #3b4742;
+  font-size: 14px;
+}
+
+.recurring-head p {
+  margin: 4px 0 0;
+  color: #929b96;
+  font-size: 9px;
+}
+
+.recurring-add {
+  flex: none;
+  border: 1px solid #dbe7e1;
+  border-radius: 9px;
+  padding: 8px 11px;
+  background: #f5faf7;
+  color: #398b68;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.recurring-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.recurring-magnet {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #eadfe3;
+  border-radius: 7px;
+  background: #f7eaf1;
+  box-shadow: 2px 3px 0 rgba(75, 69, 68, .08);
+  cursor: grab;
+  transform: rotate(-.4deg);
+}
+
+.recurring-magnet:nth-child(even) {
+  background: #f3eddc;
+  border-color: #e5dcc2;
+  transform: rotate(.4deg);
+}
+
+.recurring-magnet:active {
+  cursor: grabbing;
+}
+
+.recurring-pin {
+  flex: none;
+  font-size: 16px;
+}
+
+.recurring-magnet div {
+  min-width: 0;
+}
+
+.recurring-magnet strong,
+.recurring-magnet small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recurring-magnet strong {
+  color: #575653;
+  font-size: 10px;
+}
+
+.recurring-magnet small {
+  margin-top: 2px;
+  color: #8b8782;
+  font-size: 7px;
+}
+
+.drag-hint {
+  margin-left: auto;
+  color: #9d9994;
+  font-size: 12px;
+}
+
+@media (max-width: 1000px) {
+  .recurring-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .recurring-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .recurring-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* =========================================================
    AGENDA
    ========================================================= */
 
