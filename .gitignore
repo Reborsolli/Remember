@@ -1,0 +1,19 @@
+# IDE
+.idea/
+*.iml
+
+# Java
+Planner vida/target/
+
+# Node
+planner-de-vida-frontend/node_modules/
+planner-de-vida-frontend/.angular/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
