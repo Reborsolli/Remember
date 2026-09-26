@@ -113,7 +113,7 @@
           <span class="urgency-dot" [class.urgency-good]="item.urgency === 'good'" [class.urgency-attention]="item.urgency === 'attention'" [class.urgency-no-delay]="item.urgency === 'no-delay'" [attr.title]="urgencyLabel(item.urgency)"></span>
           <div>
             <strong>{{ item.title }}</strong>
-            <small>{{ item.startTime ? item.startTime + ' · ' : '' }}{{ item.description }}</small>
+            <small>{{ item.description }}</small>
           </div>
           <span class="drag-hint">↗</span>
         </article>
