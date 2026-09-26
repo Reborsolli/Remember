@@ -8,4 +8,5 @@ import java.util.*;
 public interface HabitCompletionRepository extends JpaRepository<HabitCompletion, Long> {
     Optional<HabitCompletion> findByHabitIdAndCompletionDate(Long habitId, LocalDate date);
 List<HabitCompletion> findByHabitUserIdAndCompletionDate(Long userId, LocalDate date);
+    List<HabitCompletion> findByHabitUserIdAndCompletionDateBetween(Long userId, LocalDate start, LocalDate end);
 }
