@@ -97,6 +97,7 @@ export class Today {
   screenPreferences = {
     agenda: true,
     medications: true,
+    habits: true,
     homeOrder: 'board' as 'board' | 'agenda'
   };
   showScreenPreferences = false;
@@ -152,6 +153,7 @@ export class Today {
       this.screenPreferences = {
         agenda: true,
         medications: parsed.medications !== false,
+        habits: parsed.habits !== false,
         homeOrder: parsed.homeOrder === 'agenda' ? 'agenda' : 'board'
       };
     } catch {
