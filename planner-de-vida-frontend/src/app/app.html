@@ -1,6 +1,6 @@
 <div class="app-shell">
-  @if (mobileMenuOpen) { <button class="mobile-menu-overlay" type="button" aria-label="Fechar menu" (click)="closeMobileMenu()"></button> }
-  <aside class="sidebar" [class.mobile-open]="mobileMenuOpen">
+  @if (mobileMenuOpen) { <button class="mobile-menu-overlay" type="button" aria-label="Fechar menu" (click)="closeMobileMenu(); sidebarCollapsed = false"></button> }
+  <aside class="sidebar" [class.mobile-open]="mobileMenuOpen" [class.sidebar-collapsed]="sidebarCollapsed">
     <div class="brand"><div class="brand-mark">🌿</div><div><div class="brand-name">Vida</div><div class="brand-subtitle">Seu planner pessoal</div></div></div>
     <nav class="navigation">
       @for(section of navSections;track section.title){
@@ -18,7 +18,7 @@
   </aside>
   <main class="main-area">
     <header class="topbar">
-      <button type="button" class="mobile-menu-button" [class.open]="mobileMenuOpen" [attr.aria-label]="mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'" (click)="toggleMobileMenu()"><mat-icon>{{ mobileMenuOpen ? 'close' : 'menu' }}</mat-icon></button>
+      <button type="button" class="mobile-menu-button" [class.open]="mobileMenuOpen || sidebarCollapsed" [attr.aria-label]="mobileMenuOpen || sidebarCollapsed ? 'Fechar menu' : 'Abrir menu'" (click)="toggleMobileMenu()"><mat-icon>{{ mobileMenuOpen || sidebarCollapsed ? 'close' : 'menu' }}</mat-icon></button>
       <div class="search-wrap">
   <div class="search"><mat-icon>search</mat-icon><input [(ngModel)]="searchText" (keyup.enter)="performSearch()" placeholder="Buscar tarefas, metas, notas..."></div>
   @if(searchResults.length){
