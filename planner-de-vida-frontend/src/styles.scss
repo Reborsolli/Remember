@@ -238,3 +238,174 @@ html.dark-mode a {
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'liga';
 }
+
+
+/* =========================================================
+   MODO NOITE — CONTRASTE DE TEXTO EM TODAS AS TELAS
+   ========================================================= */
+html.dark-mode .dashboard,
+html.dark-mode .dashboard * {
+  color: inherit;
+}
+
+html.dark-mode .dashboard .greeting,
+html.dark-mode .dashboard .weekly-head h2,
+html.dark-mode .dashboard .agenda-header h1,
+html.dark-mode .dashboard .agenda-title,
+html.dark-mode .dashboard .panel h1,
+html.dark-mode .dashboard .panel h2,
+html.dark-mode .dashboard .panel h3,
+html.dark-mode .dashboard .panel h4,
+html.dark-mode .dashboard .recurring-head h2 {
+  color: #f3f6f4 !important;
+}
+
+html.dark-mode .dashboard .date,
+html.dark-mode .dashboard .quote,
+html.dark-mode .dashboard .weekly-head p,
+html.dark-mode .dashboard .board-kicker,
+html.dark-mode .dashboard .date-label,
+html.dark-mode .dashboard .eyebrow,
+html.dark-mode .dashboard .agenda-header p,
+html.dark-mode .dashboard .recurring-head p,
+html.dark-mode .dashboard .panel p {
+  color: #b8c3be !important;
+}
+
+html.dark-mode .dashboard .day-header,
+html.dark-mode .dashboard .day-header span,
+html.dark-mode .dashboard .day-header strong,
+html.dark-mode .dashboard .day-header em {
+  color: #f0f4f2 !important;
+}
+
+html.dark-mode .dashboard .magnet-card strong,
+html.dark-mode .dashboard .recurring-magnet strong,
+html.dark-mode .dashboard .agenda-item strong,
+html.dark-mode .dashboard .agenda-item h3,
+html.dark-mode .dashboard .agenda-card strong,
+html.dark-mode .dashboard .habit-card strong {
+  color: #f1f4f2 !important;
+}
+
+html.dark-mode .dashboard .magnet-card small,
+html.dark-mode .dashboard .recurring-magnet small,
+html.dark-mode .dashboard .drag-hint,
+html.dark-mode .dashboard .agenda-item small,
+html.dark-mode .dashboard .agenda-card small,
+html.dark-mode .dashboard .habit-card small {
+  color: #c0c9c5 !important;
+}
+
+html.dark-mode .dashboard .board-tool,
+html.dark-mode .dashboard .board-tool strong,
+html.dark-mode .dashboard .board-tool small,
+html.dark-mode .dashboard .magnet-trash,
+html.dark-mode .dashboard .magnet-trash strong,
+html.dark-mode .dashboard .magnet-trash span {
+  color: #e8eeeb !important;
+}
+
+html.dark-mode .dashboard .week-nav,
+html.dark-mode .dashboard .agenda-day-nav {
+  background: #4a514e !important;
+  border-color: #68716c !important;
+  color: #f0f4f2 !important;
+}
+
+html.dark-mode .dashboard .board-tool {
+  background: #454b48 !important;
+  border-color: #606965 !important;
+}
+
+html.dark-mode .dashboard .board-tool small {
+  color: #bfc9c4 !important;
+}
+
+html.dark-mode .dashboard .agenda-calendar {
+  background: #464d4a !important;
+  border-color: #626c67 !important;
+}
+
+html.dark-mode .dashboard .agenda-calendar span {
+  color: #9ed9ba !important;
+}
+
+html.dark-mode .dashboard .agenda-calendar strong {
+  color: #f1f5f3 !important;
+}
+
+html.dark-mode .dashboard .screen-order-title strong,
+html.dark-mode .dashboard .order-option strong {
+  color: #edf2ef !important;
+}
+
+html.dark-mode .dashboard .screen-order-title small,
+html.dark-mode .dashboard .order-option small {
+  color: #b7c1bc !important;
+}
+
+html.dark-mode .dashboard .order-option,
+html.dark-mode .dashboard .screen-order {
+  background: #3f4543 !important;
+  border-color: #59625e !important;
+}
+
+html.dark-mode .dashboard .order-option:hover,
+html.dark-mode .dashboard .order-option.selected {
+  background: #46524d !important;
+  border-color: #718b7e !important;
+}
+
+/* Textos da página Hábitos */
+html.dark-mode .habits,
+html.dark-mode .habits * {
+  color: inherit;
+}
+
+html.dark-mode .habits .habit-name-head {
+  color: #b7c2bd !important;
+  background: #3a3f3d !important;
+}
+
+html.dark-mode .habits .habit-date {
+  color: #c5ceca !important;
+}
+
+html.dark-mode .habits .habit-tracker-name,
+html.dark-mode .habits .habit-end {
+  border-color: #59625e !important;
+}
+
+html.dark-mode .habits .habit-tracker-name,
+html.dark-mode .habits .habit-name-head {
+  background: #3a3f3d !important;
+}
+
+html.dark-mode .habits .habit-tracker-name button {
+  color: #edf2ef !important;
+}
+
+html.dark-mode .habits .habit-tracker-name button:hover {
+  color: #9fe0bf !important;
+}
+
+html.dark-mode .habits .habit-dot {
+  background: #464d4a !important;
+  border-color: #74807a !important;
+}
+
+html.dark-mode .habits .habit-dot.today {
+  background: #4b5550 !important;
+  border-color: #83c3a1 !important;
+}
+
+html.dark-mode .habits .habit-dot.completed {
+  background: var(--habit-color) !important;
+  border-color: var(--habit-color) !important;
+}
+
+html.dark-mode .habits .habit-date.today {
+  color: #fff !important;
+  background: #4ca477 !important;
+}
