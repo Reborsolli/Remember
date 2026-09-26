@@ -5,3 +5,92 @@
   width: 50%;
   max-width: 800px;
 }
+
+/* Botão de modo noite */
+.theme-toggle {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid #e2e8e5;
+  border-radius: 18px;
+  background: #f5f8f6;
+  color: #52615b;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  transition: .2s ease;
+}
+.theme-toggle:hover {
+  background: #eaf2ee;
+  transform: translateY(-1px);
+}
+.theme-toggle mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+/* Modo noite */
+:host-context(.dark-mode) .app-shell {
+  background: #151918;
+  color: #e7eeeb;
+}
+:host-context(.dark-mode) .sidebar,
+:host-context(.dark-mode) .topbar {
+  background: #1d2321;
+  border-color: #303936;
+}
+:host-context(.dark-mode) .brand-name,
+:host-context(.dark-mode) .profile {
+  color: #edf4f1;
+}
+:host-context(.dark-mode) .brand-subtitle,
+:host-context(.dark-mode) .section-title {
+  color: #8d9a95;
+}
+:host-context(.dark-mode) .nav-item,
+:host-context(.dark-mode) .settings-link {
+  color: #b9c5c0;
+}
+:host-context(.dark-mode) .nav-item:hover,
+:host-context(.dark-mode) .settings-link:hover {
+  background: #27302d;
+}
+:host-context(.dark-mode) .nav-item.active {
+  background: #244438;
+  color: #9ee0bf;
+}
+:host-context(.dark-mode) .search {
+  background: #28302d;
+}
+:host-context(.dark-mode) .search input {
+  color: #edf4f1;
+}
+:host-context(.dark-mode) .search-results {
+  background: #202724;
+  border-color: #37413d;
+}
+:host-context(.dark-mode) .search-results a {
+  color: #e0e8e4;
+}
+:host-context(.dark-mode) .search-results a:hover {
+  background: #2b3430;
+}
+:host-context(.dark-mode) .theme-toggle {
+  background: #2a322f;
+  border-color: #414b47;
+  color: #e8f1ed;
+}
+:host-context(.dark-mode) .theme-toggle:hover {
+  background: #34403b;
+}
+:host-context(.dark-mode) .icon-button {
+  color: #c2cdc8;
+}
+:host-context(.dark-mode) .avatar {
+  background: #315746;
+  color: #b8ecd2;
+}
