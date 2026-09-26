@@ -17,6 +17,7 @@ export class App {
   searchResults: {type:string,title:string,route:string}[] = [];
   darkMode = false;
   mobileMenuOpen = false;
+  sidebarCollapsed = false;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -27,6 +28,7 @@ export class App {
 
   toggleMobileMenu() {
     this.mobileMenuOpen = !this.mobileMenuOpen;
+    this.sidebarCollapsed = !this.sidebarCollapsed;
   }
 
   closeMobileMenu() {
