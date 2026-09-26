@@ -13,13 +13,12 @@
           }
         </div>
       }
-      <div class="nav-section"><div class="section-title">ORGANIZAÇÃO</div><a class="nav-item" (click)="closeMobileMenu()"><mat-icon>grid_view</mat-icon><span>Biblioteca</span></a></div>
     </nav>
     <a class="settings-link" (click)="closeMobileMenu()"><mat-icon>settings</mat-icon><span>Configurações</span></a>
   </aside>
   <main class="main-area">
     <header class="topbar">
-      <button type="button" class="mobile-menu-button" aria-label="Abrir menu" (click)="toggleMobileMenu()"><mat-icon>menu</mat-icon></button>
+      <button type="button" class="mobile-menu-button" [class.open]="mobileMenuOpen" [attr.aria-label]="mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'" (click)="toggleMobileMenu()"><mat-icon>{{ mobileMenuOpen ? 'close' : 'menu' }}</mat-icon></button>
       <div class="search-wrap">
   <div class="search"><mat-icon>search</mat-icon><input [(ngModel)]="searchText" (keyup.enter)="performSearch()" placeholder="Buscar tarefas, metas, notas..."></div>
   @if(searchResults.length){
