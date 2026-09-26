@@ -649,8 +649,7 @@ export class Today {
     if (!today) return [];
     return this.boardItems.filter(item =>
       item.date === today &&
-      item.urgency === 'no-delay' &&
-      item.kind === 'Atividade'
+      item.urgency === 'no-delay'
     );
   }
 
