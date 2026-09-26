@@ -58,6 +58,7 @@ export class ApiService {
   createHabit(v:Partial<Habit>){return this.http.post<Habit>(`${this.base}/habits`,v);}
   updateHabit(id:number,v:Partial<Habit>){return this.http.put<Habit>(`${this.base}/habits/${id}`,v);}
   habitCompletions(date:string){return this.http.get<HabitCompletion[]>(`${this.base}/habits/completions`,{params:{date}});}
+  habitCompletionsMonth(start:string,end:string){return this.http.get<HabitCompletion[]>(`${this.base}/habits/completions/month`,{params:{start,end}});}
   toggleHabit(id:number,date=this.isoToday()){return this.http.post(`${this.base}/habits/${id}/completion`,null,{params:{date}});}
 
   medications(){return this.http.get<Medication[]>(`${this.base}/medications`);}
