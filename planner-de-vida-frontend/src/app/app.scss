@@ -94,3 +94,198 @@
   background: #315746;
   color: #b8ecd2;
 }
+
+
+/* =========================================================
+   RESPONSIVIDADE — CELULAR E TABLET
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .sidebar {
+    width: 82px;
+    min-width: 82px;
+    padding: 14px 8px;
+  }
+
+  .brand {
+    justify-content: center;
+    padding: 2px 4px 18px;
+  }
+
+  .brand-copy,
+  .brand-subtitle,
+  .section-title,
+  .nav-item span:not(.material-icons),
+  .settings-link span:not(.material-icons) {
+    display: none;
+  }
+
+  .nav-item,
+  .settings-link {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .topbar {
+    padding: 0 18px;
+  }
+
+  .page-content {
+    padding: 22px 20px 34px;
+  }
+}
+
+@media (max-width: 700px) {
+  .app-shell {
+    display: block;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    height: auto;
+    padding: 8px 10px;
+    border-right: 0;
+    border-bottom: 1px solid #e8ecea;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .brand {
+    flex: 0 0 auto;
+    padding: 4px 8px;
+  }
+
+  .brand-copy,
+  .brand-subtitle {
+    display: block;
+  }
+
+  .navigation {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 5px;
+    overflow: visible;
+  }
+
+  .nav-section {
+    display: contents;
+    margin: 0;
+  }
+
+  .section-title {
+    display: none;
+  }
+
+  .nav-item,
+  .settings-link {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 0 10px;
+    gap: 6px;
+    white-space: nowrap;
+    border-radius: 9px;
+  }
+
+  .nav-item span,
+  .settings-link span {
+    display: inline;
+    font-size: 11px;
+  }
+
+  .settings-link {
+    margin-top: 0;
+  }
+
+  .topbar {
+    min-height: 58px;
+    height: auto;
+    padding: 9px 12px;
+    gap: 8px;
+  }
+
+  .search-wrap {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  .search {
+    height: 36px;
+  }
+
+  .top-actions {
+    gap: 7px;
+    flex: 0 0 auto;
+  }
+
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  .theme-toggle span {
+    display: none;
+  }
+
+  .profile {
+    gap: 5px;
+  }
+
+  .profile > span {
+    display: none;
+  }
+
+  .page-content {
+    min-height: calc(100vh - 58px);
+    padding: 18px 12px 28px;
+  }
+
+  .search-results {
+    left: 0;
+    right: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-copy {
+    display: none;
+  }
+
+  .brand {
+    padding: 4px 6px;
+  }
+
+  .nav-item,
+  .settings-link {
+    padding: 0 8px;
+  }
+
+  .topbar {
+    padding: 8px;
+  }
+
+  .page-content {
+    padding: 14px 8px 24px;
+  }
+
+  .top-actions .icon-button {
+    display: none;
+  }
+}
+
+/* Modo noite — borda da navegação responsiva */
+:host-context(.dark-mode) .sidebar {
+  border-color: #3b4440;
+}
