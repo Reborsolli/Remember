@@ -264,8 +264,8 @@
    ========================================================= */
 
 .timeline {
-  padding: 5px 24px 12px;
-  max-height: 470px;
+  padding: 5px 24px 10px;
+  max-height: 300px;
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -274,14 +274,14 @@
   display: grid;
   grid-template-columns: 58px 1fr;
 
-  min-height: 46px;
+  min-height: 40px;
 }
 
 .time-label {
   font-size: 10px;
   color: #8b9691;
 
-  padding-top: 20px;
+  padding-top: 13px;
 
   font-variant-numeric: tabular-nums;
 }
@@ -474,7 +474,7 @@
 
 .right {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -485,7 +485,10 @@
 
 .right > .quick-note,
 .right > .life {
+  grid-column: span 1;
   min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 
@@ -743,7 +746,7 @@
 
 .quick-note textarea {
   width: 100%;
-  height: 78px;
+  height: 68px;
 
   resize: none;
 
@@ -795,8 +798,8 @@
 .wheel {
   position: relative;
 
-  width: 105px;
-  height: 105px;
+  width: 82px;
+  height: 82px;
 
   border-radius: 50%;
 
@@ -831,7 +834,7 @@
 .wheel-ring {
   position: absolute;
 
-  inset: 28px;
+  inset: 22px;
 
   border-radius: 50%;
 
