@@ -134,22 +134,54 @@ export class Today {
 
   dropBoard(date: string, event: DragEvent) {
     event.preventDefault();
+    event.stopPropagation();
+
     const id = event.dataTransfer?.getData('text/plain') || this.draggedBoardId;
     if (!id) return;
 
     const item = this.boardItems.find(x => x.id === id);
     if (!item) return;
 
-    if (item.eventId) {
-      this.api.updateEvent(item.eventId, { eventDate: date }).subscribe({
-        next: () => this.load(),
-        error: e => console.error('Erro ao mover compromisso:', e)
-      });
+    if (item.eventId && this.data) {
+      const original = this.data.events.find(x => x.id === item.eventId);
+
+      if (original) {
+        const previousDate = item.date;
+        item.date = date;
+        this.cdr.detectChanges();
+
+        this.api.updateEvent(item.eventId, {
+          title: original.title,
+          description: original.description ?? '',
+          eventDate: date,
+          startTime: original.startTime,
+          endTime: original.endTime,
+          icon: original.icon ?? '📌',
+          completed: original.completed
+        }).subscribe({
+          next: updated => {
+            const index = this.data!.events.findIndex(x => x.id === updated.id);
+            if (index >= 0) this.data!.events[index] = updated;
+            this.buildBoardItems(this.data!, this.data!.events);
+            this.cdr.detectChanges();
+          },
+          error: e => {
+            console.error('Erro ao mover compromisso:', e);
+            item.date = previousDate;
+            this.error = 'Não foi possível mover o compromisso. Tente novamente.';
+            this.cdr.detectChanges();
+          }
+        });
+      }
     } else {
       item.date = date;
       this.cdr.detectChanges();
     }
 
+    this.draggedBoardId = null;
+  }
+
+  endBoardDrag() {
     this.draggedBoardId = null;
   }
 
