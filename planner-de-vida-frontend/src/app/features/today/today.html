@@ -118,7 +118,41 @@
       </button>
     </div>
 
-    <div class="main-layout">
+    @if (showRecurringMagnets) {
+      <section class="recurring-box panel recurring-box-open">
+        <div class="recurring-head">
+          <div>
+            <span class="board-kicker">ÍMÃS RECORRENTES</span>
+            <h2>Coisas que você faz com frequência</h2>
+            <p>Arraste um ímã para qualquer dia da semana. Ele será criado naquele dia.</p>
+          </div>
+          <button type="button" class="recurring-add" (click)="openNewRecurringMagnet()">+ Criar ímã</button>
+        </div>
+
+        <div class="recurring-list">
+          @for (item of recurringMagnets; track item.id) {
+            <article
+              class="recurring-magnet"
+              draggable="true"
+              (dragstart)="dragRecurring(item, $event)"
+              (dragend)="endBoardDrag()"
+            >
+              <span class="recurring-pin">{{ item.icon }}</span>
+              <span class="urgency-dot" [class.urgency-good]="item.urgency === 'good'" [class.urgency-attention]="item.urgency === 'attention'" [class.urgency-no-delay]="item.urgency === 'no-delay'" [attr.title]="urgencyLabel(item.urgency)"></span>
+              <div>
+                <strong>{{ item.title }}</strong>
+                <small>{{ item.description }}</small>
+              </div>
+              <span class="drag-hint">↗</span>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+  </section>
+
+  <div class="main-layout">
     <div class="agenda-column">
   @if (screenPreferences.agenda) {
   <section class="agenda-panel panel">
