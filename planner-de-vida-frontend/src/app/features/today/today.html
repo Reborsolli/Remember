@@ -251,15 +251,15 @@
         <label class="field full"><span>Título</span><input [(ngModel)]="eventForm.title" maxlength="120" placeholder="Ex.: Estudar para a prova" autofocus></label>
         <label class="field full"><span>Descrição</span><textarea [(ngModel)]="eventForm.description" rows="3" maxlength="500" placeholder="O que você precisa fazer nesse horário?"></textarea></label>
         <label class="field"><span>Dia</span><input type="date" [(ngModel)]="eventForm.eventDate"></label>
-        <label class="field"><span>Horário de início</span><input type="time" [(ngModel)]="eventForm.startTime"></label>
-        <label class="field"><span>Horário de fim</span><input type="time" [(ngModel)]="eventForm.endTime"></label>
+        <label class="field"><span>Horário de início (opcional)</span><input type="time" [(ngModel)]="eventForm.startTime"></label>
+        <label class="field"><span>Horário de fim (opcional)</span><input type="time" [(ngModel)]="eventForm.endTime"></label>
         @if (showUrgencyField) { <label class="field"><span>Status</span><select [(ngModel)]="eventForm.urgency"><option value="good">🟢 De boa</option><option value="attention">🟡 Precisa de atenção</option><option value="no-delay">🔴 Não pode adiar</option></select></label>
         } <label class="field"><span>Ícone</span><select [(ngModel)]="eventForm.icon"><option value="📌">📌 Geral</option><option value="📚">📚 Estudos</option><option value="💼">💼 Trabalho</option><option value="🏃">🏃 Exercício</option><option value="❤️">❤️ Pessoal</option><option value="🏥">🏥 Saúde</option><option value="☕">☕ Pausa</option></select></label>
       </div>
 
       <div class="modal-footer">
         @if (editingEvent) { <button class="delete-event" type="button" (click)="deleteEvent()" [disabled]="savingEvent"><mat-icon>delete_outline</mat-icon>Excluir</button> }
-        <div class="footer-actions"><button class="cancel" type="button" (click)="closeEventModal()" [disabled]="savingEvent">Cancelar</button><button class="save-event" type="button" (click)="saveEvent()" [disabled]="savingEvent || !eventForm.title.trim() || !eventForm.startTime || !eventForm.eventDate"><mat-icon>{{ savingEvent ? 'hourglass_top' : 'check' }}</mat-icon>{{ savingEvent ? 'Salvando...' : 'Salvar compromisso' }}</button></div>
+        <div class="footer-actions"><button class="cancel" type="button" (click)="closeEventModal()" [disabled]="savingEvent">Cancelar</button><button class="save-event" type="button" (click)="saveEvent()" [disabled]="savingEvent || !eventForm.title.trim() || !eventForm.eventDate"><mat-icon>{{ savingEvent ? 'hourglass_top' : 'check' }}</mat-icon>{{ savingEvent ? 'Salvando...' : 'Salvar compromisso' }}</button></div>
       </div>
     </section>
   </div>
