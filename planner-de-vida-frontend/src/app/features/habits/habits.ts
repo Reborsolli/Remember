@@ -2,10 +2,10 @@ import { Component, inject } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { ApiService, HabitDay } from '../../core/api.service';
 
-interface WeekDay {
-  label: string;
+interface MonthDay {
+  day: number;
   date: string;
-  shortDate: string;
+  isToday: boolean;
 }
 
 @Component({
@@ -19,43 +19,31 @@ export class Habits {
   items: HabitDay[] = [];
   loading = true;
   error = '';
-  weekDays: WeekDay[] = [];
+  monthDays: MonthDay[] = [];
   todayDate = '';
   completionMap: Record<number, string[]> = {};
 
   constructor() {
-    this.buildWeek();
+    this.buildMonth();
     this.load();
   }
 
-  buildWeek() {
+  buildMonth() {
     const today = new Date();
     this.todayDate = this.api.localIsoDate(today);
 
-    const dayOfWeek = today.getDay();
-    const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-    const monday = new Date(today);
-    monday.setHours(12, 0, 0, 0);
-    monday.setDate(today.getDate() + mondayOffset);
+    const year = today.getFullYear();
+    const month = today.getMonth();
+    const totalDays = new Date(year, month + 1, 0).getDate();
 
-    const fullLabels = [
-      'Segunda-feira',
-      'Terça-feira',
-      'Quarta-feira',
-      'Quinta-feira',
-      'Sexta-feira',
-      'Sábado',
-      'Domingo'
-    ];
-
-    this.weekDays = fullLabels.map((label, index) => {
-      const date = new Date(monday);
-      date.setDate(monday.getDate() + index);
+    this.monthDays = Array.from({ length: totalDays }, (_, index) => {
+      const day = index + 1;
+      const date = this.api.localIsoDate(new Date(year, month, day));
 
       return {
-        label,
-        date: this.api.localIsoDate(date),
-        shortDate: String(date.getDate()).padStart(2, '0') + '/' + String(date.getMonth() + 1).padStart(2, '0')
+        day,
+        date,
+        isToday: date === this.todayDate
       };
     });
   }
@@ -68,7 +56,7 @@ export class Habits {
       next: dashboard => {
         this.items = dashboard.habits;
         this.loading = false;
-        this.loadWeekCompletions();
+        this.loadMonthCompletions();
       },
       error: error => {
         console.error('Erro ao carregar hábitos:', error);
@@ -78,17 +66,17 @@ export class Habits {
     });
   }
 
-  loadWeekCompletions() {
-    if (!this.weekDays.length) return;
+  loadMonthCompletions() {
+    if (!this.monthDays.length) return;
 
     forkJoin(
-      this.weekDays.map(day => this.api.habitCompletions(day.date))
+      this.monthDays.map(day => this.api.habitCompletions(day.date))
     ).subscribe({
       next: responses => {
         const map: Record<number, string[]> = {};
 
         responses.forEach((completions, index) => {
-          const date = this.weekDays[index].date;
+          const date = this.monthDays[index].date;
 
           completions.forEach(completion => {
             const habitId = completion.habit?.id;
@@ -103,8 +91,8 @@ export class Habits {
         this.syncTodayStatus();
       },
       error: error => {
-        console.error('Erro ao carregar a semana dos hábitos:', error);
-        this.error = 'Os hábitos carregaram, mas não foi possível carregar a semana.';
+        console.error('Erro ao carregar as conclusões do mês:', error);
+        this.error = 'Os hábitos carregaram, mas não foi possível carregar os dias do mês.';
       }
     });
   }
@@ -163,6 +151,11 @@ export class Habits {
         this.error = 'Não foi possível criar o hábito.';
       }
     });
+  }
+
+  habitColor(index: number) {
+    const colors = ['#d8a7d8', '#a7a7dc', '#d6b63f', '#58b96f', '#e58c68', '#7e72c9', '#d28bb0', '#a889cf'];
+    return colors[index % colors.length];
   }
 
   toggle(habit: HabitDay) {
