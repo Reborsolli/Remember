@@ -14,7 +14,7 @@ export interface Dashboard {
   reminders: Reminder[];
   lifeWheel: LifeWheelScore[];
 }
-export interface PlannerEvent { id:number; title:string; description?:string; eventDate:string; startTime:string; endTime?:string; icon?:string; completed:boolean; }
+export interface PlannerEvent { id:number; title:string; description?:string; eventDate:string; startTime?:string; endTime?:string; icon?:string; completed:boolean; }
 export interface Priority { id:number; title:string; priorityDate:string; completed:boolean; }
 export interface DailyGoal { id:number; title:string; goalDate:string; completed:boolean; }
 export interface Habit { id:number; name:string; description?:string; active:boolean; }
@@ -31,7 +31,13 @@ export interface Reminder { id:number; title:string; reminderDate?:string; remin
 @Injectable({providedIn:'root'})
 export class ApiService {
   private http = inject(HttpClient);
-  private base = 'http://localhost:8080/api';
+  private base = this.resolveBaseUrl();
+
+  private resolveBaseUrl(): string {
+    if (typeof window === 'undefined') return 'http://localhost:8080/api';
+    const host = window.location.hostname;
+    return host === 'localhost' || host === '127.0.0.1' ? 'http://localhost:8080/api' : '/api';
+  }
 
   today(date = this.isoToday()): Observable<Dashboard> {
     return this.http.get<Dashboard>(`${this.base}/dashboard/today`, { params: { date }});
