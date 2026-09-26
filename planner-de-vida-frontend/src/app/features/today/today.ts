@@ -319,15 +319,19 @@ export class Today {
   }
 
   openNewEventForDate(date: string) {
+    this.openNewMagnet(date);
+  }
+
+  openNewMagnet(date?: string) {
     this.creatingRecurringMagnet = false;
     this.showUrgencyField = false;
     this.editingEvent = null;
     this.eventForm = {
       title: '',
       description: '',
-      eventDate: date,
-      startTime: '08:00',
-      endTime: '09:00',
+      eventDate: date ?? this.data?.date ?? this.api.isoToday(),
+      startTime: '',
+      endTime: '',
       icon: '📌',
       urgency: 'good'
     };
@@ -518,8 +522,8 @@ export class Today {
                 title: created.title,
                 icon: created.icon ?? '📌',
                 description: 'Ímã recorrente',
-                startTime: this.formatTime(created.startTime) || '08:00',
-                endTime: this.formatTime(created.endTime) || '09:00',
+                startTime: this.isUnscheduledEvent(created.id) ? '' : this.formatTime(created.startTime),
+                endTime: this.isUnscheduledEvent(created.id) ? '' : this.formatTime(created.endTime),
                 urgency: this.eventForm.urgency
               }
             ];
