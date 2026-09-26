@@ -76,6 +76,8 @@
     </div>
   </section>
 
+  <article class="panel quick-note"><div class="panel-title"><h2>📝 Notas rápidas</h2></div><textarea #quickNote placeholder="Escreva algo rápido..."></textarea><button class="send" (click)="saveQuickNote(quickNote.value); quickNote.value=''">➤</button></article>
+
   <div class="dashboard-grid">
     <div class="column left">
       <article class="panel">
@@ -112,7 +114,6 @@
           <button class="habit-row" (click)="toggleHabit(h)"><div class="habit-name">{{ h.name }}</div><div class="week"><span>S T Q Q S S D</span><div><b [class.checked]="h.completed">{{ h.completed ? '✓' : '' }}</b></div></div><span class="chevron">›</span></button>
         } @empty { <div class="empty">Nenhum hábito cadastrado.</div> }
       </article>
-      <article class="panel quick-note"><div class="panel-title"><h2>📝 Notas rápidas</h2></div><textarea #quickNote placeholder="Escreva algo rápido..."></textarea><button class="send" (click)="saveQuickNote(quickNote.value); quickNote.value=''">➤</button></article>
       <article class="panel life"><div class="panel-title"><h2>◎ Roda da Vida</h2><a>Ver detalhes</a></div><div class="life-content"><div class="wheel"><div class="wheel-ring"></div></div><ul>@for (s of data.lifeWheel; track s.id) { <li>{{ s.area }} <b>{{ s.score }}</b></li> }</ul></div></article>
     </div>
   </div>
