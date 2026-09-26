@@ -230,10 +230,6 @@
         } @empty { <div class="empty">Nenhum medicamento cadastrado.</div> }
       </article>
       }
-      <article class="panel metrics">
-        <div class="panel-title"><h2>📊 Métricas do dia</h2><a>Ver todas</a></div>
-        <div class="metric-grid"><div><span>📖 Estudo</span><b>{{ metricMinutes('Estudo') }}min</b><i></i></div><div><span>📚 Leitura</span><b>{{ metricMinutes('Leitura') }}min</b><i></i></div><div><span>🏃 Exercício</span><b>{{ metricMinutes('Exercício') }}min</b><i></i></div><div><span>✓ Hábitos concluídos</span><b>{{ completedHabits() }}/{{ data.habits.length }}</b><i></i></div></div>
-      </article>
     </div>
 
     <div class="column right">
