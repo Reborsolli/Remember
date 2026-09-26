@@ -244,9 +244,35 @@
     <div class="column right">
       <article class="panel habits">
         <div class="panel-title"><h2>🌱 Hábitos</h2><a>Ver todos</a></div>
-        @for (h of data.habits; track h.id) {
-          <button class="habit-row" (click)="toggleHabit(h)"><div class="habit-name">{{ h.name }}</div><div class="week"><span>S T Q Q S S D</span><div><b [class.checked]="h.completed">{{ h.completed ? '✓' : '' }}</b></div></div><span class="chevron">›</span></button>
-        } @empty { <div class="empty">Nenhum hábito cadastrado.</div> }
+        <div class="habit-tracker-scroll">
+          <div class="habit-tracker" [style.--habit-days]="habitMonthDays.length">
+            <div class="habit-name-head">DAILY</div>
+            @for (day of habitMonthDays; track day.date) {
+              <div class="habit-date" [class.today]="day.isToday">{{ day.day }}</div>
+            }
+            <div class="habit-end"></div>
+
+            @for (h of data.habits; track h.id; let i = $index) {
+              <div class="habit-tracker-name">
+                <button type="button" (click)="toggleHabit(h)">{{ h.name }}</button>
+              </div>
+              @for (day of habitMonthDays; track day.date) {
+                <button
+                  type="button"
+                  class="habit-dot"
+                  [class.completed]="habitCompleted(h.id, day.date)"
+                  [class.today]="day.isToday"
+                  [style.--habit-color]="habitColor(i)"
+                  [attr.title]="h.name + ' — dia ' + day.day + (day.isToday ? ' — hoje' : '')"
+                  (click)="toggleHabitDay(h, day.date)"
+                ></button>
+              }
+              <div class="habit-end"></div>
+            } @empty {
+              <div class="empty">Nenhum hábito cadastrado.</div>
+            }
+          </div>
+        </div>
       </article>
       @if (screenPreferences.lifeWheel) {
       <article class="panel life"><div class="panel-title"><h2>◎ Roda da Vida</h2><a>Ver detalhes</a></div><div class="life-content"><div class="wheel"><div class="wheel-ring"></div></div><ul>@for (s of data.lifeWheel; track s.id) { <li>{{ s.area }} <b>{{ s.score }}</b></li> }</ul></div></article>
