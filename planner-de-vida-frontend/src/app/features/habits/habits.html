@@ -3,7 +3,7 @@
     <div>
       <span>PLANEJAMENTO</span>
       <h1>Hábitos</h1>
-      <p>Marque cada hábito quando concluir. A conclusão fica salva para o dia.</p>
+      <p>Marque cada hábito no dia em que concluir. Cada bolinha representa um dia da semana.</p>
     </div>
     <button type="button" (click)="add()">+ Novo hábito</button>
   </div>
@@ -11,6 +11,10 @@
   @if (error) {
     <div class="error">{{ error }}</div>
   }
+
+  <div class="week-labels" aria-hidden="true">
+    <span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span><span>D</span>
+  </div>
 
   <div class="list">
     @for (h of items; track h.id) {
@@ -29,9 +33,21 @@
           <p>{{ h.description || (h.completed ? 'Concluído hoje' : 'Ainda não concluído hoje') }}</p>
         </div>
 
-        <button class="status" type="button" (click)="toggle(h)">
-          {{ h.completed ? 'Concluído' : 'Marcar' }}
-        </button>
+        <div class="habit-week" [attr.aria-label]="'Conclusões de ' + h.name">
+          @for (day of weekDays; track day.date) {
+            <button
+              type="button"
+              class="day-dot"
+              [class.is-today]="day.date === todayDate"
+              [class.is-completed]="isCompleted(h.id, day.date)"
+              [attr.title]="day.label + ' — ' + day.shortDate"
+              [attr.aria-label]="h.name + ' — ' + day.label + ', ' + day.shortDate + (isCompleted(h.id, day.date) ? ': concluído' : ': não concluído')"
+              (click)="toggleDay(h, day.date)"
+            >
+              <span>{{ isCompleted(h.id, day.date) ? '✓' : '' }}</span>
+            </button>
+          }
+        </div>
       </article>
     } @empty {
       <article class="card empty-card">
