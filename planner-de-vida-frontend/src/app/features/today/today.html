@@ -77,6 +77,20 @@
     </div>
   </section>
 
+  <section
+    class="magnet-trash"
+    [class.trash-active]="trashActive"
+    (dragover)="allowTrashDrop($event)"
+    (dragleave)="leaveTrashDrop()"
+    (drop)="dropInTrash($event)"
+  >
+    <div class="trash-icon">🗑️</div>
+    <div>
+      <strong>Jogue o ímã aqui para excluir</strong>
+      <span>Arraste um ímã da lousa até a lixeira</span>
+    </div>
+  </section>
+
   <section class="recurring-box panel">
     <div class="recurring-head">
       <div>
