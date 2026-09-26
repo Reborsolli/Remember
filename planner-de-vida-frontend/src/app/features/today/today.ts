@@ -154,7 +154,10 @@ export class Today {
     this.draggedBoardId = item.id;
     this.draggedRecurringId = null;
     event.dataTransfer?.setData('text/plain', `board:${item.id}`);
-    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.dropEffect = 'move';
+    }
   }
 
   dragRecurring(item: RecurringMagnet, event: DragEvent) {
@@ -169,8 +172,7 @@ export class Today {
     event.stopPropagation();
 
     if (event.dataTransfer) {
-      const type = event.dataTransfer.types.includes('text/plain');
-      event.dataTransfer.dropEffect = type ? 'copy' : 'move';
+      event.dataTransfer.dropEffect = this.draggedRecurringId ? 'copy' : 'move';
     }
   }
 
