@@ -21,14 +21,13 @@ public class DashboardController {
     private final MedicationTakenRepository taken;
     private final MetricEntryRepository metrics;
     private final ReminderRepository reminders;
-    private final LifeWheelScoreRepository wheel;
 
     public DashboardController(UserService users, PlannerEventRepository events, PriorityRepository priorities,
                                DailyGoalRepository dailyGoals, HabitRepository habits, HabitCompletionRepository completions,
                                MedicationRepository medications, MedicationTakenRepository taken, MetricEntryRepository metrics,
-                               ReminderRepository reminders, LifeWheelScoreRepository wheel) {
+                               ReminderRepository reminders) {
         this.users=users;this.events=events;this.priorities=priorities;this.dailyGoals=dailyGoals;this.habits=habits;
-        this.completions=completions;this.medications=medications;this.taken=taken;this.metrics=metrics;this.reminders=reminders;this.wheel=wheel;
+        this.completions=completions;this.medications=medications;this.taken=taken;this.metrics=metrics;this.reminders=reminders;
     }
 
     @GetMapping("/today")
@@ -50,7 +49,6 @@ public class DashboardController {
         out.put("medications",medicationList.stream().map(m->Map.of("id",m.getId(),"name",m.getName(),"time",m.getTime(),"taken",takenIds.contains(m.getId()))).toList());
         out.put("metrics",metrics.findByUserIdAndEntryDate(uid,d));
         out.put("reminders",reminders.findByUserIdAndReminderDateGreaterThanEqualOrderByReminderDateAscReminderTimeAsc(uid,d).stream().limit(5).toList());
-        out.put("lifeWheel",wheel.findByUserIdOrderByAreaAsc(uid));
         return out;
     }
 }
