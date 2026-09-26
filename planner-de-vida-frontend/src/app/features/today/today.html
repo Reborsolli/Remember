@@ -244,7 +244,7 @@
     <div class="column right">
       <article class="panel habits">
         <div class="panel-title"><h2>🌱 Hábitos</h2><a>Ver todos</a></div>
-        <div class="habit-tracker-scroll">
+        <div class="habit-tracker-scroll" #habitTrackerScroll>
           <div class="habit-tracker" [style.--habit-days]="habitMonthDays.length">
             <div class="habit-name-head">DAILY</div>
             @for (day of habitMonthDays; track day.date) {
