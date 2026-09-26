@@ -155,7 +155,12 @@ export class Today {
 
   allowBoardDrop(event: DragEvent) {
     event.preventDefault();
-    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+    event.stopPropagation();
+
+    if (event.dataTransfer) {
+      const type = event.dataTransfer.types.includes('text/plain');
+      event.dataTransfer.dropEffect = type ? 'copy' : 'move';
+    }
   }
 
   dropBoard(date: string, event: DragEvent) {
