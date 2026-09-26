@@ -1,9 +1,9 @@
 <div class="page">
   <div class="heading">
     <div>
-      <span>PLANEJAMENTO</span>
+      <span>ROTINA</span>
       <h1>Hábitos</h1>
-      <p>Marque cada hábito no dia em que concluir.</p>
+      <p>Acompanhe sua constância dia após dia.</p>
     </div>
     <button type="button" (click)="add()">+ Novo hábito</button>
   </div>
@@ -12,53 +12,46 @@
     <div class="error">{{ error }}</div>
   }
 
-  <div class="habits-table">
-    <div class="week-header">
-      <div class="habit-name-head"></div>
-      @for (day of weekDays; track day.date) {
-        <div class="week-day" [class.is-today]="day.date === todayDate">
-          {{ day.label.charAt(0) }}
-        </div>
-      }
-      <div></div>
-    </div>
+  <section class="habit-board">
+    <div class="board-scroll">
+      <div class="month-grid">
+        <div class="habit-label header-label">DAILY</div>
 
-    <div class="list">
-      @for (h of items; track h.id) {
-        <article class="card">
-          <div class="habit-content">
-            <h3>{{ h.name }}</h3>
-            <p>{{ h.description || 'Marque os dias concluídos' }}</p>
-          </div>
+        @for (day of monthDays; track day.date) {
+          <div class="date-number" [class.is-today]="day.isToday">{{ day.day }}</div>
+        }
 
-          <div class="habit-week" [attr.aria-label]="'Conclusões de ' + h.name">
-            @for (day of weekDays; track day.date) {
-              <div class="day-cell" [class.is-today]="day.date === todayDate">
-                <button
-                  type="button"
-                  class="day-dot"
-                  [class.is-completed]="isCompleted(h.id, day.date)"
-                  [attr.title]="day.label + ' — ' + day.shortDate + (day.date === todayDate ? ' — HOJE' : '')"
-                  [attr.aria-label]="h.name + ' — ' + day.label + ', ' + day.shortDate + (day.date === todayDate ? ' — hoje' : '') + (isCompleted(h.id, day.date) ? ': concluído' : ': não concluído')"
-                  (click)="toggleDay(h, day.date)"
-                >
-                  {{ isCompleted(h.id, day.date) ? '✓' : '' }}
-                </button>
-              </div>
+        <div class="board-end"></div>
+
+        @for (h of items; track h.id; let i = $index) {
+          <div class="habit-label">
+            <button type="button" class="habit-name" (click)="toggle(h)">{{ h.name }}</button>
+            @if (h.description) {
+              <small>{{ h.description }}</small>
             }
           </div>
 
-          <span class="row-arrow" aria-hidden="true">›</span>
-        </article>
-      } @empty {
-        <article class="card empty-card">
-          <div class="empty-icon">✓</div>
-          <div>
-            <h3>Nenhum hábito</h3>
-            <p>Crie seu primeiro hábito para começar a acompanhar sua rotina.</p>
+          @for (day of monthDays; track day.date) {
+            <button
+              type="button"
+              class="month-dot"
+              [class.is-completed]="isCompleted(h.id, day.date)"
+              [class.is-today]="day.isToday"
+              [style.--habit-color]="habitColor(i)"
+              [attr.title]="h.name + ' — dia ' + day.day + (day.isToday ? ' — HOJE' : '')"
+              [attr.aria-label]="h.name + ' — dia ' + day.day + (day.isToday ? ' — hoje' : '') + (isCompleted(h.id, day.date) ? ': concluído' : ': não concluído')"
+              (click)="toggleDay(h, day.date)"
+            ></button>
+          }
+
+          <div class="board-end"></div>
+        } @empty {
+          <div class="empty-row">
+            <span>Nenhum hábito</span>
+            <small>Crie seu primeiro hábito para começar.</small>
           </div>
-        </article>
-      }
+        }
+      </div>
     </div>
-  </div>
+  </section>
 </div>
