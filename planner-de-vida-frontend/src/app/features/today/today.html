@@ -127,15 +127,17 @@
   <section class="agenda-panel panel">
     <div class="agenda-header">
       <div class="agenda-title-wrap">
+        <button class="agenda-day-nav" type="button" (click)="changeAgendaDay(-1)" aria-label="Dia anterior">‹</button>
         <div class="agenda-calendar">
           <span>{{ formatMonthShort(data.date) }}</span>
           <strong>{{ formatDayNumber(data.date) }}</strong>
         </div>
-        <div>
-          <div class="eyebrow">AGENDA DE HOJE</div>
+        <div class="agenda-day-info">
+          <div class="eyebrow">{{ isAgendaToday() ? 'AGENDA DE HOJE' : 'AGENDA DO DIA' }}</div>
           <h1>{{ formatDateHeader(data.date) }}</h1>
           <p>Organize seu dia, um compromisso de cada vez.</p>
         </div>
+        <button class="agenda-day-nav" type="button" (click)="changeAgendaDay(1)" aria-label="Próximo dia">›</button>
       </div>
       <button class="add-event" type="button" (click)="openNewEvent()">
         <span>Adicionar</span>
