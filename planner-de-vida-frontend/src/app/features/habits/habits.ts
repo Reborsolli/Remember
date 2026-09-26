@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { forkJoin } from 'rxjs';
-import { ApiService, HabitDay } from '../../core/api.service';
+import { ApiService, Habit, HabitDay } from '../../core/api.service';
 
 interface MonthDay {
   day: number;
@@ -52,9 +52,12 @@ export class Habits {
     this.loading = true;
     this.error = '';
 
-    this.api.today().subscribe({
-      next: dashboard => {
-        this.items = dashboard.habits;
+    this.api.habits().subscribe({
+      next: habits => {
+        this.items = habits.map((habit: Habit) => ({
+          ...habit,
+          completed: this.completionMap[habit.id]?.includes(this.todayDate) ?? false
+        }));
         this.loading = false;
         this.loadMonthCompletions();
       },
