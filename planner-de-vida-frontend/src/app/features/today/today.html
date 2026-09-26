@@ -8,6 +8,11 @@
     <div>
       <div class="greeting"><span class="sun">☀️</span><span>Bom dia, Renata! ❤️</span></div>
       <div class="date">{{ formatDateHeader(data.date) }}</div>
+      <div class="day-summary">
+        <span><b>{{ daySummary().total }}</b> itens</span>
+        <span class="summary-good"><b>{{ daySummary().done }}</b> concluídos</span>
+        <span class="summary-danger" [class.visible]="daySummary().urgent > 0"><b>{{ daySummary().urgent }}</b> urgentes</span>
+      </div>
     </div>
     <div class="welcome-actions">
       <div class="quote">“Grandes conquistas começam<br>com pequenos passos diários.” 🌿</div>
@@ -15,6 +20,12 @@
     </div>
   </section>
 
+  @if (undoMessage) {
+    <div class="undo-bar" role="status">
+      <span>↩️ {{ undoMessage }}</span>
+      <button type="button" (click)="undoLastDelete()">Desfazer</button>
+    </div>
+  }
 
   <section class="weekly-board panel">
     <div class="weekly-head">
@@ -39,7 +50,7 @@
           (dragover)="allowBoardDrop($event)"
           (drop)="dropBoard(day.date, $event)"
         >
-          <button class="day-header" type="button" (click)="openNewEventForDate(day.date)">
+          <button class="day-header" type="button" (click)="selectAgendaDay(day.date)" [class.agenda-selected]="data.date === day.date">
             <span>{{ day.shortName }}</span>
             <strong>{{ day.number }}</strong>
             @if (day.isToday) { <em>Hoje</em> }
@@ -64,7 +75,7 @@
                 </div>
               </article>
             } @empty {
-              <div class="day-empty">+ adicionar</div>
+              <div class="day-empty">Arraste aqui<br><span>ou use +</span></div>
             }
           </div>
 
@@ -256,11 +267,6 @@
           <input type="checkbox" [(ngModel)]="screenPreferences.agenda">
           <span class="preference-icon">📅</span>
           <span><strong>Agenda</strong><small>Seu planejamento por horário.</small></span>
-        </label>
-        <label class="screen-preference">
-          <input type="checkbox" [(ngModel)]="screenPreferences.goals">
-          <span class="preference-icon">🏆</span>
-          <span><strong>Metas do dia</strong><small>O que você quer alcançar hoje.</small></span>
         </label>
         <label class="screen-preference">
           <input type="checkbox" [(ngModel)]="screenPreferences.medications">
