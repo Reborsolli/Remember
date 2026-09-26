@@ -748,7 +748,20 @@ export class Today {
   }
 
   toggleHabit(h: HabitDay) {
-    this.api.toggleHabit(h.id).subscribe(() => this.load());
+    const date = this.data?.date ?? this.agendaDate;
+    const previous = h.completed;
+    h.completed = !previous;
+    this.cdr.detectChanges();
+
+    this.api.toggleHabit(h.id, date).subscribe({
+      next: () => this.load(),
+      error: error => {
+        console.error('Erro ao marcar hábito:', error);
+        h.completed = previous;
+        this.error = 'Não foi possível atualizar este hábito. Tente novamente.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   toggleMedication(m: MedicationDay) {
