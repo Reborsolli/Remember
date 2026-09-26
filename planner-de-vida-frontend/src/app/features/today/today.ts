@@ -332,6 +332,41 @@ export class Today {
     this.showEventModal = true;
   }
 
+  changeAgendaDay(days: number) {
+    if (!this.data) return;
+    const d = new Date(`${this.data.date}T12:00:00`);
+    d.setDate(d.getDate() + days);
+    this.loadAgendaDate(this.api.localIsoDate(d));
+  }
+
+  isAgendaToday() {
+    return this.data?.date === this.api.isoToday();
+  }
+
+  private loadAgendaDate(date: string) {
+    this.loading = true;
+    this.error = '';
+    const start = this.weekDays[0]?.date ?? this.weekStart;
+    const end = this.weekDays[6]?.date ?? this.weekStart;
+    forkJoin({
+      dashboard: this.api.today(date),
+      events: this.api.eventRange(start, end)
+    }).subscribe({
+      next: ({ dashboard, events }) => {
+        this.data = { ...dashboard, events };
+        this.buildBoardItems(this.data, events);
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: e => {
+        console.error(e);
+        this.error = 'Não foi possível carregar esse dia.';
+        this.loading = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
   changeWeek(days: number) {
     const d = new Date(`${this.weekStart}T12:00:00`);
     d.setDate(d.getDate() + days);
