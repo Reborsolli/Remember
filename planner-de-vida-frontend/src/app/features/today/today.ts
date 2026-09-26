@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import {
@@ -17,10 +18,17 @@ interface BoardItem {
   title: string;
   kind: 'Atividade' | 'Compromisso';
   icon: string;
-  zone: BoardZone;
+  date: string;
+  time?: string;
+  eventId?: number;
 }
 
-type BoardZone = 'agora' | 'proximo' | 'mais-tarde' | 'hoje';
+interface WeekDay {
+  date: string;
+  shortName: string;
+  number: string;
+  isToday: boolean;
+}
 
 interface EventForm {
   title: string;
@@ -53,47 +61,64 @@ export class Today {
   eventForm: EventForm = this.emptyEventForm();
 
   boardItems: BoardItem[] = [];
+  weekDays: WeekDay[] = [];
+  weekStart = this.startOfWeek(this.api.isoToday());
   private draggedBoardId: string | null = null;
 
-  private buildBoardItems(data: Dashboard) {
-    const items: BoardItem[] = [];
-
-    data.events.forEach(event => {
-      const hour = Number(this.formatTime(event.startTime).split(':')[0]);
-      items.push({
-        id: `event-${event.id}`,
-        title: event.title,
-        kind: 'Compromisso',
-        icon: event.icon || '📌',
-        zone: hour <= new Date().getHours() ? 'agora' : hour <= new Date().getHours() + 2 ? 'proximo' : 'mais-tarde'
-      });
+  private buildWeekDays() {
+    this.weekDays = Array.from({ length: 7 }, (_, index) => {
+      const d = new Date(`${this.weekStart}T12:00:00`);
+      d.setDate(d.getDate() + index);
+      const date = this.api.localIsoDate(d);
+      return {
+        date,
+        shortName: new Intl.DateTimeFormat('pt-BR', { weekday: 'short' }).format(d).replace('.', '').toUpperCase(),
+        number: String(d.getDate()).padStart(2, '0'),
+        isToday: date === this.api.isoToday()
+      };
     });
+  }
 
-    data.priorities.slice(0, 3).forEach(priority => {
-      items.push({
-        id: `priority-${priority.id}`,
-        title: priority.title,
-        kind: 'Atividade',
-        icon: priority.completed ? '✅' : '🎯',
-        zone: 'hoje'
-      });
-    });
+  private buildBoardItems(data: Dashboard, events: PlannerEvent[]) {
+    const items: BoardItem[] = events.map(event => ({
+      id: `event-${event.id}`,
+      title: event.title,
+      kind: 'Compromisso',
+      icon: event.icon || '📌',
+      date: event.eventDate,
+      time: this.formatTime(event.startTime),
+      eventId: event.id
+    }));
 
-    data.dailyGoals.slice(0, 2).forEach(goal => {
-      items.push({
-        id: `goal-${goal.id}`,
-        title: goal.title,
-        kind: 'Atividade',
-        icon: goal.completed ? '✅' : '🏆',
-        zone: 'hoje'
+    if (data.date) {
+      data.priorities.slice(0, 3).forEach(priority => {
+        items.push({
+          id: `priority-${priority.id}`,
+          title: priority.title,
+          kind: 'Atividade',
+          icon: priority.completed ? '✅' : '🎯',
+          date: priority.priorityDate || data.date
+        });
       });
-    });
+
+      data.dailyGoals.slice(0, 2).forEach(goal => {
+        items.push({
+          id: `goal-${goal.id}`,
+          title: goal.title,
+          kind: 'Atividade',
+          icon: goal.completed ? '✅' : '🏆',
+          date: goal.goalDate || data.date
+        });
+      });
+    }
 
     this.boardItems = items;
   }
 
-  boardItemsFor(zone: BoardZone) {
-    return this.boardItems.filter(item => item.zone === zone);
+  boardItemsFor(date: string) {
+    return this.boardItems
+      .filter(item => item.date === date)
+      .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
   }
 
   dragBoard(item: BoardItem, event: DragEvent) {
@@ -107,36 +132,94 @@ export class Today {
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
   }
 
-  dropBoard(zone: BoardZone, event: DragEvent) {
+  dropBoard(date: string, event: DragEvent) {
     event.preventDefault();
     const id = event.dataTransfer?.getData('text/plain') || this.draggedBoardId;
     if (!id) return;
 
     const item = this.boardItems.find(x => x.id === id);
-    if (item) item.zone = zone;
+    if (!item) return;
+
+    if (item.eventId) {
+      this.api.updateEvent(item.eventId, { eventDate: date }).subscribe({
+        next: () => this.load(),
+        error: e => console.error('Erro ao mover compromisso:', e)
+      });
+    } else {
+      item.date = date;
+      this.cdr.detectChanges();
+    }
 
     this.draggedBoardId = null;
-    this.cdr.detectChanges();
   }
 
+  openBoardItem(item: BoardItem) {
+    if (!item.eventId || !this.data) return;
+    const event = this.data.events.find(x => x.id === item.eventId);
+    if (event) this.openEvent(event);
+  }
+
+  openNewEventForDate(date: string) {
+    this.editingEvent = null;
+    this.eventForm = {
+      title: '',
+      description: '',
+      eventDate: date,
+      startTime: '08:00',
+      endTime: '09:00',
+      icon: '📌'
+    };
+    this.showEventModal = true;
+  }
+
+  changeWeek(days: number) {
+    const d = new Date(`${this.weekStart}T12:00:00`);
+    d.setDate(d.getDate() + days);
+    this.weekStart = this.api.localIsoDate(d);
+    this.load();
+  }
+
+  weekLabel() {
+    if (!this.weekDays.length) return '';
+    const start = new Date(`${this.weekDays[0].date}T12:00:00`);
+    const end = new Date(`${this.weekDays[6].date}T12:00:00`);
+    const s = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(start).replace('.', '');
+    const e = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(end).replace('.', '');
+    return `${s} — ${e}`;
+  }
+
+  private startOfWeek(date: string) {
+    const d = new Date(`${date}T12:00:00`);
+    d.setDate(d.getDate() - d.getDay());
+    return this.api.localIsoDate(d);
+  }
 
   constructor() {
+    this.buildWeekDays();
     this.load();
   }
 
   load() {
     this.loading = true;
     this.error = '';
-    this.api.today().subscribe({
-      next: d => {
-        this.data = d;
-        this.buildBoardItems(d);
+
+    const start = this.weekDays[0]?.date ?? this.weekStart;
+    const end = this.weekDays[6]?.date ?? this.weekStart;
+
+    forkJoin({
+      dashboard: this.api.today(this.api.isoToday()),
+      events: this.api.eventRange(start, end)
+    }).subscribe({
+      next: ({ dashboard, events }) => {
+        this.data = { ...dashboard, events };
+        this.buildWeekDays();
+        this.buildBoardItems(this.data, events);
         this.loading = false;
         this.cdr.detectChanges();
       },
       error: e => {
         console.error(e);
-        this.error = 'Não foi possível conectar ao backend. Verifique se o Spring Boot está rodando na porta 8080.';
+        this.error = 'Não foi possível carregar o planejamento da semana. Verifique se o Spring Boot está rodando na porta 8080.';
         this.loading = false;
         this.cdr.detectChanges();
       }
