@@ -9,7 +9,10 @@
       <div class="greeting"><span class="sun">☀️</span><span>Bom dia, Renata! ❤️</span></div>
       <div class="date">{{ formatDateHeader(data.date) }}</div>
     </div>
-    <div class="quote">“Grandes conquistas começam<br>com pequenos passos diários.” 🌿</div>
+    <div class="welcome-actions">
+      <div class="quote">“Grandes conquistas começam<br>com pequenos passos diários.” 🌿</div>
+      <button class="customize-screen" type="button" (click)="toggleScreenPreferences()">⚙️ Personalizar tela</button>
+    </div>
   </section>
 
 
@@ -120,6 +123,7 @@
 
   <div class="main-layout">
     <div class="agenda-column">
+  @if (screenPreferences.agenda) {
   <section class="agenda-panel panel">
     <div class="agenda-header">
       <div class="agenda-title-wrap">
@@ -185,6 +189,7 @@
       }
     </div>
   </section>
+  }
 
   <article class="panel quick-note"><div class="panel-title"><h2>📝 Notas rápidas</h2></div><textarea #quickNote placeholder="Escreva algo rápido..."></textarea><button class="send" (click)="saveQuickNote(quickNote.value); quickNote.value=''">➤</button></article>
     </div>
@@ -206,21 +211,25 @@
           <div class="empty">Adicione sua primeira prioridade.</div>
         }
       </article>
+      @if (screenPreferences.goals) {
       <article class="panel">
         <div class="panel-title"><h2>🏆 Metas do dia</h2><a>Ver todas</a></div>
         @for (g of data.dailyGoals; track g.id) {
           <button class="task-row" (click)="toggleDailyGoal(g)"><span class="circle" [class.done]="g.completed">{{ g.completed ? '✓' : '' }}</span><span [class.strike]="g.completed">{{ g.title }}</span></button>
         } @empty { <div class="empty">Adicione uma meta para hoje.</div> }
       </article>
+      }
     </div>
 
     <div class="column middle">
+      @if (screenPreferences.medications) {
       <article class="panel">
         <div class="panel-title"><h2>💊 Medicamentos</h2><a>Ver todos</a></div>
         @for (m of data.medications; track m.id) {
           <button class="med-row" (click)="toggleMedication(m)"><strong>{{ formatTime(m.time) }}</strong><span>{{ m.name }}</span><span class="check" [class.taken]="m.taken">{{ m.taken ? '✓' : '□' }}</span><small>{{ m.taken ? 'Tomei' : 'Tomar' }}</small></button>
         } @empty { <div class="empty">Nenhum medicamento cadastrado.</div> }
       </article>
+      }
       <article class="panel metrics">
         <div class="panel-title"><h2>📊 Métricas do dia</h2><a>Ver todas</a></div>
         <div class="metric-grid"><div><span>📖 Estudo</span><b>{{ metricMinutes('Estudo') }}min</b><i></i></div><div><span>📚 Leitura</span><b>{{ metricMinutes('Leitura') }}min</b><i></i></div><div><span>🏃 Exercício</span><b>{{ metricMinutes('Exercício') }}min</b><i></i></div><div><span>✓ Hábitos concluídos</span><b>{{ completedHabits() }}/{{ data.habits.length }}</b><i></i></div></div>
@@ -234,11 +243,54 @@
           <button class="habit-row" (click)="toggleHabit(h)"><div class="habit-name">{{ h.name }}</div><div class="week"><span>S T Q Q S S D</span><div><b [class.checked]="h.completed">{{ h.completed ? '✓' : '' }}</b></div></div><span class="chevron">›</span></button>
         } @empty { <div class="empty">Nenhum hábito cadastrado.</div> }
       </article>
+      @if (screenPreferences.lifeWheel) {
       <article class="panel life"><div class="panel-title"><h2>◎ Roda da Vida</h2><a>Ver detalhes</a></div><div class="life-content"><div class="wheel"><div class="wheel-ring"></div></div><ul>@for (s of data.lifeWheel; track s.id) { <li>{{ s.area }} <b>{{ s.score }}</b></li> }</ul></div></article>
     </div>
   </div>
   </div>
 </div>
+}
+
+@if (showScreenPreferences) {
+  <div class="modal-backdrop" (click)="closeScreenPreferences()">
+    <section class="screen-preferences-modal" role="dialog" aria-modal="true" aria-labelledby="screen-preferences-title" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker">MINHA TELA INICIAL</span>
+          <h2 id="screen-preferences-title">Escolha o que você quer ver</h2>
+        </div>
+        <button class="modal-close" type="button" (click)="closeScreenPreferences()" aria-label="Fechar"><mat-icon>close</mat-icon></button>
+      </div>
+
+      <div class="screen-preferences-list">
+        <label class="screen-preference">
+          <input type="checkbox" [(ngModel)]="screenPreferences.agenda">
+          <span class="preference-icon">📅</span>
+          <span><strong>Agenda</strong><small>Seu planejamento por horário.</small></span>
+        </label>
+        <label class="screen-preference">
+          <input type="checkbox" [(ngModel)]="screenPreferences.goals">
+          <span class="preference-icon">🏆</span>
+          <span><strong>Metas do dia</strong><small>O que você quer alcançar hoje.</small></span>
+        </label>
+        <label class="screen-preference">
+          <input type="checkbox" [(ngModel)]="screenPreferences.medications">
+          <span class="preference-icon">💊</span>
+          <span><strong>Medicamentos</strong><small>Horários e registros dos medicamentos.</small></span>
+        </label>
+        <label class="screen-preference">
+          <input type="checkbox" [(ngModel)]="screenPreferences.lifeWheel">
+          <span class="preference-icon">◎</span>
+          <span><strong>Roda da Vida</strong><small>Uma visão rápida das suas áreas.</small></span>
+        </label>
+      </div>
+
+      <div class="screen-preferences-footer">
+        <span>Você pode mudar isso quando quiser.</span>
+        <button type="button" class="save-event" (click)="closeScreenPreferences()">Salvar</button>
+      </div>
+    </section>
+  </div>
 }
 
 @if (showEventModal) {
