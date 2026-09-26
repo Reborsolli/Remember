@@ -2233,3 +2233,38 @@
     flex-direction: column;
   }
 }
+
+
+.mood-check {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 10px 0 0 36px;
+  color: #8a9590;
+  font-size: 9px;
+}
+
+.mood-check button {
+  width: 25px;
+  height: 25px;
+  border: 1px solid #e5ece8;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  filter: grayscale(.15);
+  transition: .16s ease;
+}
+
+.mood-check button:hover,
+.mood-check button.selected {
+  transform: translateY(-1px) scale(1.06);
+  border-color: #b9d8c8;
+  background: #f0f8f4;
+  box-shadow: 0 3px 9px rgba(52, 103, 79, .10);
+}
+
+@media (max-width: 700px) {
+  .mood-check {
+    margin-left: 0;
+  }
+}
