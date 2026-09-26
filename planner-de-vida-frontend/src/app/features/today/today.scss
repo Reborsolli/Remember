@@ -48,6 +48,129 @@
   text-align: right;
 }
 
+
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+}
+
+.customize-screen {
+  border: 1px solid #dce8e2;
+  border-radius: 10px;
+  padding: 8px 11px;
+  background: #f7fbf9;
+  color: #4f7665;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .16s ease;
+}
+
+.customize-screen:hover {
+  background: #edf7f1;
+  border-color: #c9ded3;
+  transform: translateY(-1px);
+}
+
+.screen-preferences-modal {
+  width: min(480px, 100%);
+  background: #fff;
+  border: 1px solid #e2ebe6;
+  border-radius: 22px;
+  box-shadow: 0 25px 70px rgba(24, 42, 34, 0.22);
+  overflow: hidden;
+  animation: modalIn .18s ease;
+}
+
+.screen-preferences-list {
+  display: grid;
+  gap: 9px;
+  padding: 20px 24px 12px;
+}
+
+.screen-preference {
+  display: grid;
+  grid-template-columns: 20px 38px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid #e7eeea;
+  border-radius: 13px;
+  background: #fbfdfc;
+  cursor: pointer;
+  transition: .16s ease;
+}
+
+.screen-preference:hover {
+  border-color: #cfe1d7;
+  background: #f7fbf9;
+}
+
+.screen-preference input {
+  width: 16px;
+  height: 16px;
+  accent-color: #3d9a70;
+  cursor: pointer;
+}
+
+.preference-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #f1f6f3;
+  font-size: 17px;
+}
+
+.screen-preference strong,
+.screen-preference small {
+  display: block;
+}
+
+.screen-preference strong {
+  color: #3b4742;
+  font-size: 12px;
+}
+
+.screen-preference small {
+  margin-top: 3px;
+  color: #89948f;
+  font-size: 9px;
+}
+
+.screen-preferences-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 24px 21px;
+  color: #8a9590;
+  font-size: 9px;
+}
+
+@media (max-width: 700px) {
+  .welcome-actions {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .quote {
+    text-align: left;
+  }
+
+  .customize-screen {
+    width: 100%;
+  }
+
+  .screen-preferences-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
 .panel {
   background: #fff;
   border: 1px solid #e7eeea;
