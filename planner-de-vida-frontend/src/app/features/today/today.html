@@ -211,14 +211,6 @@
           <div class="empty">Adicione sua primeira prioridade.</div>
         }
       </article>
-      @if (screenPreferences.goals) {
-      <article class="panel">
-        <div class="panel-title"><h2>🏆 Metas do dia</h2><a>Ver todas</a></div>
-        @for (g of data.dailyGoals; track g.id) {
-          <button class="task-row" (click)="toggleDailyGoal(g)"><span class="circle" [class.done]="g.completed">{{ g.completed ? '✓' : '' }}</span><span [class.strike]="g.completed">{{ g.title }}</span></button>
-        } @empty { <div class="empty">Adicione uma meta para hoje.</div> }
-      </article>
-      }
     </div>
 
     <div class="column middle">
