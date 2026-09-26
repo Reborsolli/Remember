@@ -253,6 +253,20 @@
   font-size: 11px;
 }
 
+.urgency-dot {
+  width: 7px;
+  height: 7px;
+  min-width: 7px;
+  border-radius: 50%;
+  display: block;
+  flex: none;
+  box-shadow: 0 0 0 1px rgba(60, 60, 60, .10), 0 1px 2px rgba(0, 0, 0, .12);
+}
+
+.urgency-good { background: #45b86b; }
+.urgency-attention { background: #e7bd3f; }
+.urgency-no-delay { background: #df5b57; }
+
 .magnet-card div {
   min-width: 0;
 }
