@@ -39,8 +39,8 @@ interface RecurringMagnet {
   title: string;
   icon: string;
   description: string;
-  startTime: string;
-  endTime: string;
+  startTime?: string;
+  endTime?: string;
 }
 
 interface EventForm {
@@ -84,11 +84,11 @@ export class Today {
   trashActive = false;
 
   recurringMagnets: RecurringMagnet[] = [
-    { id: 'limpar-sala', title: 'Limpar sala', icon: '🧹', description: 'Tarefa recorrente', startTime: '09:00', endTime: '10:00', urgency: 'good' },
-    { id: 'consulta', title: 'Consulta', icon: '🩺', description: 'Compromisso recorrente', startTime: '10:00', endTime: '11:00', urgency: 'attention' },
-    { id: 'exame', title: 'Exame', icon: '🧪', description: 'Compromisso recorrente', startTime: '11:00', endTime: '12:00', urgency: 'no-delay' },
-    { id: 'mercado', title: 'Mercado', icon: '🛒', description: 'Tarefa recorrente', startTime: '14:00', endTime: '15:00', urgency: 'good' },
-    { id: 'academia', title: 'Academia', icon: '🏃', description: 'Atividade recorrente', startTime: '18:00', endTime: '19:00', urgency: 'good' }
+    { id: 'limpar-sala', title: 'Limpar sala', icon: '🧹', description: 'Tarefa recorrente', urgency: 'good' },
+    { id: 'consulta', title: 'Consulta', icon: '🩺', description: 'Compromisso recorrente', urgency: 'attention' },
+    { id: 'exame', title: 'Exame', icon: '🧪', description: 'Compromisso recorrente', urgency: 'no-delay' },
+    { id: 'mercado', title: 'Mercado', icon: '🛒', description: 'Tarefa recorrente', urgency: 'good' },
+    { id: 'academia', title: 'Academia', icon: '🏃', description: 'Atividade recorrente', urgency: 'good' }
   ];
 
   private buildWeekDays() {
@@ -113,7 +113,7 @@ export class Today {
       icon: event.icon || '📌',
       urgency: this.getUrgency(`event-${event.id}`),
       date: event.eventDate,
-      time: this.formatTime(event.startTime),
+      time: this.isUnscheduledEvent(event.id) ? undefined : this.formatTime(event.startTime),
       eventId: event.id
     }));
 
@@ -192,13 +192,14 @@ export class Today {
         title: preset.title,
         description: preset.description,
         eventDate: date,
-        startTime: preset.startTime,
-        endTime: preset.endTime,
+        startTime: preset.startTime || '00:00',
+        endTime: preset.endTime || '00:00',
         icon: preset.icon,
         completed: false
       }).subscribe({
         next: (created: PlannerEvent) => {
           this.setUrgency(`event-${created.id}`, preset.urgency);
+          this.setUnscheduled(created.id, true);
           this.load();
         },
         error: e => {
@@ -292,6 +293,7 @@ export class Today {
       next: () => {
         if (typeof window !== 'undefined') {
           window.localStorage.removeItem('planner-urgency-event-' + item.eventId);
+          window.localStorage.removeItem('planner-unscheduled-event-' + item.eventId);
         }
         this.endBoardDrag();
         this.load();
@@ -447,8 +449,8 @@ export class Today {
       title: event.title ?? '',
       description: event.description ?? '',
       eventDate: event.eventDate ?? this.data?.date ?? this.api.isoToday(),
-      startTime: this.formatTime(event.startTime),
-      endTime: event.endTime ? this.formatTime(event.endTime) : this.addHour(this.formatTime(event.startTime)),
+      startTime: this.isUnscheduledEvent(event.id) ? '' : this.formatTime(event.startTime),
+      endTime: this.isUnscheduledEvent(event.id) ? '' : (event.endTime ? this.formatTime(event.endTime) : this.addHour(this.formatTime(event.startTime))),
       icon: event.icon ?? '📌',
       urgency: this.getUrgency(`event-${event.id}`)
     };
@@ -559,8 +561,8 @@ export class Today {
     if (!today) return [];
 
     return (this.data?.events ?? []).filter(event => {
-      // A agenda diária mostra somente os ímãs/compromissos
-      // que foram colocados especificamente para hoje.
+      // Ímãs sem horário ficam apenas na lousa até que um horário seja definido.
+      if (this.isUnscheduledEvent(event.id)) return false;
       if (event.eventDate !== today) return false;
 
       const time = this.formatTime(event.startTime);
