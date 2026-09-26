@@ -650,6 +650,21 @@ export class Today {
     return 'De boa';
   }
 
+  private isUnscheduledEvent(id: number) {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem(`planner-unscheduled-event-${id}`) === 'true';
+  }
+
+  private setUnscheduled(id: number, value: boolean) {
+    if (typeof window === 'undefined') return;
+    const key = `planner-unscheduled-event-${id}`;
+    if (value) {
+      window.localStorage.setItem(key, 'true');
+    } else {
+      window.localStorage.removeItem(key);
+    }
+  }
+
   private getUrgency(id: string): Urgency {
     if (typeof window === 'undefined') return 'good';
     const value = window.localStorage.getItem(`planner-urgency-${id}`);
