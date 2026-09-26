@@ -2,18 +2,18 @@ import { Component, inject } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { ApiService, HabitDay } from '../../core/api.service';
 
-@Component({
-  selector: 'app-habits',
-  standalone: true,
-  templateUrl: './habits.html',
-  styleUrl: './habits.scss'
-})
 interface WeekDay {
   label: string;
   date: string;
   shortDate: string;
 }
 
+@Component({
+  selector: 'app-habits',
+  standalone: true,
+  templateUrl: './habits.html',
+  styleUrl: './habits.scss'
+})
 export class Habits {
   api = inject(ApiService);
   items: HabitDay[] = [];
