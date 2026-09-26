@@ -12,7 +12,6 @@ export interface Dashboard {
   medications: MedicationDay[];
   metrics: MetricEntry[];
   reminders: Reminder[];
-  lifeWheel: LifeWheelScore[];
 }
 export interface PlannerEvent { id:number; title:string; description?:string; eventDate:string; startTime?:string; endTime?:string; icon?:string; completed:boolean; }
 export interface Priority { id:number; title:string; priorityDate:string; completed:boolean; }
@@ -25,7 +24,6 @@ export interface MedicationDay extends Medication { taken:boolean; }
 export interface Note { id:number; title:string; content:string; createdAt:string; updatedAt:string; }
 export interface Goal { id:number; title:string; description?:string; dueDate?:string; progress:number; completed:boolean; }
 export interface MetricEntry { id:number; type:string; minutes:number; entryDate:string; }
-export interface LifeWheelScore { id:number; area:string; score:number; }
 export interface Reminder { id:number; title:string; reminderDate?:string; reminderTime?:string; completed:boolean; }
 
 @Injectable({providedIn:'root'})
@@ -78,9 +76,6 @@ export class ApiService {
 
   metrics(date=this.isoToday()){return this.http.get<MetricEntry[]>(`${this.base}/metrics`,{params:{date}});}
   createMetric(v:Partial<MetricEntry>){return this.http.post<MetricEntry>(`${this.base}/metrics`,v);}
-
-  lifeWheel(){return this.http.get<LifeWheelScore[]>(`${this.base}/life-wheel`);}
-  updateLifeWheel(area:string,score:number){return this.http.put<LifeWheelScore>(`${this.base}/life-wheel/${encodeURIComponent(area)}`,{score});}
 
   reminders(){return this.http.get<Reminder[]>(`${this.base}/reminders`);}
   createReminder(v:Partial<Reminder>){return this.http.post<Reminder>(`${this.base}/reminders`,v);}
