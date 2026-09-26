@@ -9,6 +9,5 @@ export const routes: Routes = [
   { path: 'habits', loadComponent: () => import('./features/habits/habits').then(m => m.Habits) },
   { path: 'notes', loadComponent: () => import('./features/notes/notes').then(m => m.Notes) },
   { path: 'metric', loadComponent: () => import('./features/metric/metric').then(m => m.Metric) },
-  { path: 'life-wheel', loadComponent: () => import('./features/life-wheel/life-wheel').then(m => m.LifeWheel) },
   { path: '**', redirectTo: 'today' }
 ];
