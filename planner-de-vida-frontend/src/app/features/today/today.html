@@ -12,6 +12,8 @@
     <div class="quote">“Grandes conquistas começam<br>com pequenos passos diários.” 🌿</div>
   </section>
 
+  <div class="main-layout">
+    <div class="agenda-column">
   <section class="agenda-panel panel">
     <div class="agenda-header">
       <div class="agenda-title-wrap">
@@ -77,6 +79,7 @@
   </section>
 
   <article class="panel quick-note"><div class="panel-title"><h2>📝 Notas rápidas</h2></div><textarea #quickNote placeholder="Escreva algo rápido..."></textarea><button class="send" (click)="saveQuickNote(quickNote.value); quickNote.value=''">➤</button></article>
+    </div>
 
   <div class="dashboard-grid">
     <div class="column left">
@@ -116,6 +119,7 @@
       </article>
       <article class="panel life"><div class="panel-title"><h2>◎ Roda da Vida</h2><a>Ver detalhes</a></div><div class="life-content"><div class="wheel"><div class="wheel-ring"></div></div><ul>@for (s of data.lifeWheel; track s.id) { <li>{{ s.area }} <b>{{ s.score }}</b></li> }</ul></div></article>
     </div>
+  </div>
   </div>
 </div>
 }
