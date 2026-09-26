@@ -348,6 +348,72 @@
 }
 
 /* =========================================================
+   LIXEIRA DOS ÍMÃS
+   ========================================================= */
+
+.magnet-trash {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border: 1px dashed #d9d2ce;
+  border-radius: 14px;
+  background: #faf8f6;
+  color: #817a75;
+  text-align: center;
+  transition: .18s ease;
+}
+
+.magnet-trash .trash-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #f0ebe8;
+  font-size: 18px;
+  transition: .18s ease;
+}
+
+.magnet-trash strong,
+.magnet-trash span {
+  display: block;
+}
+
+.magnet-trash strong {
+  font-size: 10px;
+  font-weight: 800;
+  color: #6f6863;
+}
+
+.magnet-trash span {
+  margin-top: 2px;
+  font-size: 8px;
+  color: #a39b96;
+}
+
+.magnet-trash.trash-active {
+  border-color: #d9867d;
+  background: #fff1ef;
+  color: #b04f46;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(176, 79, 70, .10);
+}
+
+.magnet-trash.trash-active .trash-icon {
+  background: #f8d8d3;
+  transform: scale(1.08) rotate(-4deg);
+}
+
+.magnet-trash.trash-active strong {
+  color: #b04f46;
+}
+
+/* =========================================================
    ÍMÃS RECORRENTES
    ========================================================= */
 
