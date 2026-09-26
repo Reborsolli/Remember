@@ -90,7 +90,8 @@ export class Today {
   screenPreferences = {
     agenda: true,
     medications: true,
-    lifeWheel: true
+    lifeWheel: true,
+    homeOrder: 'board' as 'board' | 'agenda'
   };
   showScreenPreferences = false;
 
@@ -136,7 +137,8 @@ export class Today {
       this.screenPreferences = {
         agenda: parsed.agenda !== false,
         medications: parsed.medications !== false,
-        lifeWheel: parsed.lifeWheel !== false
+        lifeWheel: parsed.lifeWheel !== false,
+        homeOrder: parsed.homeOrder === 'agenda' ? 'agenda' : 'board'
       };
     } catch {
       // Mantém as preferências padrão.
