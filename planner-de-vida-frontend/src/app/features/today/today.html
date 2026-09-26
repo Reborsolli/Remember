@@ -13,6 +13,12 @@
         <span class="summary-good"><b>{{ daySummary().done }}</b> concluídos</span>
         <span class="summary-danger" [class.visible]="daySummary().urgent > 0"><b>{{ daySummary().urgent }}</b> urgentes</span>
       </div>
+      <div class="mood-check">
+        <span>Como você está hoje?</span>
+        <button type="button" [class.selected]="dayMood === 'good'" (click)="setDayMood('good')" aria-label="Estou bem">😊</button>
+        <button type="button" [class.selected]="dayMood === 'neutral'" (click)="setDayMood('neutral')" aria-label="Estou mais ou menos">😐</button>
+        <button type="button" [class.selected]="dayMood === 'heavy'" (click)="setDayMood('heavy')" aria-label="Meu dia está pesado">😮‍💨</button>
+      </div>
     </div>
     <div class="welcome-actions">
       <div class="quote">“Grandes conquistas começam<br>com pequenos passos diários.” 🌿</div>
