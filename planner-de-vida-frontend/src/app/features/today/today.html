@@ -42,9 +42,34 @@
       </div>
       <div class="week-actions">
         <button type="button" class="week-nav" (click)="changeWeek(-7)" aria-label="Semana anterior">‹</button>
-        <span>{{ weekLabel() }}</span>
+        <span class="week-label">{{ weekLabel() }}</span>
         <button type="button" class="week-nav" (click)="changeWeek(7)" aria-label="Próxima semana">›</button>
-        <button type="button" class="board-add" (click)="openNewMagnet()">+ Novo ímã</button>
+
+        <button type="button" class="board-add" (click)="openNewMagnet()">+ ADD ÍMÃ</button>
+
+        <section
+          class="magnet-trash week-tool"
+          [class.trash-active]="trashActive"
+          (dragover)="allowTrashDrop($event)"
+          (dragleave)="leaveTrashDrop()"
+          (drop)="dropInTrash($event)"
+          aria-label="Lixeira de ímãs"
+        >
+          <span class="week-tool-icon">🗑️</span>
+          <span>LIXO</span>
+        </section>
+
+        <button
+          type="button"
+          class="recurring-toggle week-tool"
+          [class.active]="showRecurringMagnets"
+          (click)="toggleRecurringMagnets()"
+          [attr.aria-expanded]="showRecurringMagnets"
+        >
+          <span class="week-tool-icon">🔄</span>
+          <span>ÍMÃS RECORRENTES</span>
+          <span class="toggle-chevron">{{ showRecurringMagnets ? '⌃' : '⌄' }}</span>
+        </button>
       </div>
     </div>
 
@@ -92,31 +117,6 @@
       }
     </div>
   </section>
-
-  <div class="board-tools-row">
-    <button type="button" class="board-tool add-magnet-tool" (click)="openNewMagnet()" aria-label="Adicionar ímã">
-      <span class="board-tool-icon">＋</span>
-      <span><strong>ADD ÍMÃ</strong><small>Criar novo</small></span>
-    </button>
-
-    <section
-      class="magnet-trash board-tool"
-      [class.trash-active]="trashActive"
-      (dragover)="allowTrashDrop($event)"
-      (dragleave)="leaveTrashDrop()"
-      (drop)="dropInTrash($event)"
-      aria-label="Lixeira de ímãs"
-    >
-      <div class="trash-icon">🗑️</div>
-      <div><strong>LIXO</strong><small>Solte aqui para excluir</small></div>
-    </section>
-
-    <button type="button" class="board-tool recurring-toggle" [class.active]="showRecurringMagnets" (click)="toggleRecurringMagnets()" [attr.aria-expanded]="showRecurringMagnets">
-      <span class="board-tool-icon">🔄</span>
-      <span><strong>ÍMÃS RECORRENTES</strong><small>{{ showRecurringMagnets ? 'Fechar lista' : 'Abrir lista' }}</small></span>
-      <span class="toggle-chevron">{{ showRecurringMagnets ? '⌃' : '⌄' }}</span>
-    </button>
-  </div>
 
   @if (showRecurringMagnets) {
     <section class="recurring-box panel recurring-box-open">
