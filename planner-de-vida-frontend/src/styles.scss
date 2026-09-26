@@ -219,3 +219,22 @@ html.dark-mode button:not(.theme-toggle) {
 html.dark-mode a {
   color: #a9dfc1;
 }
+
+
+/* Material Icons — evita que os nomes dos ícones apareçam como texto */
+.mat-icon {
+  font-family: 'Material Icons' !important;
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'liga';
+}
