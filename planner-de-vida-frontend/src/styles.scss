@@ -2,3 +2,216 @@
 html, body { margin:0; min-height:100%; background:#f8faf9; font-family:Inter,"Segoe UI",Arial,sans-serif; }
 button, input, textarea { font: inherit; }
 body { color:#26332e; }
+
+
+/* =========================================================
+   TEMA NOTURNO — SUPERFÍCIE CINZA ESCURA
+   ========================================================= */
+html.dark-mode,
+html.dark-mode body {
+  background: #202423;
+  color: #e2e7e4;
+}
+
+html.dark-mode .page-content {
+  background: #202423;
+}
+
+html.dark-mode .dashboard,
+html.dark-mode .main-layout {
+  color: #e2e7e4;
+}
+
+html.dark-mode .panel,
+html.dark-mode .screen-preferences-modal,
+html.dark-mode .recurring-box,
+html.dark-mode .weekly-board,
+html.dark-mode .agenda-panel,
+html.dark-mode .agenda-container,
+html.dark-mode .agenda-column > *,
+html.dark-mode .dashboard .panel {
+  background: #2a2e2d;
+  border-color: #3b4240;
+  color: #e2e7e4;
+  box-shadow: 0 7px 24px rgba(0, 0, 0, .18);
+}
+
+html.dark-mode .weekly-board {
+  background: #292d2c;
+}
+
+html.dark-mode .greeting,
+html.dark-mode .weekly-head h2,
+html.dark-mode .agenda-title,
+html.dark-mode .panel h2,
+html.dark-mode .panel h3,
+html.dark-mode .recurring-head h2 {
+  color: #edf2ef;
+}
+
+html.dark-mode .date,
+html.dark-mode .quote,
+html.dark-mode .weekly-head p,
+html.dark-mode .recurring-head p,
+html.dark-mode .board-kicker,
+html.dark-mode .section-title,
+html.dark-mode .date-label {
+  color: #9aa49f;
+}
+
+html.dark-mode .customize-screen,
+html.dark-mode .recurring-add,
+html.dark-mode .board-add {
+  background: #303735;
+  border-color: #46504b;
+  color: #a8ddc2;
+}
+
+html.dark-mode .customize-screen:hover,
+html.dark-mode .recurring-add:hover,
+html.dark-mode .board-add:hover {
+  background: #39423f;
+}
+
+html.dark-mode .screen-preferences-list {
+  background: #2a2e2d;
+}
+
+html.dark-mode .screen-preference {
+  background: #303534;
+  border-color: #414946;
+}
+
+html.dark-mode .screen-preference:hover {
+  background: #373e3b;
+  border-color: #53615a;
+}
+
+html.dark-mode .screen-preference strong {
+  color: #e1e8e4;
+}
+
+html.dark-mode .screen-preference small {
+  color: #9aa49f;
+}
+
+html.dark-mode .preference-icon {
+  background: #3a413e;
+}
+
+html.dark-mode .screen-preferences-footer {
+  color: #939d98;
+}
+
+html.dark-mode .day-column {
+  background: #303433;
+  border-color: #454c49;
+}
+
+html.dark-mode .day-column:hover {
+  box-shadow: 0 5px 16px rgba(0, 0, 0, .22);
+}
+
+html.dark-mode .day-header {
+  background: #383d3b !important;
+  border-bottom-color: #484f4c;
+  color: #dce3df;
+}
+
+html.dark-mode .day-header em {
+  background: rgba(255,255,255,.12);
+  color: #9ed8b9;
+}
+
+html.dark-mode .magnet-card,
+html.dark-mode .recurring-magnet {
+  background: #3a3538;
+  border-color: #51494d;
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, .18);
+}
+
+html.dark-mode .magnet-card.magnet-task,
+html.dark-mode .recurring-magnet:nth-child(even) {
+  background: #3b3931;
+  border-color: #514d40;
+}
+
+html.dark-mode .magnet-card strong,
+html.dark-mode .recurring-magnet strong {
+  color: #e2e3df;
+}
+
+html.dark-mode .magnet-card small,
+html.dark-mode .recurring-magnet small,
+html.dark-mode .drag-hint {
+  color: #aaa49f;
+}
+
+html.dark-mode .day-empty {
+  border-color: #4a514e;
+  color: #8e9793;
+}
+
+html.dark-mode .day-add {
+  background: #343a37;
+  border-color: #53605a;
+  color: #9ed8b9;
+}
+
+html.dark-mode .magnet-trash {
+  background: #303331;
+  border-color: #55504d;
+  color: #aaa39d;
+}
+
+html.dark-mode .magnet-trash .trash-icon {
+  background: #3d3b39;
+}
+
+html.dark-mode .magnet-trash strong {
+  color: #d0cbc6;
+}
+
+html.dark-mode .magnet-trash span {
+  color: #96918d;
+}
+
+html.dark-mode .magnet-trash.trash-active {
+  background: #493532;
+  border-color: #a0645d;
+}
+
+html.dark-mode .agenda-header,
+html.dark-mode .agenda-list,
+html.dark-mode .agenda-item,
+html.dark-mode .agenda-card,
+html.dark-mode .agenda-empty,
+html.dark-mode .metric-card,
+html.dark-mode .habit-card,
+html.dark-mode .habit-tracker,
+html.dark-mode .today-card {
+  background: #303433;
+  border-color: #454c49;
+  color: #e1e7e3;
+}
+
+html.dark-mode input,
+html.dark-mode textarea,
+html.dark-mode select {
+  background: #303534;
+  border-color: #48514d;
+  color: #e4ebe7;
+}
+
+html.dark-mode input::placeholder,
+html.dark-mode textarea::placeholder {
+  color: #858f8a;
+}
+
+html.dark-mode button:not(.theme-toggle) {
+  color: inherit;
+}
+
+html.dark-mode a {
+  color: #9ed8b9;
+}
