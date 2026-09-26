@@ -13,8 +13,11 @@ import {
 } from '../../core/api.service';
 
 
+type Urgency = 'good' | 'attention' | 'no-delay';
+
 interface BoardItem {
   id: string;
+  urgency: Urgency;
   title: string;
   kind: 'Atividade' | 'Compromisso';
   icon: string;
@@ -32,6 +35,7 @@ interface WeekDay {
 
 interface RecurringMagnet {
   id: string;
+  urgency: Urgency;
   title: string;
   icon: string;
   description: string;
@@ -46,6 +50,7 @@ interface EventForm {
   startTime: string;
   endTime: string;
   icon: string;
+  urgency: Urgency;
 }
 
 @Component({
@@ -77,11 +82,11 @@ export class Today {
   private draggedRecurringId: string | null = null;
 
   recurringMagnets: RecurringMagnet[] = [
-    { id: 'limpar-sala', title: 'Limpar sala', icon: '🧹', description: 'Tarefa recorrente', startTime: '09:00', endTime: '10:00' },
-    { id: 'consulta', title: 'Consulta', icon: '🩺', description: 'Compromisso recorrente', startTime: '10:00', endTime: '11:00' },
-    { id: 'exame', title: 'Exame', icon: '🧪', description: 'Compromisso recorrente', startTime: '11:00', endTime: '12:00' },
-    { id: 'mercado', title: 'Mercado', icon: '🛒', description: 'Tarefa recorrente', startTime: '14:00', endTime: '15:00' },
-    { id: 'academia', title: 'Academia', icon: '🏃', description: 'Atividade recorrente', startTime: '18:00', endTime: '19:00' }
+    { id: 'limpar-sala', title: 'Limpar sala', icon: '🧹', description: 'Tarefa recorrente', startTime: '09:00', endTime: '10:00', urgency: 'good' },
+    { id: 'consulta', title: 'Consulta', icon: '🩺', description: 'Compromisso recorrente', startTime: '10:00', endTime: '11:00', urgency: 'attention' },
+    { id: 'exame', title: 'Exame', icon: '🧪', description: 'Compromisso recorrente', startTime: '11:00', endTime: '12:00', urgency: 'no-delay' },
+    { id: 'mercado', title: 'Mercado', icon: '🛒', description: 'Tarefa recorrente', startTime: '14:00', endTime: '15:00', urgency: 'good' },
+    { id: 'academia', title: 'Academia', icon: '🏃', description: 'Atividade recorrente', startTime: '18:00', endTime: '19:00', urgency: 'good' }
   ];
 
   private buildWeekDays() {
@@ -104,6 +109,7 @@ export class Today {
       title: event.title,
       kind: 'Compromisso',
       icon: event.icon || '📌',
+      urgency: this.getUrgency(`event-${event.id}`),
       date: event.eventDate,
       time: this.formatTime(event.startTime),
       eventId: event.id
@@ -116,6 +122,7 @@ export class Today {
           title: priority.title,
           kind: 'Atividade',
           icon: priority.completed ? '✅' : '🎯',
+          urgency: priority.completed ? 'good' : 'attention',
           date: priority.priorityDate || data.date
         });
       });
@@ -126,6 +133,7 @@ export class Today {
           title: goal.title,
           kind: 'Atividade',
           icon: goal.completed ? '✅' : '🏆',
+          urgency: goal.completed ? 'good' : 'attention',
           date: goal.goalDate || data.date
         });
       });
@@ -187,7 +195,10 @@ export class Today {
         icon: preset.icon,
         completed: false
       }).subscribe({
-        next: () => this.load(),
+        next: (created: PlannerEvent) => {
+          this.setUrgency(`event-${created.id}`, preset.urgency);
+          this.load();
+        },
         error: e => {
           console.error('Erro ao criar ímã recorrente:', e);
           this.error = 'Não foi possível adicionar esse ímã.';
@@ -263,7 +274,8 @@ export class Today {
       eventDate: date,
       startTime: '08:00',
       endTime: '09:00',
-      icon: '📌'
+      icon: '📌',
+      urgency: 'good'
     };
     this.showEventModal = true;
   }
@@ -347,7 +359,8 @@ export class Today {
       eventDate: event.eventDate ?? this.data?.date ?? this.api.isoToday(),
       startTime: this.formatTime(event.startTime),
       endTime: event.endTime ? this.formatTime(event.endTime) : this.addHour(this.formatTime(event.startTime)),
-      icon: event.icon ?? '📌'
+      icon: event.icon ?? '📌',
+      urgency: this.getUrgency(`event-${event.id}`)
     };
     this.showEventModal = true;
   }
@@ -361,7 +374,8 @@ export class Today {
       eventDate: this.api.isoToday(),
       startTime: '08:00',
       endTime: '09:00',
-      icon: '📌'
+      icon: '📌',
+      urgency: 'good'
     };
     this.showEventModal = true;
   }
@@ -393,6 +407,8 @@ export class Today {
 
     request.subscribe({
       next: (created: PlannerEvent) => {
+        this.setUrgency(`event-${created.id}`, this.eventForm.urgency);
+
         if (this.creatingRecurringMagnet && !this.editingEvent) {
           const exists = this.recurringMagnets.some(x => x.title.trim().toLowerCase() === created.title.trim().toLowerCase());
           if (!exists) {
@@ -404,7 +420,8 @@ export class Today {
                 icon: created.icon ?? '📌',
                 description: 'Ímã recorrente',
                 startTime: this.formatTime(created.startTime) || '08:00',
-                endTime: this.formatTime(created.endTime) || '09:00'
+                endTime: this.formatTime(created.endTime) || '09:00',
+                urgency: this.eventForm.urgency
               }
             ];
           }
@@ -516,6 +533,23 @@ export class Today {
     this.api.createNote({ title: 'Nota rápida', content }).subscribe(() => {});
   }
 
+  urgencyLabel(urgency: Urgency) {
+    if (urgency === 'attention') return 'Precisa de atenção';
+    if (urgency === 'no-delay') return 'Não pode adiar';
+    return 'De boa';
+  }
+
+  private getUrgency(id: string): Urgency {
+    if (typeof window === 'undefined') return 'good';
+    const value = window.localStorage.getItem(`planner-urgency-${id}`);
+    return value === 'attention' || value === 'no-delay' ? value : 'good';
+  }
+
+  private setUrgency(id: string, urgency: Urgency) {
+    if (typeof window === 'undefined') return;
+    window.localStorage.setItem(`planner-urgency-${id}`, urgency);
+  }
+
   private emptyEventForm(): EventForm {
     const date = this.api.isoToday();
     return {
@@ -524,7 +558,8 @@ export class Today {
       eventDate: date,
       startTime: '08:00',
       endTime: '09:00',
-      icon: '📌'
+      icon: '📌',
+      urgency: 'good'
     };
   }
 
