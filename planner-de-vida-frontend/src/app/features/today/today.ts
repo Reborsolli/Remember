@@ -135,7 +135,7 @@ export class Today {
       if (!saved) return;
       const parsed = JSON.parse(saved);
       this.screenPreferences = {
-        agenda: parsed.agenda !== false,
+        agenda: true,
         medications: parsed.medications !== false,
         lifeWheel: parsed.lifeWheel !== false,
         homeOrder: parsed.homeOrder === 'agenda' ? 'agenda' : 'board'
