@@ -19,6 +19,7 @@ export interface Priority { id:number; title:string; priorityDate:string; comple
 export interface DailyGoal { id:number; title:string; goalDate:string; completed:boolean; }
 export interface Habit { id:number; name:string; description?:string; active:boolean; }
 export interface HabitDay extends Habit { completed:boolean; }
+export interface HabitCompletion { id:number; habit:Habit; completionDate:string; }
 export interface Medication { id:number; name:string; time:string; active:boolean; }
 export interface MedicationDay extends Medication { taken:boolean; }
 export interface Note { id:number; title:string; content:string; createdAt:string; updatedAt:string; }
@@ -52,6 +53,7 @@ export class ApiService {
   habits(){return this.http.get<Habit[]>(`${this.base}/habits`);}
   createHabit(v:Partial<Habit>){return this.http.post<Habit>(`${this.base}/habits`,v);}
   updateHabit(id:number,v:Partial<Habit>){return this.http.put<Habit>(`${this.base}/habits/${id}`,v);}
+  habitCompletions(date:string){return this.http.get<HabitCompletion[]>(`${this.base}/habits/completions`,{params:{date}});}
   toggleHabit(id:number,date=this.isoToday()){return this.http.post(`${this.base}/habits/${id}/completion`,null,{params:{date}});}
 
   medications(){return this.http.get<Medication[]>(`${this.base}/medications`);}
