@@ -2268,3 +2268,127 @@
     margin-left: 0;
   }
 }
+
+
+/* =========================================================
+   ORDEM PERSONALIZÁVEL DA HOME
+   ========================================================= */
+
+.screen-order {
+  padding: 14px;
+  border: 1px solid #e2ebe6;
+  border-radius: 14px;
+  background: #f8fbf9;
+  margin-bottom: 2px;
+}
+
+.screen-order-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.screen-order-title .preference-icon {
+  flex: none;
+}
+
+.screen-order-title strong,
+.screen-order-title small {
+  display: block;
+}
+
+.screen-order-title strong {
+  color: #3b4742;
+  font-size: 12px;
+}
+
+.screen-order-title small {
+  margin-top: 3px;
+  color: #89948f;
+  font-size: 9px;
+}
+
+.order-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.order-option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px 30px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #e3ebe7;
+  border-radius: 11px;
+  background: #fff;
+  cursor: pointer;
+  transition: .16s ease;
+}
+
+.order-option:hover,
+.order-option.selected {
+  border-color: #bcd9ca;
+  background: #f1f8f4;
+}
+
+.order-option input {
+  width: 15px;
+  height: 15px;
+  accent-color: #3d9a70;
+  cursor: pointer;
+}
+
+.order-icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #f0f5f2;
+  font-size: 14px;
+}
+
+.order-option strong,
+.order-option small {
+  display: block;
+}
+
+.order-option strong {
+  color: #3f4d47;
+  font-size: 10px;
+}
+
+.order-option small {
+  margin-top: 2px;
+  color: #8a9590;
+  font-size: 8px;
+  line-height: 1.35;
+}
+
+@media (min-width: 701px) {
+  .dashboard.board-first .weekly-board {
+    grid-row: 2;
+  }
+
+  .dashboard.board-first .main-layout {
+    grid-row: 3;
+  }
+
+  .dashboard.agenda-first .main-layout {
+    grid-row: 2;
+  }
+
+  .dashboard.agenda-first .weekly-board {
+    grid-row: 3;
+  }
+}
+
+@media (max-width: 700px) {
+  .order-options {
+    grid-template-columns: 1fr;
+  }
+}
