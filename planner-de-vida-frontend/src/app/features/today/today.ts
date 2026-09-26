@@ -11,6 +11,17 @@ import {
   Priority
 } from '../../core/api.service';
 
+
+interface BoardItem {
+  id: string;
+  title: string;
+  kind: 'Atividade' | 'Compromisso';
+  icon: string;
+  zone: BoardZone;
+}
+
+type BoardZone = 'agora' | 'proximo' | 'mais-tarde' | 'hoje';
+
 interface EventForm {
   title: string;
   description: string;
@@ -41,6 +52,74 @@ export class Today {
   editingEvent: PlannerEvent | null = null;
   eventForm: EventForm = this.emptyEventForm();
 
+  boardItems: BoardItem[] = [];
+  private draggedBoardId: string | null = null;
+
+  private buildBoardItems(data: Dashboard) {
+    const items: BoardItem[] = [];
+
+    data.events.forEach(event => {
+      const hour = Number(this.formatTime(event.startTime).split(':')[0]);
+      items.push({
+        id: `event-${event.id}`,
+        title: event.title,
+        kind: 'Compromisso',
+        icon: event.icon || '📌',
+        zone: hour <= new Date().getHours() ? 'agora' : hour <= new Date().getHours() + 2 ? 'proximo' : 'mais-tarde'
+      });
+    });
+
+    data.priorities.slice(0, 3).forEach(priority => {
+      items.push({
+        id: `priority-${priority.id}`,
+        title: priority.title,
+        kind: 'Atividade',
+        icon: priority.completed ? '✅' : '🎯',
+        zone: 'hoje'
+      });
+    });
+
+    data.dailyGoals.slice(0, 2).forEach(goal => {
+      items.push({
+        id: `goal-${goal.id}`,
+        title: goal.title,
+        kind: 'Atividade',
+        icon: goal.completed ? '✅' : '🏆',
+        zone: 'hoje'
+      });
+    });
+
+    this.boardItems = items;
+  }
+
+  boardItemsFor(zone: BoardZone) {
+    return this.boardItems.filter(item => item.zone === zone);
+  }
+
+  dragBoard(item: BoardItem, event: DragEvent) {
+    this.draggedBoardId = item.id;
+    event.dataTransfer?.setData('text/plain', item.id);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+  }
+
+  allowBoardDrop(event: DragEvent) {
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+  }
+
+  dropBoard(zone: BoardZone, event: DragEvent) {
+    event.preventDefault();
+    const id = event.dataTransfer?.getData('text/plain') || this.draggedBoardId;
+    if (!id) return;
+
+    const item = this.boardItems.find(x => x.id === id);
+    if (item) item.zone = zone;
+
+    this.draggedBoardId = null;
+    this.cdr.detectChanges();
+  }
+
+
   constructor() {
     this.load();
   }
@@ -51,6 +130,7 @@ export class Today {
     this.api.today().subscribe({
       next: d => {
         this.data = d;
+        this.buildBoardItems(d);
         this.loading = false;
         this.cdr.detectChanges();
       },
