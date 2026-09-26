@@ -2405,3 +2405,148 @@
 .habits .habit-dot.today.completed{background:var(--habit-color);z-index:6}
 .habits .habit-date.today{position:sticky;left:95px;z-index:7}
 @media(max-width:760px){.habits .habit-dot.today,.habits .habit-date.today{left:85px}}
+
+
+/* =========================================================
+   FERRAMENTAS DA LOUSA — ADD / LIXO / RECORRENTES
+   ========================================================= */
+
+.board-tools-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(150px, .75fr) minmax(180px, .9fr) minmax(250px, 1.35fr);
+  gap: 10px;
+  align-items: stretch;
+  margin-top: 2px;
+}
+
+.board-tool {
+  min-height: 58px;
+  box-sizing: border-box;
+  border: 1px solid #e2e9e5;
+  border-radius: 14px;
+  background: rgba(255,255,255,.92);
+  color: #52615a;
+  box-shadow: 0 5px 16px rgba(45,64,55,.045);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  text-align: left;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+
+button.board-tool {
+  font: inherit;
+  cursor: pointer;
+}
+
+.board-tool:hover {
+  transform: translateY(-1px);
+  border-color: #c7ddd1;
+  background: #fbfefc;
+  box-shadow: 0 8px 20px rgba(45,64,55,.07);
+}
+
+.board-tool-icon,
+.trash-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #f1f6f3;
+  font-size: 18px;
+}
+
+.board-tool strong,
+.board-tool small {
+  display: block;
+}
+
+.board-tool strong {
+  color: #43524b;
+  font-size: 10px;
+  letter-spacing: .08em;
+  font-weight: 800;
+}
+
+.board-tool small {
+  margin-top: 3px;
+  color: #8a9690;
+  font-size: 8px;
+}
+
+.magnet-trash.board-tool {
+  margin: 0;
+  cursor: default;
+  border-color: #eadfdd;
+  background: #fffdfc;
+}
+
+.magnet-trash.board-tool .trash-icon {
+  background: #fff1ef;
+}
+
+.magnet-trash.board-tool.trash-active {
+  transform: translateY(-2px) scale(1.01);
+  border-color: #dca39c;
+  background: #fff4f2;
+  box-shadow: 0 10px 25px rgba(181,91,80,.10);
+}
+
+.recurring-toggle {
+  position: relative;
+}
+
+.recurring-toggle.active {
+  border-color: #b9d8c8;
+  background: #f2f9f5;
+}
+
+.recurring-toggle.active .board-tool-icon {
+  background: #e1f1e8;
+}
+
+.toggle-chevron {
+  margin-left: auto;
+  color: #6a887a;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.recurring-box-open {
+  grid-column: 1 / -1;
+  margin-top: 0;
+  animation: recurringOpen .18s ease;
+}
+
+@keyframes recurringOpen {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 760px) {
+  .board-tools-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .recurring-toggle {
+    grid-column: 1 / -1;
+  }
+
+  .recurring-box-open {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .board-tools-row {
+    grid-template-columns: 1fr;
+  }
+
+  .recurring-toggle {
+    grid-column: auto;
+  }
+}
