@@ -13,7 +13,7 @@ public class HabitCompletionController {
  private final HabitRepository habits; private final HabitCompletionRepository completions; private final UserService users;
  public HabitCompletionController(HabitRepository habits,HabitCompletionRepository completions,UserService users){this.habits=habits;this.completions=completions;this.users=users;}
  @GetMapping("/completions") public List<HabitCompletion> day(@RequestParam LocalDate date){return completions.findByHabitUserIdAndCompletionDate(users.defaultUser().getId(),date);}
- @GetMapping("/completions/month") public List<HabitCompletion> month(@RequestParam LocalDate start,@RequestParam LocalDate end){return completions.findByHabitUserIdAndCompletionDateBetween(users.defaultUser().getId(),start,end);}
+ @GetMapping("/completions/month") public List<HabitCompletion> month(@RequestParam LocalDate start,@RequestParam LocalDate end){return completions.findByUserAndCompletionDateBetween(users.defaultUser().getId(),start,end);}
  @PostMapping("/{id}/completion") public HabitCompletion toggle(@PathVariable Long id,@RequestParam LocalDate date){
    var existing=completions.findByHabitIdAndCompletionDate(id,date);
    if(existing.isPresent()){completions.delete(existing.get());return null;}
