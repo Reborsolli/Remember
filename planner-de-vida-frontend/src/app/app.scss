@@ -348,3 +348,65 @@
 :host-context(.dark-mode) .sidebar {
   border-color: #3b4440;
 }
+
+
+/* Menu lateral recolhível também no desktop */
+@media (min-width: 701px) {
+  .mobile-menu-button {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid #e1e8e4;
+    border-radius: 10px;
+    background: #f5f8f6;
+    color: #40504a;
+    cursor: pointer;
+  }
+
+  .topbar {
+    gap: 12px;
+  }
+
+  .sidebar {
+    width: 210px;
+    min-width: 210px;
+    overflow: hidden;
+    transition: width .24s ease, min-width .24s ease, padding .24s ease;
+  }
+
+  .sidebar.sidebar-collapsed {
+    width: 72px;
+    min-width: 72px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .sidebar.sidebar-collapsed .brand {
+    justify-content: center;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .sidebar.sidebar-collapsed .brand > div:last-child,
+  .sidebar.sidebar-collapsed .section-title,
+  .sidebar.sidebar-collapsed .nav-item span,
+  .sidebar.sidebar-collapsed .settings-link span {
+    display: none;
+  }
+
+  .sidebar.sidebar-collapsed .nav-item,
+  .sidebar.sidebar-collapsed .settings-link {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  :host-context(.dark-mode) .mobile-menu-button {
+    background: #2a322f;
+    border-color: #414b47;
+    color: #e8f1ed;
+  }
+}
