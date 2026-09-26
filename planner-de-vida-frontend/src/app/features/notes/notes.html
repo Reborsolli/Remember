@@ -1,0 +1,1 @@
+<div class="page"><div class="heading"><div><span>PLANEJAMENTO</span><h1>Notas</h1><p>Suas notas são persistidas no PostgreSQL.</p></div><button (click)="add()">+ Nova nota</button></div><div class="list">@for(n of items;track n.id){<article class="card"><h3>{{n.title}}</h3><p>{{n.content}}</p></article>} @empty{<article class="card">Nenhuma nota.</article>}</div></div>

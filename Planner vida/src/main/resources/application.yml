@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: planner-de-vida
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/planner_de_vida}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  jackson:
+    time-zone: America/Sao_Paulo
+
+logging:
+  level:
+    org.hibernate.SQL: warn

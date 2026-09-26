@@ -1,0 +1,33 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">🌿</div><div><div class="brand-name">Vida</div><div class="brand-subtitle">Seu planner pessoal</div></div></div>
+    <nav class="navigation">
+      @for(section of navSections;track section.title){
+        <div class="nav-section">
+          @if(section.title){<div class="section-title">{{section.title}}</div>}
+          @for(item of section.items;track item.route){
+            <a class="nav-item" [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+              <mat-icon>{{item.icon}}</mat-icon><span>{{item.label}}</span>
+            </a>
+          }
+        </div>
+      }
+      <div class="nav-section"><div class="section-title">ORGANIZAÇÃO</div><a class="nav-item"><mat-icon>grid_view</mat-icon><span>Biblioteca</span></a></div>
+    </nav>
+    <a class="settings-link"><mat-icon>settings</mat-icon><span>Configurações</span></a>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <div class="search-wrap">
+  <div class="search"><mat-icon>search</mat-icon><input [(ngModel)]="searchText" (keyup.enter)="performSearch()" placeholder="Buscar tarefas, metas, notas..."></div>
+  @if(searchResults.length){
+    <div class="search-results">
+      @for(r of searchResults;track r.title){<a [routerLink]="r.route" (click)="searchResults=[]"><small>{{r.type}}</small><span>{{r.title}}</span></a>}
+    </div>
+  }
+</div>
+      <div class="top-actions"><button class="icon-button"><mat-icon>notifications_none</mat-icon></button><div class="profile"><div class="avatar">A</div><span>Olá, Ana</span><mat-icon>expand_more</mat-icon></div></div>
+    </header>
+    <section class="page-content"><router-outlet></router-outlet></section>
+  </main>
+</div>

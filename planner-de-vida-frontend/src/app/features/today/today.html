@@ -1,0 +1,148 @@
+@if (loading) {
+  <div class="loading">Carregando seu dia...</div>
+} @else if (error) {
+  <div class="error">{{ error }}</div>
+} @else if (data) {
+<div class="dashboard">
+  <section class="welcome">
+    <div>
+      <div class="greeting"><span class="sun">☀️</span><span>Bom dia, {{ data.user.name }}!</span></div>
+      <div class="date">{{ formatDateHeader(data.date) }}</div>
+    </div>
+    <div class="quote">“Grandes conquistas começam<br>com pequenos passos diários.” 🌿</div>
+  </section>
+
+  <section class="agenda-panel panel">
+    <div class="agenda-header">
+      <div class="agenda-title-wrap">
+        <div class="agenda-calendar">
+          <span>{{ formatMonthShort(data.date) }}</span>
+          <strong>{{ formatDayNumber(data.date) }}</strong>
+        </div>
+        <div>
+          <div class="eyebrow">AGENDA DE HOJE</div>
+          <h1>{{ formatDateHeader(data.date) }}</h1>
+          <p>Organize seu dia, um compromisso de cada vez.</p>
+        </div>
+      </div>
+      <button class="add-event" type="button" (click)="openNewEvent()">
+        <span>Adicionar</span>
+      </button>
+    </div>
+
+    <div class="agenda-notes">
+      <div class="agenda-note priorities-note">
+        <span class="note-label">♡ PRIORIDADES ♡</span>
+        <div class="priority-lines">
+          @for (p of data.priorities.slice(0, 3); track p.id) {
+            <span [class.completed]="p.completed">{{ p.title }}</span>
+          } @empty {
+            <span>Defina até 3 prioridades para hoje.</span>
+          }
+        </div>
+      </div>
+      <div class="agenda-note phrase-note">
+        <span class="note-label">✦ FRASE DO DIA ✦</span>
+        <p>“Grandes conquistas começam com pequenos passos diários.”</p>
+      </div>
+    </div>
+
+    <div class="agenda-rule"></div>
+
+    <div class="timeline">
+      @for (hour of agendaHours; track hour) {
+        <div class="time-row" [class.has-event]="hasEventsAtHour(hour)">
+          <div class="time-label">{{ formatHour(hour) }}:00</div>
+          <div class="time-line">
+            <button class="add-slot" type="button" (click)="openNewEvent(hour)" aria-label="Adicionar compromisso neste horário">
+              <mat-icon>add</mat-icon>
+            </button>
+            <div class="event-list">
+              @for (item of eventsAtHour(hour); track item.id) {
+                <button class="agenda-event" type="button" (click)="openEvent(item)">
+                  <span class="event-icon">{{ item.icon || '📌' }}</span>
+                  <span class="event-copy">
+                    <strong>{{ item.title }}</strong>
+                    @if (item.description) { <small>{{ item.description }}</small> }
+                  </span>
+                  <span class="event-time">{{ formatTime(item.startTime) }}@if (item.endTime) { · {{ formatTime(item.endTime) }} }</span>
+                  <mat-icon>chevron_right</mat-icon>
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <div class="dashboard-grid">
+    <div class="column left">
+      <article class="panel">
+        <div class="panel-title"><h2>🎯 Prioridades do dia</h2><a>Ver todas</a></div>
+        @for (p of data.priorities; track p.id) {
+          <button class="task-row" (click)="togglePriority(p)"><span class="circle" [class.done]="p.completed">{{ p.completed ? '✓' : '' }}</span><span [class.strike]="p.completed">{{ p.title }}</span></button>
+        } @empty { <div class="empty">Adicione sua primeira prioridade.</div> }
+      </article>
+      <article class="panel">
+        <div class="panel-title"><h2>🏆 Metas do dia</h2><a>Ver todas</a></div>
+        @for (g of data.dailyGoals; track g.id) {
+          <button class="task-row" (click)="toggleDailyGoal(g)"><span class="circle" [class.done]="g.completed">{{ g.completed ? '✓' : '' }}</span><span [class.strike]="g.completed">{{ g.title }}</span></button>
+        } @empty { <div class="empty">Adicione uma meta para hoje.</div> }
+      </article>
+    </div>
+
+    <div class="column middle">
+      <article class="panel">
+        <div class="panel-title"><h2>💊 Medicamentos</h2><a>Ver todos</a></div>
+        @for (m of data.medications; track m.id) {
+          <button class="med-row" (click)="toggleMedication(m)"><strong>{{ formatTime(m.time) }}</strong><span>{{ m.name }}</span><span class="check" [class.taken]="m.taken">{{ m.taken ? '✓' : '□' }}</span><small>{{ m.taken ? 'Tomei' : 'Tomar' }}</small></button>
+        } @empty { <div class="empty">Nenhum medicamento cadastrado.</div> }
+      </article>
+      <article class="panel metrics">
+        <div class="panel-title"><h2>📊 Métricas do dia</h2><a>Ver todas</a></div>
+        <div class="metric-grid"><div><span>📖 Estudo</span><b>{{ metricMinutes('Estudo') }}min</b><i></i></div><div><span>📚 Leitura</span><b>{{ metricMinutes('Leitura') }}min</b><i></i></div><div><span>🏃 Exercício</span><b>{{ metricMinutes('Exercício') }}min</b><i></i></div><div><span>✓ Hábitos concluídos</span><b>{{ completedHabits() }}/{{ data.habits.length }}</b><i></i></div></div>
+      </article>
+    </div>
+
+    <div class="column right">
+      <article class="panel habits">
+        <div class="panel-title"><h2>🌱 Hábitos</h2><a>Ver todos</a></div>
+        @for (h of data.habits; track h.id) {
+          <button class="habit-row" (click)="toggleHabit(h)"><div class="habit-name">{{ h.name }}</div><div class="week"><span>S T Q Q S S D</span><div><b [class.checked]="h.completed">{{ h.completed ? '✓' : '' }}</b></div></div><span class="chevron">›</span></button>
+        } @empty { <div class="empty">Nenhum hábito cadastrado.</div> }
+      </article>
+      <article class="panel quick-note"><div class="panel-title"><h2>📝 Notas rápidas</h2></div><textarea #quickNote placeholder="Escreva algo rápido..."></textarea><button class="send" (click)="saveQuickNote(quickNote.value); quickNote.value=''">➤</button></article>
+      <article class="panel life"><div class="panel-title"><h2>◎ Roda da Vida</h2><a>Ver detalhes</a></div><div class="life-content"><div class="wheel"><div class="wheel-ring"></div></div><ul>@for (s of data.lifeWheel; track s.id) { <li>{{ s.area }} <b>{{ s.score }}</b></li> }</ul></div></article>
+    </div>
+  </div>
+</div>
+}
+
+@if (showEventModal) {
+  <div class="modal-backdrop" (click)="closeEventModal()">
+    <section class="event-modal" role="dialog" aria-modal="true" aria-labelledby="event-title" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker">{{ editingEvent ? 'EDITAR COMPROMISSO' : 'NOVO COMPROMISSO' }}</span>
+          <h2 id="event-title">{{ editingEvent ? 'Atualize sua agenda' : 'Planeje este momento' }}</h2>
+        </div>
+        <button class="modal-close" type="button" (click)="closeEventModal()" aria-label="Fechar"><mat-icon>close</mat-icon></button>
+      </div>
+
+      <div class="event-form">
+        <label class="field full"><span>Título</span><input [(ngModel)]="eventForm.title" maxlength="120" placeholder="Ex.: Estudar para a prova" autofocus></label>
+        <label class="field full"><span>Descrição</span><textarea [(ngModel)]="eventForm.description" rows="3" maxlength="500" placeholder="O que você precisa fazer nesse horário?"></textarea></label>
+        <label class="field"><span>Dia</span><input type="date" [(ngModel)]="eventForm.eventDate"></label>
+        <label class="field"><span>Horário de início</span><input type="time" [(ngModel)]="eventForm.startTime"></label>
+        <label class="field"><span>Horário de fim</span><input type="time" [(ngModel)]="eventForm.endTime"></label>
+        <label class="field"><span>Ícone</span><select [(ngModel)]="eventForm.icon"><option value="📌">📌 Geral</option><option value="📚">📚 Estudos</option><option value="💼">💼 Trabalho</option><option value="🏃">🏃 Exercício</option><option value="❤️">❤️ Pessoal</option><option value="🏥">🏥 Saúde</option><option value="☕">☕ Pausa</option></select></label>
+      </div>
+
+      <div class="modal-footer">
+        @if (editingEvent) { <button class="delete-event" type="button" (click)="deleteEvent()" [disabled]="savingEvent"><mat-icon>delete_outline</mat-icon>Excluir</button> }
+        <div class="footer-actions"><button class="cancel" type="button" (click)="closeEventModal()" [disabled]="savingEvent">Cancelar</button><button class="save-event" type="button" (click)="saveEvent()" [disabled]="savingEvent || !eventForm.title.trim() || !eventForm.startTime || !eventForm.eventDate"><mat-icon>{{ savingEvent ? 'hourglass_top' : 'check' }}</mat-icon>{{ savingEvent ? 'Salvando...' : 'Salvar compromisso' }}</button></div>
+      </div>
+    </section>
+  </div>
+}

@@ -1,0 +1,17 @@
+package com.plannerdavida.plannerdavida.controller;
+import com.plannerdavida.plannerdavida.entity.PlannerEvent;
+import com.plannerdavida.plannerdavida.repository.PlannerEventRepository;
+import com.plannerdavida.plannerdavida.service.UserService;
+import org.springframework.web.bind.annotation.*;
+import java.time.LocalDate; import java.util.*;
+
+@RestController @RequestMapping("/api/events")
+public class PlannerEventController {
+ private final PlannerEventRepository repo; private final UserService users;
+ public PlannerEventController(PlannerEventRepository repo,UserService users){this.repo=repo;this.users=users;}
+ @GetMapping("/day") public List<PlannerEvent> day(@RequestParam LocalDate date){return repo.findByUserIdAndEventDateOrderByStartTimeAsc(users.defaultUser().getId(),date);}
+ @GetMapping("/range") public List<PlannerEvent> range(@RequestParam LocalDate start,@RequestParam LocalDate end){return repo.findByUserIdAndEventDateBetweenOrderByEventDateAscStartTimeAsc(users.defaultUser().getId(),start,end);}
+ @PostMapping public PlannerEvent create(@RequestBody PlannerEvent x){x.setUser(users.defaultUser());return repo.save(x);}
+ @PutMapping("/{id}") public PlannerEvent update(@PathVariable Long id,@RequestBody PlannerEvent d){var x=repo.findById(id).orElseThrow();x.setTitle(d.getTitle());x.setDescription(d.getDescription());x.setEventDate(d.getEventDate());x.setStartTime(d.getStartTime());x.setEndTime(d.getEndTime());x.setIcon(d.getIcon());x.setCompleted(d.isCompleted());return repo.save(x);}
+ @DeleteMapping("/{id}") public void delete(@PathVariable Long id){repo.deleteById(id);}
+}

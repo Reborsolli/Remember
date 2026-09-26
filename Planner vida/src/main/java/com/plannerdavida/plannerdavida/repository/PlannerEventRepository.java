@@ -1,0 +1,11 @@
+package com.plannerdavida.plannerdavida.repository;
+
+import com.plannerdavida.plannerdavida.entity.PlannerEvent;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.time.LocalDate;
+import java.util.*;
+
+public interface PlannerEventRepository extends JpaRepository<PlannerEvent, Long> {
+    List<PlannerEvent> findByUserIdAndEventDateOrderByStartTimeAsc(Long userId, LocalDate date);
+List<PlannerEvent> findByUserIdAndEventDateBetweenOrderByEventDateAscStartTimeAsc(Long userId, LocalDate start, LocalDate end);
+}

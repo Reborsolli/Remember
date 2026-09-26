@@ -1,0 +1,1 @@
+<div class="page"><div class="heading"><span>PLANEJAMENTO</span><h1>Mês</h1><p>Compromissos vindos da API.</p></div><div class="list">@for(e of items;track e.id){<article class="card"><b>{{e.eventDate}} · {{e.startTime.slice(0,5)}}</b><span>{{e.icon||'📌'}} {{e.title}}</span></article>} @empty{<article class="card">Nenhum compromisso encontrado.</article>}</div></div>
