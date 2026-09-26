@@ -70,6 +70,7 @@ export class Today {
 
   agendaHours = Array.from({ length: 15 }, (_, i) => i + 7);
   agendaDate = this.api.isoToday();
+  dayMood: 'good' | 'neutral' | 'heavy' | '' = '';
   undoMessage = '';
   private lastDeletedEvent: { event: PlannerEvent; urgency: Urgency; unscheduled: boolean } | null = null;
   showEventModal = false;
@@ -100,6 +101,22 @@ export class Today {
     { id: 'mercado', title: 'Mercado', icon: '🛒', description: 'Tarefa recorrente', urgency: 'good' },
     { id: 'academia', title: 'Academia', icon: '🏃', description: 'Atividade recorrente', urgency: 'good' }
   ];
+
+  setDayMood(mood: 'good' | 'neutral' | 'heavy') {
+    this.dayMood = mood;
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(`planner-day-mood-${this.agendaDate}`, mood);
+    }
+  }
+
+  private loadDayMood(date: string) {
+    if (typeof window === 'undefined') {
+      this.dayMood = '';
+      return;
+    }
+    const value = window.localStorage.getItem(`planner-day-mood-${date}`);
+    this.dayMood = value === 'good' || value === 'neutral' || value === 'heavy' ? value : '';
+  }
 
   toggleScreenPreferences() {
     this.showScreenPreferences = !this.showScreenPreferences;
@@ -436,6 +453,7 @@ export class Today {
 
   private loadAgendaDate(date: string) {
     this.agendaDate = date;
+    this.loadDayMood(date);
     this.loading = true;
     this.error = '';
     const start = this.weekDays[0]?.date ?? this.weekStart;
@@ -485,6 +503,7 @@ export class Today {
   constructor() {
     this.buildWeekDays();
     this.loadScreenPreferences();
+    this.loadDayMood(this.agendaDate);
     this.load();
   }
 
