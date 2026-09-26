@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -103,6 +103,8 @@ export class Today {
 
   habitMonthDays: HabitMonthDay[] = [];
   habitCompletionMap: Record<number, string[]> = {};
+
+  @ViewChild('habitTrackerScroll') private habitTrackerScroll?: ElementRef<HTMLDivElement>;
 
   recurringMagnets: RecurringMagnet[] = [
     { id: 'limpar-sala', title: 'Limpar sala', icon: '🧹', description: 'Tarefa recorrente', urgency: 'good' },
@@ -554,11 +556,29 @@ export class Today {
 
         this.habitCompletionMap = map;
         this.cdr.detectChanges();
+        this.focusHabitToday();
       },
       error: error => {
         console.error('Erro ao carregar conclusões dos hábitos:', error);
       }
     });
+  }
+
+  private focusHabitToday() {
+    if (typeof window === 'undefined') return;
+
+    window.setTimeout(() => {
+      const container = this.habitTrackerScroll?.nativeElement;
+      const today = container?.querySelector<HTMLElement>('.habit-date.today');
+
+      if (!container || !today) return;
+
+      const target = Math.max(0, today.offsetLeft - 102);
+      container.scrollTo({
+        left: target,
+        behavior: 'auto'
+      });
+    }, 0);
   }
 
   habitCompleted(habitId: number, date: string) {
