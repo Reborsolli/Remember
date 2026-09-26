@@ -42,7 +42,11 @@
             @if (day.isToday) { <em>Hoje</em> }
           </button>
 
-          <div class="day-magnets">
+          <div
+            class="day-magnets"
+            (dragover)="allowBoardDrop($event)"
+            (drop)="dropBoard(day.date, $event)"
+          >
             @for (item of boardItemsFor(day.date); track item.id) {
               <article
                 class="magnet-card"
