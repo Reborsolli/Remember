@@ -1,0 +1,53 @@
+name: Remember CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: planner_de_vida
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: planner_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d planner_de_vida"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build backend
+        working-directory: Planner vida
+        env:
+          DB_PASSWORD: planner_ci
+        run: mvn -B -DskipTests package
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: planner-de-vida-frontend/package-lock.json
+      - name: Install dependencies
+        working-directory: planner-de-vida-frontend
+        run: npm ci
+      - name: Build frontend
+        working-directory: planner-de-vida-frontend
+        run: npm run build
