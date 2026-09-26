@@ -345,7 +345,8 @@ export class Today {
       eventDate: date,
       startTime: start,
       endTime: this.addHour(start),
-      icon: '📌'
+      icon: '📌',
+      urgency: 'good'
     };
     this.showEventModal = true;
   }
