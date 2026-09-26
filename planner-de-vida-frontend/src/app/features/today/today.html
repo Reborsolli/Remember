@@ -58,6 +58,7 @@
                 (click)="openBoardItem(item)"
               >
                 <span class="magnet-pin">{{ item.icon }}</span>
+                <span class="urgency-dot" [class.urgency-good]="item.urgency === 'good'" [class.urgency-attention]="item.urgency === 'attention'" [class.urgency-no-delay]="item.urgency === 'no-delay'" [attr.title]="urgencyLabel(item.urgency)"></span>
                 <div>
                   <strong>{{ item.title }}</strong>
                   <small>{{ item.time ? item.time + ' · ' : '' }}{{ item.kind }}</small>
@@ -95,6 +96,7 @@
           (dragend)="endBoardDrag()"
         >
           <span class="recurring-pin">{{ item.icon }}</span>
+          <span class="urgency-dot" [class.urgency-good]="item.urgency === 'good'" [class.urgency-attention]="item.urgency === 'attention'" [class.urgency-no-delay]="item.urgency === 'no-delay'" [attr.title]="urgencyLabel(item.urgency)"></span>
           <div>
             <strong>{{ item.title }}</strong>
             <small>{{ item.startTime }} · {{ item.description }}</small>
@@ -235,6 +237,7 @@
         <label class="field"><span>Dia</span><input type="date" [(ngModel)]="eventForm.eventDate"></label>
         <label class="field"><span>Horário de início</span><input type="time" [(ngModel)]="eventForm.startTime"></label>
         <label class="field"><span>Horário de fim</span><input type="time" [(ngModel)]="eventForm.endTime"></label>
+        <label class="field"><span>Status</span><select [(ngModel)]="eventForm.urgency"><option value="good">🟢 De boa</option><option value="attention">🟡 Precisa de atenção</option><option value="no-delay">🔴 Não pode adiar</option></select></label>
         <label class="field"><span>Ícone</span><select [(ngModel)]="eventForm.icon"><option value="📌">📌 Geral</option><option value="📚">📚 Estudos</option><option value="💼">💼 Trabalho</option><option value="🏃">🏃 Exercício</option><option value="❤️">❤️ Pessoal</option><option value="🏥">🏥 Saúde</option><option value="☕">☕ Pausa</option></select></label>
       </div>
 
