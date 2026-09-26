@@ -2424,6 +2424,12 @@
 .board-tools-row > .board-tool {
   width: 100%;
   min-width: 0;
+  grid-column: auto;
+}
+
+.board-tools-row > .magnet-trash {
+  grid-column: auto;
+  margin-top: 0;
 }
 
 .board-tools-row .board-tool > span:not(.board-tool-icon):not(.toggle-chevron),
