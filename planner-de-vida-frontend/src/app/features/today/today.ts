@@ -465,8 +465,8 @@ export class Today {
       title: '',
       description: 'Ímã recorrente',
       eventDate: this.api.isoToday(),
-      startTime: '08:00',
-      endTime: '09:00',
+      startTime: '',
+      endTime: '',
       icon: '📌',
       urgency: 'good'
     };
@@ -482,15 +482,15 @@ export class Today {
   }
 
   saveEvent() {
-    if (!this.eventForm.title.trim() || !this.eventForm.startTime || !this.eventForm.eventDate) return;
+    if (!this.eventForm.title.trim() || !this.eventForm.eventDate) return;
 
     this.savingEvent = true;
     const payload: Partial<PlannerEvent> = {
       title: this.eventForm.title.trim(),
       description: this.eventForm.description.trim(),
       eventDate: this.eventForm.eventDate,
-      startTime: this.eventForm.startTime,
-      endTime: this.eventForm.endTime || undefined,
+      startTime: this.eventForm.startTime || '00:00',
+      endTime: this.eventForm.endTime || '00:00',
       icon: this.eventForm.icon || '📌',
       completed: this.editingEvent?.completed ?? false
     };
@@ -502,6 +502,11 @@ export class Today {
     request.subscribe({
       next: (created: PlannerEvent) => {
         this.setUrgency(`event-${created.id}`, this.eventForm.urgency);
+        if (this.creatingRecurringMagnet) {
+          this.setUnscheduled(created.id, true);
+        } else if (this.editingEvent && this.eventForm.startTime) {
+          this.setUnscheduled(this.editingEvent.id, false);
+        }
 
         if (this.creatingRecurringMagnet && !this.editingEvent) {
           const exists = this.recurringMagnets.some(x => x.title.trim().toLowerCase() === created.title.trim().toLowerCase());
