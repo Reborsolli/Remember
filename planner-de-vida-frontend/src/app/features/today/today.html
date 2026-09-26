@@ -199,7 +199,16 @@
         <div class="panel-title"><h2>🎯 Prioridades do dia</h2><a>Ver todas</a></div>
         @for (p of data.priorities; track p.id) {
           <button class="task-row" (click)="togglePriority(p)"><span class="circle" [class.done]="p.completed">{{ p.completed ? '✓' : '' }}</span><span [class.strike]="p.completed">{{ p.title }}</span></button>
-        } @empty { <div class="empty">Adicione sua primeira prioridade.</div> }
+        }
+        @for (item of redActivitiesOfTheDay(); track item.id) {
+          <button class="task-row red-priority" type="button" (click)="item.eventId && openBoardItem(item)">
+            <span class="urgency-dot urgency-no-delay"></span>
+            <span>{{ item.title }}</span>
+          </button>
+        }
+        @if (data.priorities.length === 0 && redActivitiesOfTheDay().length === 0) {
+          <div class="empty">Adicione sua primeira prioridade.</div>
+        }
       </article>
       <article class="panel">
         <div class="panel-title"><h2>🏆 Metas do dia</h2><a>Ver todas</a></div>
