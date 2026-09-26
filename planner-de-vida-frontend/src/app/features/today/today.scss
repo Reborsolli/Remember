@@ -2392,3 +2392,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Rastreador mensal de hábitos — estilo lousa */
+.habits .habit-tracker-scroll{overflow-x:auto;overflow-y:hidden;padding:2px 0 6px}.habits .habit-tracker{display:grid;grid-template-columns:110px repeat(var(--habit-days),18px) 8px;column-gap:4px;row-gap:5px;align-items:center;min-width:max-content}.habits .habit-name-head{font-size:8px;font-style:italic;letter-spacing:.08em;color:#77827d}.habits .habit-date{font-size:7px;color:#707a76;text-align:center;height:16px;line-height:16px}.habits .habit-date.today{font-weight:800;color:#fff;background:#4ca477;border-radius:9px}.habits .habit-tracker-name{height:18px;display:flex;align-items:center;border-bottom:1px solid #e2e7e5}.habits .habit-tracker-name button{border:0;background:none;padding:0;text-align:left;font-size:10px;color:#59635f;text-decoration:underline;font-style:italic;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:105px}.habits .habit-dot{width:12px;height:12px;border-radius:50%;border:1px solid #c3ccc8;background:#fff;padding:0;justify-self:center;cursor:pointer;transition:transform .12s ease,background .15s ease,border-color .15s ease}.habits .habit-dot:hover{transform:scale(1.2);border-color:var(--habit-color)}.habits .habit-dot.today{box-shadow:0 0 0 2px rgba(76,164,119,.15);border-color:#75b393}.habits .habit-dot.completed{background:var(--habit-color);border-color:var(--habit-color)}.habits .habit-end{border-bottom:1px solid #e2e7e5;height:18px}.habits .empty{grid-column:1 / -1}
+@media(max-width:760px){.habits .habit-tracker{grid-template-columns:90px repeat(var(--habit-days),16px) 6px;column-gap:3px}.habits .habit-dot{width:11px;height:11px}.habits .habit-tracker-name button{max-width:86px}}
