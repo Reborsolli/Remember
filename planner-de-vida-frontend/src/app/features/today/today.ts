@@ -67,6 +67,7 @@ export class Today {
   showEventModal = false;
   savingEvent = false;
   editingEvent: PlannerEvent | null = null;
+  creatingRecurringMagnet = false;
   eventForm: EventForm = this.emptyEventForm();
 
   boardItems: BoardItem[] = [];
@@ -254,6 +255,7 @@ export class Today {
   }
 
   openNewEventForDate(date: string) {
+    this.creatingRecurringMagnet = false;
     this.editingEvent = null;
     this.eventForm = {
       title: '',
@@ -321,6 +323,7 @@ export class Today {
   }
 
   openNewEvent(hour?: number) {
+    this.creatingRecurringMagnet = false;
     const date = this.data?.date ?? this.api.isoToday();
     const start = `${String(hour ?? new Date().getHours()).padStart(2, '0')}:00`;
     this.editingEvent = null;
@@ -336,6 +339,7 @@ export class Today {
   }
 
   openEvent(event: PlannerEvent) {
+    this.creatingRecurringMagnet = false;
     this.editingEvent = event;
     this.eventForm = {
       title: event.title ?? '',
@@ -348,10 +352,25 @@ export class Today {
     this.showEventModal = true;
   }
 
+  openNewRecurringMagnet() {
+    this.creatingRecurringMagnet = true;
+    this.editingEvent = null;
+    this.eventForm = {
+      title: '',
+      description: 'Ímã recorrente',
+      eventDate: this.api.isoToday(),
+      startTime: '08:00',
+      endTime: '09:00',
+      icon: '📌'
+    };
+    this.showEventModal = true;
+  }
+
   closeEventModal() {
     if (this.savingEvent) return;
     this.showEventModal = false;
     this.editingEvent = null;
+    this.creatingRecurringMagnet = false;
   }
 
   saveEvent() {
@@ -373,10 +392,28 @@ export class Today {
       : this.api.createEvent(payload);
 
     request.subscribe({
-      next: () => {
+      next: (created: PlannerEvent) => {
+        if (this.creatingRecurringMagnet && !this.editingEvent) {
+          const exists = this.recurringMagnets.some(x => x.title.trim().toLowerCase() === created.title.trim().toLowerCase());
+          if (!exists) {
+            this.recurringMagnets = [
+              ...this.recurringMagnets,
+              {
+                id: `custom-${created.id}`,
+                title: created.title,
+                icon: created.icon ?? '📌',
+                description: 'Ímã recorrente',
+                startTime: this.formatTime(created.startTime) || '08:00',
+                endTime: this.formatTime(created.endTime) || '09:00'
+              }
+            ];
+          }
+        }
+
         this.savingEvent = false;
         this.showEventModal = false;
         this.editingEvent = null;
+        this.creatingRecurringMagnet = false;
         this.load();
       },
       error: e => {
