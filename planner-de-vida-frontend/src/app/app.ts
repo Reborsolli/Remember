@@ -15,6 +15,22 @@ export class App {
   private api = inject(ApiService);
   searchText = '';
   searchResults: {type:string,title:string,route:string}[] = [];
+  darkMode = false;
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      this.darkMode = window.localStorage.getItem('remember-dark-mode') === 'true';
+      document.documentElement.classList.toggle('dark-mode', this.darkMode);
+    }
+  }
+
+  toggleDarkMode() {
+    this.darkMode = !this.darkMode;
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('remember-dark-mode', String(this.darkMode));
+      document.documentElement.classList.toggle('dark-mode', this.darkMode);
+    }
+  }
 
   performSearch() {
     const q = this.searchText.trim();
@@ -35,4 +51,3 @@ export class App {
       {label:'Métricas',icon:'bar_chart',route:'/metric'}]}
   ];
 }
-
