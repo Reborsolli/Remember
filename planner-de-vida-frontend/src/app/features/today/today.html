@@ -256,6 +256,7 @@
     </div>
 
     <div class="column right">
+      @if (screenPreferences.habits) {
       <article class="panel habits">
         <div class="panel-title"><h2>🌱 Hábitos</h2><a>Ver todos</a></div>
         <div class="habit-tracker-scroll" #habitTrackerScroll>
@@ -288,6 +289,7 @@
           </div>
         </div>
       </article>
+      }
     </div>
   </div>
   </div>
@@ -328,6 +330,11 @@
           <input type="checkbox" [(ngModel)]="screenPreferences.medications">
           <span class="preference-icon">💊</span>
           <span><strong>Medicamentos</strong><small>Horários e registros dos medicamentos.</small></span>
+        </label>
+        <label class="screen-preference">
+          <input type="checkbox" [(ngModel)]="screenPreferences.habits">
+          <span class="preference-icon">🌱</span>
+          <span><strong>Hábitos</strong><small>Acompanhe seus hábitos e o progresso do mês.</small></span>
         </label>
       </div>
 
