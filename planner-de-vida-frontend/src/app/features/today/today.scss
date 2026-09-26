@@ -64,6 +64,8 @@
 .agenda-panel {
   grid-column: 1;
   grid-row: 2;
+  align-self: start;
+  height: fit-content;
   overflow: hidden;
   background: linear-gradient(
     180deg,
