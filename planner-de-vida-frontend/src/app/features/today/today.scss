@@ -743,6 +743,9 @@
 
 .quick-note {
   position: relative;
+  grid-column: 1;
+  grid-row: 3;
+  align-self: start;
 }
 
 .quick-note textarea {
