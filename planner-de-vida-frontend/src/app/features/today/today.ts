@@ -73,6 +73,7 @@ export class Today {
   savingEvent = false;
   editingEvent: PlannerEvent | null = null;
   creatingRecurringMagnet = false;
+  showUrgencyField = false;
   eventForm: EventForm = this.emptyEventForm();
 
   boardItems: BoardItem[] = [];
@@ -262,11 +263,12 @@ export class Today {
   openBoardItem(item: BoardItem) {
     if (!item.eventId || !this.data) return;
     const event = this.data.events.find(x => x.id === item.eventId);
-    if (event) this.openEvent(event);
+    if (event) this.openEvent(event, true);
   }
 
   openNewEventForDate(date: string) {
     this.creatingRecurringMagnet = false;
+    this.showUrgencyField = false;
     this.editingEvent = null;
     this.eventForm = {
       title: '',
@@ -336,6 +338,7 @@ export class Today {
 
   openNewEvent(hour?: number) {
     this.creatingRecurringMagnet = false;
+    this.showUrgencyField = false;
     const date = this.data?.date ?? this.api.isoToday();
     const start = `${String(hour ?? new Date().getHours()).padStart(2, '0')}:00`;
     this.editingEvent = null;
@@ -351,8 +354,9 @@ export class Today {
     this.showEventModal = true;
   }
 
-  openEvent(event: PlannerEvent) {
+  openEvent(event: PlannerEvent, fromBoard = false) {
     this.creatingRecurringMagnet = false;
+    this.showUrgencyField = fromBoard;
     this.editingEvent = event;
     this.eventForm = {
       title: event.title ?? '',
@@ -368,6 +372,7 @@ export class Today {
 
   openNewRecurringMagnet() {
     this.creatingRecurringMagnet = true;
+    this.showUrgencyField = true;
     this.editingEvent = null;
     this.eventForm = {
       title: '',
@@ -386,6 +391,7 @@ export class Today {
     this.showEventModal = false;
     this.editingEvent = null;
     this.creatingRecurringMagnet = false;
+    this.showUrgencyField = false;
   }
 
   saveEvent() {
@@ -432,6 +438,7 @@ export class Today {
         this.showEventModal = false;
         this.editingEvent = null;
         this.creatingRecurringMagnet = false;
+        this.showUrgencyField = false;
         this.load();
       },
       error: e => {
