@@ -14,7 +14,7 @@
 
   <section class="habit-board">
     <div class="board-scroll">
-      <div class="month-grid">
+      <div class="month-grid" [style.--habit-days]="monthDays.length">
         <div class="habit-label header-label">DAILY</div>
 
         @for (day of monthDays; track day.date) {
