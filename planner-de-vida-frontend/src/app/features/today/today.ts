@@ -93,6 +93,8 @@ export class Today {
   private draggedRecurringId: string | null = null;
   trashActive = false;
   showRecurringMagnets = false;
+  selectedBoardId: string | null = null;
+  selectedRecurringId: string | null = null;
 
   screenPreferences = {
     agenda: true,
@@ -419,6 +421,92 @@ export class Today {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  selectMagnetForPlacement(item: BoardItem, event?: MouseEvent) {
+    event?.stopPropagation();
+    this.selectedBoardId = item.id;
+    this.selectedRecurringId = null;
+  }
+
+  selectRecurringForPlacement(item: RecurringMagnet, event?: MouseEvent) {
+    event?.stopPropagation();
+    this.selectedRecurringId = item.id;
+    this.selectedBoardId = null;
+  }
+
+  cancelMagnetPlacement() {
+    this.selectedBoardId = null;
+    this.selectedRecurringId = null;
+  }
+
+  placeSelectedMagnet(date: string, event?: MouseEvent) {
+    event?.stopPropagation();
+
+    if (this.selectedRecurringId) {
+      const preset = this.recurringMagnets.find(x => x.id === this.selectedRecurringId);
+      if (!preset) return;
+
+      this.api.createEvent({
+        title: preset.title,
+        description: preset.description,
+        eventDate: date,
+        startTime: preset.startTime || '00:00',
+        endTime: preset.endTime || '00:00',
+        icon: preset.icon,
+        completed: false
+      }).subscribe({
+        next: (created: PlannerEvent) => {
+          this.setUrgency(`event-${created.id}`, preset.urgency);
+          this.setUnscheduled(created.id, true);
+          this.cancelMagnetPlacement();
+          this.load();
+        },
+        error: error => {
+          console.error('Erro ao posicionar ímã recorrente:', error);
+          this.error = 'Não foi possível colocar esse ímã nesse dia.';
+          this.cdr.detectChanges();
+        }
+      });
+      return;
+    }
+
+    if (this.selectedBoardId) {
+      const item = this.boardItems.find(x => x.id === this.selectedBoardId);
+      if (!item?.eventId || !this.data) return;
+
+      const original = this.data.events.find(x => x.id === item.eventId);
+      if (!original) return;
+
+      const previousDate = item.date;
+      item.date = date;
+      this.cdr.detectChanges();
+
+      this.api.updateEvent(item.eventId, {
+        title: original.title,
+        description: original.description ?? '',
+        eventDate: date,
+        startTime: original.startTime,
+        endTime: original.endTime,
+        icon: original.icon ?? '📌',
+        completed: original.completed
+      }).subscribe({
+        next: updated => {
+          const index = this.data!.events.findIndex(x => x.id === updated.id);
+          if (index >= 0) this.data!.events[index] = updated;
+          this.buildBoardItems(this.data!, this.data!.events);
+          this.cancelMagnetPlacement();
+          this.cdr.detectChanges();
+        },
+        error: error => {
+          console.error('Erro ao posicionar ímã:', error);
+          item.date = previousDate;
+          this.error = 'Não foi possível mover o ímã. Tente novamente.';
+          this.cancelMagnetPlacement();
+          this.cdr.detectChanges();
+        }
+      });
+    }
   }
 
   openBoardItem(item: BoardItem) {
