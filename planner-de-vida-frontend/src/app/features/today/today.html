@@ -3,7 +3,7 @@
 } @else if (error) {
   <div class="error">{{ error }}</div>
 } @else if (data) {
-<div class="dashboard" [class.agenda-first] [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId" [class.board-first]="screenPreferences.homeOrder === 'agenda'" [class.board-first]="screenPreferences.homeOrder === 'board'">
+<div class="dashboard" [class.agenda-first]="screenPreferences.homeOrder === 'agenda'" [class.board-first]="screenPreferences.homeOrder === 'board'" [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId">
   <section class="welcome">
     <div>
       <div class="greeting"><span class="sun">☀️</span><span>BOM DIA RENATA LINDALAAA ❤️</span></div>
