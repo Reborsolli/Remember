@@ -3,7 +3,7 @@
 } @else if (error) {
   <div class="error">{{ error }}</div>
 } @else if (data) {
-<div class="dashboard" [class.agenda-first]="screenPreferences.homeOrder === 'agenda'" [class.board-first]="screenPreferences.homeOrder === 'board'">
+<div class="dashboard" [class.agenda-first] [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId" [class.board-first]="screenPreferences.homeOrder === 'agenda'" [class.board-first]="screenPreferences.homeOrder === 'board'">
   <section class="welcome">
     <div>
       <div class="greeting"><span class="sun">☀️</span><span>BOM DIA RENATA LINDALAAA ❤️</span></div>
@@ -34,6 +34,12 @@
   }
 
   <section class="weekly-board panel">
+    @if (selectedBoardId || selectedRecurringId) {
+      <div class="magnet-placement-bar" role="status">
+        <span>🧲 Ímã selecionado — clique no dia onde ele deve ficar.</span>
+        <button type="button" (click)="cancelMagnetPlacement()">Cancelar</button>
+      </div>
+    }
     <div class="weekly-head">
       <div>
         <span class="board-kicker">LOUSA DA SEMANA</span>
@@ -54,6 +60,7 @@
         <section
           class="day-column"
           [class.today-column]="day.isToday"
+          (click)="placeSelectedMagnet(day.date, $event)"
           (dragover)="allowBoardDrop($event)"
           (drop)="dropBoard(day.date, $event)"
         >
@@ -72,7 +79,8 @@
                 draggable="true"
                 (dragstart)="dragBoard(item, $event)"
                 (dragend)="endBoardDrag()"
-                (click)="openBoardItem(item)"
+                (click)="selectMagnetForPlacement(item, $event)"
+                [class.magnet-selected]="selectedBoardId === item.id"
               >
                 <span class="magnet-pin">{{ item.icon }}</span>
                 <span class="urgency-dot" [class.urgency-good]="item.urgency === 'good'" [class.urgency-attention]="item.urgency === 'attention'" [class.urgency-no-delay]="item.urgency === 'no-delay'" [attr.title]="urgencyLabel(item.urgency)"></span>
@@ -134,6 +142,8 @@
             <article
               class="recurring-magnet"
               draggable="true"
+              (click)="selectRecurringForPlacement(item, $event)"
+              [class.magnet-selected]="selectedRecurringId === item.id"
               (dragstart)="dragRecurring(item, $event)"
               (dragend)="endBoardDrag()"
             >
