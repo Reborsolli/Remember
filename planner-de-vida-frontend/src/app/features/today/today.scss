@@ -2691,3 +2691,59 @@ button.board-tool {
     flex: 1 1 120px;
   }
 }
+
+
+/* Colocar ímã com clique: selecione o ímã e depois clique no dia */
+.magnet-placement-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid #8bc8aa;
+  border-radius: 12px;
+  background: #eaf7f0;
+  color: #315b48;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.magnet-placement-bar button {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 11px;
+  background: #d7eadf;
+  color: #315b48;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+}
+
+.magnet-placement-mode .day-column {
+  cursor: copy;
+}
+
+.magnet-placement-mode .day-column:hover {
+  outline: 2px dashed #63aa84;
+  outline-offset: -3px;
+}
+
+.magnet-card.magnet-selected,
+.recurring-magnet.magnet-selected {
+  outline: 2px solid #65b88b;
+  outline-offset: 2px;
+  transform: translateY(-2px) rotate(0deg);
+  box-shadow: 0 8px 20px rgba(50, 120, 80, .22);
+}
+
+:host-context(.dark-mode) .magnet-placement-bar {
+  background: #30443a;
+  border-color: #527c67;
+  color: #d9eee2;
+}
+
+:host-context(.dark-mode) .magnet-placement-bar button {
+  background: #3c5146;
+  color: #e2f1e8;
+}
