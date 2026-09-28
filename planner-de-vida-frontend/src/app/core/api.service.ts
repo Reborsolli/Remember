@@ -22,7 +22,6 @@ export interface HabitCompletion { id:number; habit:Habit; completionDate:string
 export interface Medication { id:number; name:string; time:string; active:boolean; }
 export interface MedicationDay extends Medication { taken:boolean; }
 export interface Note { id:number; title:string; content:string; createdAt:string; updatedAt:string; }
-export interface Goal { id:number; title:string; description?:string; dueDate?:string; progress:number; completed:boolean; }
 export interface MetricEntry { id:number; type:string; minutes:number; entryDate:string; }
 export interface Reminder { id:number; title:string; reminderDate?:string; reminderTime?:string; completed:boolean; }
 
@@ -69,11 +68,6 @@ export class ApiService {
   createNote(v:Partial<Note>){return this.http.post<Note>(`${this.base}/notes`,v);}
   updateNote(id:number,v:Partial<Note>){return this.http.put<Note>(`${this.base}/notes/${id}`,v);}
   deleteNote(id:number){return this.http.delete<void>(`${this.base}/notes/${id}`);}
-
-  goals(){return this.http.get<Goal[]>(`${this.base}/goals`);}
-  createGoal(v:Partial<Goal>){return this.http.post<Goal>(`${this.base}/goals`,v);}
-  updateGoal(id:number,v:Partial<Goal>){return this.http.put<Goal>(`${this.base}/goals/${id}`,v);}
-  deleteGoal(id:number){return this.http.delete<void>(`${this.base}/goals/${id}`);}
 
   metrics(date=this.isoToday()){return this.http.get<MetricEntry[]>(`${this.base}/metrics`,{params:{date}});}
   createMetric(v:Partial<MetricEntry>){return this.http.post<MetricEntry>(`${this.base}/metrics`,v);}
