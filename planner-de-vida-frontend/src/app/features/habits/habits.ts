@@ -160,4 +160,8 @@ export class Habits {
   toggle(habit: HabitDay) {
     this.toggleDay(habit, this.todayDate);
   }
+
+  completedToday() {
+    return this.items.filter(habit => habit.completed).length;
+  }
 }
