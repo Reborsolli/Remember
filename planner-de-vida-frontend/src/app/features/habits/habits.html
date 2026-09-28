@@ -32,7 +32,7 @@
       <span class="summary-icon progress"><mat-icon>trending_up</mat-icon></span>
       <div>
         <small>Hoje</small>
-        <strong>{{ items.filter(h => h.completed).length }} / {{ items.length }}</strong>
+        <strong>{{ completedToday() }} / {{ items.length }}</strong>
       </div>
     </div>
 
