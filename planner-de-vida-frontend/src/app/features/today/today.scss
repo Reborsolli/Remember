@@ -2747,3 +2747,197 @@ button.board-tool {
   background: #3c5146;
   color: #e2f1e8;
 }
+
+
+/* =========================================================
+   HÁBITOS — WIDGET MODERNO DO DIÁRIO
+   ========================================================= */
+.habits {
+  border: 1px solid #e7eeea;
+  border-radius: 20px;
+  box-shadow: 0 12px 34px rgba(35, 55, 46, .055);
+}
+
+.habits .panel-title {
+  align-items: center;
+  margin-bottom: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #edf2ef;
+}
+
+.habit-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.habit-title-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #e8f5ee;
+  color: #2f8b68;
+}
+
+.habit-title-icon mat-icon {
+  width: 19px;
+  height: 19px;
+  font-size: 19px;
+}
+
+.habit-kicker {
+  display: block;
+  margin-bottom: 2px;
+  color: #8da098;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.habits .panel-title h2 {
+  font-size: 15px;
+  letter-spacing: -.02em;
+}
+
+.habits .panel-title a {
+  padding: 6px 9px;
+  border: 1px solid #dfeae4;
+  border-radius: 999px;
+  color: #5d8a76;
+  background: #f7fbf9;
+  text-decoration: none;
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.habits .panel-title a:hover {
+  background: #edf7f1;
+}
+
+.habit-progress {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0 5px;
+}
+
+.habit-progress > span {
+  color: #7f8d86;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.habit-progress > div {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf2ef;
+}
+
+.habit-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #67b48e, #318b68);
+  transition: width .25s ease;
+}
+
+.habits .habit-tracker {
+  grid-template-columns: 116px repeat(var(--habit-days), 18px) 4px;
+  column-gap: 4px;
+  row-gap: 7px;
+  padding-top: 6px;
+}
+
+.habits .habit-name-head {
+  color: #9aa59f;
+  font-size: 8px;
+  letter-spacing: .14em;
+}
+
+.habits .habit-tracker-name {
+  height: 25px;
+  gap: 6px;
+  padding-left: 2px;
+  background: #fff;
+}
+
+.habits .habit-tracker-name button {
+  max-width: 94px;
+  color: #53625b;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.habits .habit-mini-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: var(--habit-color);
+}
+
+.habits .habit-dot {
+  width: 13px;
+  height: 13px;
+  border-color: #d4dfda;
+  background: #fbfdfc;
+}
+
+.habits .habit-dot.completed {
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--habit-color) 25%, transparent);
+}
+
+.habits .habit-dot.today {
+  box-shadow: 0 0 0 3px rgba(63,156,115,.10);
+}
+
+@media (max-width: 760px) {
+  .habits .habit-tracker {
+    grid-template-columns: 100px repeat(var(--habit-days), 16px) 4px;
+    column-gap: 3px;
+  }
+
+  .habits .habit-tracker-name button {
+    max-width: 78px;
+  }
+}
+
+:host-context(.dark-mode) .habits {
+  border-color: #4e5954;
+  background: #383e3b;
+}
+
+:host-context(.dark-mode) .habit-title-icon {
+  background: #29483a;
+  color: #9cddb9;
+}
+
+:host-context(.dark-mode) .habit-kicker,
+:host-context(.dark-mode) .habit-progress > span {
+  color: #9fada6;
+}
+
+:host-context(.dark-mode) .habits .panel-title {
+  border-color: #4b5550;
+}
+
+:host-context(.dark-mode) .habits .panel-title a {
+  border-color: #52675d;
+  background: #303c36;
+  color: #a7c8b6;
+}
+
+:host-context(.dark-mode) .habit-progress > div {
+  background: #4a534f;
+}
+
+:host-context(.dark-mode) .habits .habit-tracker-name,
+:host-context(.dark-mode) .habits .habit-name-head {
+  background: #383e3b;
+}
+
+:host-context(.dark-mode) .habits .habit-tracker-name button {
+  color: #e5ece8;
+}
