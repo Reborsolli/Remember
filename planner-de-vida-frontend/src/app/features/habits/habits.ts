@@ -53,10 +53,15 @@ export class Habits {
     this.loading = true;
     this.error = '';
 
-    this.api.today(this.todayDate).subscribe({
-      next: dashboard => {
-        // A página de hábitos usa exatamente a mesma lista exibida na tela principal.
-        this.items = dashboard.habits;
+    // A página de hábitos busca os hábitos diretamente.
+    // Assim ela não depende do Dashboard/Diário para abrir.
+    this.api.habits().subscribe({
+      next: habits => {
+        this.items = habits.map(habit => ({
+          ...habit,
+          completed: false
+        }));
+
         this.loading = false;
         this.loadMonthCompletions();
       },
