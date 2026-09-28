@@ -62,11 +62,19 @@ public class HabitCompletionController {
         }
 
         Habit habit = habits.findById(id).orElseThrow();
+
         HabitCompletion completion = new HabitCompletion();
         completion.setHabit(habit);
         completion.setCompletionDate(date);
 
-        return toResponse(completions.save(completion));
+        HabitCompletion saved = completions.save(completion);
+
+        // Usa os dados escalares do hábito já carregado, sem acessar um proxy LAZY.
+        return new CompletionResponse(
+                saved.getId(),
+                new HabitReference(habit.getId(), habit.getName()),
+                saved.getCompletionDate()
+        );
     }
 
     private CompletionResponse toResponse(HabitCompletion completion) {
