@@ -1,22 +1,92 @@
 package com.plannerdavida.plannerdavida.controller;
 
-import com.plannerdavida.plannerdavida.entity.*;
-import com.plannerdavida.plannerdavida.repository.*;
+import com.plannerdavida.plannerdavida.entity.Habit;
+import com.plannerdavida.plannerdavida.entity.HabitCompletion;
+import com.plannerdavida.plannerdavida.repository.HabitCompletionRepository;
+import com.plannerdavida.plannerdavida.repository.HabitRepository;
 import com.plannerdavida.plannerdavida.service.UserService;
 import org.springframework.web.bind.annotation.*;
+
 import java.time.LocalDate;
-import java.util.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/habits")
 public class HabitCompletionController {
- private final HabitRepository habits; private final HabitCompletionRepository completions; private final UserService users;
- public HabitCompletionController(HabitRepository habits,HabitCompletionRepository completions,UserService users){this.habits=habits;this.completions=completions;this.users=users;}
- @GetMapping("/completions") public List<HabitCompletion> day(@RequestParam LocalDate date){return completions.findByHabitUserIdAndCompletionDate(users.defaultUser().getId(),date);}
- @GetMapping("/completions/month") public List<HabitCompletion> month(@RequestParam LocalDate start,@RequestParam LocalDate end){return completions.findByUserAndCompletionDateBetween(users.defaultUser().getId(),start,end);}
- @PostMapping("/{id}/completion") public HabitCompletion toggle(@PathVariable Long id,@RequestParam LocalDate date){
-   var existing=completions.findByHabitIdAndCompletionDate(id,date);
-   if(existing.isPresent()){completions.delete(existing.get());return null;}
-   Habit h=habits.findById(id).orElseThrow(); HabitCompletion c=new HabitCompletion();c.setHabit(h);c.setCompletionDate(date);return completions.save(c);
- }
+
+    private final HabitRepository habits;
+    private final HabitCompletionRepository completions;
+    private final UserService users;
+
+    public HabitCompletionController(
+            HabitRepository habits,
+            HabitCompletionRepository completions,
+            UserService users
+    ) {
+        this.habits = habits;
+        this.completions = completions;
+        this.users = users;
+    }
+
+    @GetMapping("/completions")
+    public List<CompletionResponse> day(@RequestParam LocalDate date) {
+        return completions
+                .findByHabitUserIdAndCompletionDate(users.defaultUser().getId(), date)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @GetMapping("/completions/month")
+    public List<CompletionResponse> month(
+            @RequestParam LocalDate start,
+            @RequestParam LocalDate end
+    ) {
+        return completions
+                .findByUserAndCompletionDateBetween(users.defaultUser().getId(), start, end)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @PostMapping("/{id}/completion")
+    public CompletionResponse toggle(
+            @PathVariable Long id,
+            @RequestParam LocalDate date
+    ) {
+        var existing = completions.findByHabitIdAndCompletionDate(id, date);
+
+        if (existing.isPresent()) {
+            completions.delete(existing.get());
+            return null;
+        }
+
+        Habit habit = habits.findById(id).orElseThrow();
+        HabitCompletion completion = new HabitCompletion();
+        completion.setHabit(habit);
+        completion.setCompletionDate(date);
+
+        return toResponse(completions.save(completion));
+    }
+
+    private CompletionResponse toResponse(HabitCompletion completion) {
+        Habit habit = completion.getHabit();
+
+        return new CompletionResponse(
+                completion.getId(),
+                new HabitReference(habit.getId(), habit.getName()),
+                completion.getCompletionDate()
+        );
+    }
+
+    public record CompletionResponse(
+            Long id,
+            HabitReference habit,
+            LocalDate completionDate
+    ) {}
+
+    public record HabitReference(
+            Long id,
+            String name
+    ) {}
 }
