@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import {
   ApiService,
@@ -62,7 +63,7 @@ interface EventForm {
 @Component({
   selector: 'app-today',
   standalone: true,
-  imports: [MatIconModule, FormsModule],
+  imports: [MatIconModule, FormsModule, RouterLink],
   templateUrl: './today.html',
   styleUrl: './today.scss'
 })
