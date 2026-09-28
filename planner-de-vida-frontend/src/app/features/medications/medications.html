@@ -1,0 +1,68 @@
+<div class="medications-page">
+  <header class="medications-hero">
+    <div>
+      <span class="eyebrow"><mat-icon>medication</mat-icon> CUIDADOS</span>
+      <h1>Medicamentos</h1>
+      <p>Seus horários organizados em um só lugar, sem complicar.</p>
+    </div>
+
+    <button type="button" class="primary-action" (click)="add()">
+      <mat-icon>add</mat-icon>
+      <span>Novo medicamento</span>
+    </button>
+  </header>
+
+  @if (error) {
+    <div class="status error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error }}</span>
+    </div>
+  }
+
+  <section class="medication-panel">
+    <div class="panel-head">
+      <div>
+        <span class="kicker">HOJE</span>
+        <h2>Seus horários</h2>
+      </div>
+      <span class="count">{{ items.length }} {{ items.length === 1 ? 'medicamento' : 'medicamentos' }}</span>
+    </div>
+
+    @if (loading) {
+      <div class="empty-state">
+        <mat-icon>hourglass_top</mat-icon>
+        <span>Carregando...</span>
+      </div>
+    } @else {
+      <div class="medication-list">
+        @for (item of items; track item.id) {
+          <button type="button" class="medication-card" [class.taken]="item.taken" (click)="toggle(item)">
+            <span class="med-icon"><mat-icon>medication</mat-icon></span>
+            <span class="med-main">
+              <strong>{{ item.name }}</strong>
+              <small>{{ item.taken ? 'Dose registrada hoje' : 'Toque para marcar como tomada' }}</small>
+            </span>
+            <span class="med-time">{{ formatTime(item.time) }}</span>
+            <span class="med-check">
+              <mat-icon>{{ item.taken ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+            </span>
+          </button>
+        } @empty {
+          <div class="empty-state">
+            <span class="empty-icon"><mat-icon>medication</mat-icon></span>
+            <strong>Nenhum medicamento cadastrado</strong>
+            <small>Adicione seus horários para acompanhar as doses pelo Diário.</small>
+            <button type="button" class="empty-action" (click)="add()">
+              <mat-icon>add</mat-icon> Adicionar medicamento
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <div class="med-tip">
+    <mat-icon>info_outline</mat-icon>
+    As marcações de hoje também aparecem no seu Diário.
+  </div>
+</div>
