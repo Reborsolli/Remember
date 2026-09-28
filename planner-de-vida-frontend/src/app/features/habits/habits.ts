@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { ApiService, HabitDay } from '../../core/api.service';
 
 interface MonthDay {
@@ -10,6 +11,7 @@ interface MonthDay {
 @Component({
   selector: 'app-habits',
   standalone: true,
+  imports: [MatIconModule],
   templateUrl: './habits.html',
   styleUrl: './habits.scss'
 })
