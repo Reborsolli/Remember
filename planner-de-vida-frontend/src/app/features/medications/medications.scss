@@ -1,0 +1,311 @@
+:host { display: block; }
+
+.medications-page {
+  width: min(920px, 100%);
+  margin: 0 auto;
+  color: #202c27;
+}
+
+.medications-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+.eyebrow,
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #718e81;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.eyebrow mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.medications-hero h1 {
+  margin: 7px 0 5px;
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1;
+  letter-spacing: -.045em;
+}
+
+.medications-hero p {
+  margin: 0;
+  color: #7d8983;
+  font-size: 13px;
+}
+
+.primary-action,
+.empty-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 13px;
+  background: #2f8b68;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.primary-action {
+  min-height: 42px;
+  padding: 0 16px;
+  box-shadow: 0 9px 22px rgba(47,139,104,.18);
+}
+
+.primary-action mat-icon,
+.empty-action mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.medication-panel {
+  overflow: hidden;
+  border: 1px solid #e5ece8;
+  border-radius: 22px;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 16px 42px rgba(37,59,49,.06);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 22px;
+  border-bottom: 1px solid #edf2ef;
+}
+
+.panel-head h2 {
+  margin: 4px 0 0;
+  color: #28362f;
+  font-size: 18px;
+  letter-spacing: -.025em;
+}
+
+.count {
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: #f1f7f4;
+  color: #6e8378;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.medication-list {
+  padding: 8px;
+}
+
+.medication-card {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 42px minmax(0,1fr) auto 30px;
+  align-items: center;
+  gap: 12px;
+  min-height: 74px;
+  padding: 11px 13px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.medication-card:hover {
+  background: #f7fbf9;
+  border-color: #e5eee9;
+  transform: translateY(-1px);
+}
+
+.med-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #edf5f2;
+  color: #43846b;
+}
+
+.med-icon mat-icon {
+  width: 21px;
+  height: 21px;
+  font-size: 21px;
+}
+
+.med-main strong,
+.med-main small {
+  display: block;
+}
+
+.med-main strong {
+  color: #34443c;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.med-main small {
+  margin-top: 3px;
+  color: #8b9691;
+  font-size: 9px;
+}
+
+.med-time {
+  min-width: 54px;
+  color: #65786e;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.med-check {
+  color: #b6c2bc;
+}
+
+.med-check mat-icon {
+  width: 21px;
+  height: 21px;
+  font-size: 21px;
+}
+
+.medication-card.taken {
+  background: #f3faf6;
+}
+
+.medication-card.taken .med-icon,
+.medication-card.taken .med-check {
+  color: #2f8b68;
+}
+
+.medication-card.taken .med-main strong {
+  color: #557166;
+}
+
+.empty-state {
+  min-height: 260px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 7px;
+  padding: 35px 20px;
+  color: #66766e;
+  text-align: center;
+}
+
+.empty-state > mat-icon {
+  width: 26px;
+  height: 26px;
+  font-size: 26px;
+}
+
+.empty-icon {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+  border-radius: 16px;
+  background: #eaf5f0;
+  color: #3b916e;
+}
+
+.empty-icon mat-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+}
+
+.empty-state strong { font-size: 13px; }
+.empty-state small { color: #8c9892; font-size: 10px; }
+.empty-action { min-height: 36px; margin-top: 7px; padding: 0 13px; font-size: 10px; }
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 13px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+}
+
+.status mat-icon { width: 18px; height: 18px; font-size: 18px; }
+
+.status.error {
+  border: 1px solid #f1d9d5;
+  background: #fff7f6;
+  color: #a4574f;
+}
+
+.med-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  color: #8b9791;
+  font-size: 10px;
+}
+
+.med-tip mat-icon { width: 15px; height: 15px; font-size: 15px; }
+
+:host-context(.dark-mode) .medications-page { color: #eef3f0; }
+:host-context(.dark-mode) .eyebrow,
+:host-context(.dark-mode) .kicker,
+:host-context(.dark-mode) .med-tip { color: #9fafa8; }
+:host-context(.dark-mode) .medication-panel {
+  border-color: #4e5954;
+  background: #383e3b;
+}
+:host-context(.dark-mode) .panel-head { border-color: #4b5550; }
+:host-context(.dark-mode) .panel-head h2,
+:host-context(.dark-mode) .med-main strong { color: #eef3f0; }
+:host-context(.dark-mode) .count { background: #303c36; color: #a7c8b6; }
+:host-context(.dark-mode) .medication-card:hover { background: #414844; border-color: #515c56; }
+:host-context(.dark-mode) .medication-card.taken { background: #30453a; }
+:host-context(.dark-mode) .med-main small,
+:host-context(.dark-mode) .med-time { color: #aab7b0; }
+:host-context(.dark-mode) .med-icon { background: #29483a; color: #9cddb9; }
+:host-context(.dark-mode) .empty-state { color: #dbe5df; }
+:host-context(.dark-mode) .empty-state small { color: #a6b2ac; }
+:host-context(.dark-mode) .status.error { border-color: #704b47; background: #4a3836; color: #f0c3bc; }
+
+@media (max-width: 700px) {
+  .medications-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .primary-action {
+    align-self: stretch;
+  }
+}
+
+@media (max-width: 520px) {
+  .medication-card {
+    grid-template-columns: 38px minmax(0,1fr) auto;
+    gap: 9px;
+  }
+
+  .med-check {
+    display: none;
+  }
+
+  .med-time {
+    min-width: 48px;
+    font-size: 11px;
+  }
+}
