@@ -49,14 +49,22 @@ export class App {
     this.api.search(q).subscribe({next: r => this.searchResults = r, error: () => this.searchResults = []});
   }
 
-  navSections=[
-    {title:'',items:[
-      {label:'Hoje',icon:'home',route:'/today'},
-      {label:'Semana',icon:'view_week',route:'/weekly-planner'},
-      {label:'Mês',icon:'calendar_month',route:'/monthly-planner'}]},
-    {title:'PLANEJAMENTO',items:[
-      {label:'Metas',icon:'flag',route:'/goals'},
-      {label:'Hábitos',icon:'check_circle',route:'/habits'},
-      {label:'Notas',icon:'description',route:'/notes'}]},
+  navSections = [
+    {
+      title: 'PLANEJAR',
+      items: [
+        { label: 'Diário', icon: 'today', route: '/today' },
+        { label: 'Semana', icon: 'view_week', route: '/weekly-planner' },
+        { label: 'Mensal', icon: 'calendar_month', route: '/monthly-planner' }
+      ]
+    },
+    {
+      title: 'CUIDAR',
+      items: [
+        { label: 'Notas', icon: 'edit_note', route: '/notes' },
+        { label: 'Hábitos', icon: 'check_circle', route: '/habits' },
+        { label: 'Medicamentos', icon: 'medication', route: '/medications' }
+      ]
+    }
   ];
 }
