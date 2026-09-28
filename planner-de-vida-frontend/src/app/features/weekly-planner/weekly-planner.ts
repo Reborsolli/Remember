@@ -1,3 +1,358 @@
-import {Component,inject} from '@angular/core';import {ApiService,PlannerEvent} from '../../core/api.service';
-@Component({selector:'app-weekly-planner',standalone:true,templateUrl:'./weekly-planner.html',styleUrl:'./weekly-planner.scss'})
-export class WeeklyPlanner{api=inject(ApiService);items:PlannerEvent[]=[];constructor(){this.load()}load(){const s=new Date();const e=new Date();e.setDate(e.getDate()+7);this.api.eventRange(this.api.localIsoDate(s),this.api.localIsoDate(e)).subscribe(x=>this.items=x)}}
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { ApiService, PlannerEvent } from '../../core/api.service';
+
+type Urgency = 'good' | 'attention' | 'no-delay';
+
+interface BoardItem {
+  id: string;
+  urgency: Urgency;
+  title: string;
+  kind: 'Atividade' | 'Compromisso';
+  icon: string;
+  date: string;
+  time?: string;
+  eventId?: number;
+}
+
+interface WeekDay {
+  date: string;
+  shortName: string;
+  number: string;
+  isToday: boolean;
+}
+
+interface RecurringMagnet {
+  id: string;
+  urgency: Urgency;
+  title: string;
+  icon: string;
+  description: string;
+  startTime?: string;
+  endTime?: string;
+}
+
+interface EventForm {
+  title: string;
+  description: string;
+  eventDate: string;
+  startTime: string;
+  endTime: string;
+  icon: string;
+  urgency: Urgency;
+}
+
+@Component({
+  selector: 'app-weekly-planner',
+  standalone: true,
+  imports: [FormsModule, MatIconModule],
+  templateUrl: './weekly-planner.html',
+  styleUrl: './weekly-planner.scss'
+})
+export class WeeklyPlanner {
+  private api = inject(ApiService);
+  private cdr = inject(ChangeDetectorRef);
+
+  loading = true;
+  error = '';
+  weekStart = this.startOfWeek(this.api.isoToday());
+  weekDays: WeekDay[] = [];
+  boardItems: BoardItem[] = [];
+  draggedBoardId: string | null = null;
+  draggedRecurringId: string | null = null;
+  selectedBoardId: string | null = null;
+  selectedRecurringId: string | null = null;
+  trashActive = false;
+  showRecurringMagnets = false;
+  showEventModal = false;
+  savingEvent = false;
+  editingEvent: PlannerEvent | null = null;
+  creatingRecurringMagnet = false;
+  showUrgencyField = false;
+  eventForm: EventForm = this.emptyEventForm();
+
+  recurringMagnets: RecurringMagnet[] = [
+    { id: 'limpar-sala', title: 'Limpar sala', icon: '🧹', description: 'Tarefa recorrente', urgency: 'good' },
+    { id: 'consulta', title: 'Consulta', icon: '🩺', description: 'Compromisso recorrente', urgency: 'attention' },
+    { id: 'exame', title: 'Exame', icon: '🧪', description: 'Compromisso recorrente', urgency: 'no-delay' },
+    { id: 'mercado', title: 'Mercado', icon: '🛒', description: 'Tarefa recorrente', urgency: 'good' },
+    { id: 'academia', title: 'Academia', icon: '🏃', description: 'Atividade recorrente', urgency: 'good' }
+  ];
+
+  constructor() {
+    this.buildWeekDays();
+    this.load();
+  }
+
+  private emptyEventForm(): EventForm {
+    return { title: '', description: '', eventDate: this.api.isoToday(), startTime: '', endTime: '', icon: '📌', urgency: 'good' };
+  }
+
+  private startOfWeek(date: string) {
+    const d = new Date(`${date}T12:00:00`);
+    d.setDate(d.getDate() - d.getDay());
+    return this.api.localIsoDate(d);
+  }
+
+  private buildWeekDays() {
+    this.weekDays = Array.from({ length: 7 }, (_, index) => {
+      const d = new Date(`${this.weekStart}T12:00:00`);
+      d.setDate(d.getDate() + index);
+      const date = this.api.localIsoDate(d);
+      return {
+        date,
+        shortName: new Intl.DateTimeFormat('pt-BR', { weekday: 'short' }).format(d).replace('.', '').toUpperCase(),
+        number: String(d.getDate()).padStart(2, '0'),
+        isToday: date === this.api.isoToday()
+      };
+    });
+  }
+
+  weekLabel() {
+    const start = new Date(`${this.weekDays[0].date}T12:00:00`);
+    const end = new Date(`${this.weekDays[6].date}T12:00:00`);
+    const s = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(start).replace('.', '');
+    const e = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(end).replace('.', '');
+    return `${s} — ${e}`;
+  }
+
+  changeWeek(days: number) {
+    const d = new Date(`${this.weekStart}T12:00:00`);
+    d.setDate(d.getDate() + days);
+    this.weekStart = this.api.localIsoDate(d);
+    this.buildWeekDays();
+    this.load();
+  }
+
+  private buildBoardItems(events: PlannerEvent[]) {
+    this.boardItems = events.map(event => ({
+      id: `event-${event.id}`,
+      title: event.title,
+      kind: 'Compromisso' as const,
+      icon: event.icon || '📌',
+      urgency: this.getUrgency(`event-${event.id}`),
+      date: event.eventDate,
+      time: this.isUnscheduledEvent(event.id) ? undefined : this.formatTime(event.startTime),
+      eventId: event.id
+    }));
+  }
+
+  boardItemsFor(date: string) {
+    return this.boardItems.filter(item => item.date === date).sort((a,b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+  }
+
+  load() {
+    this.loading = true;
+    this.error = '';
+    const start = this.weekDays[0]?.date ?? this.weekStart;
+    const end = this.weekDays[6]?.date ?? this.weekStart;
+    this.api.eventRange(start, end).subscribe({
+      next: events => { this.buildBoardItems(events); this.loading = false; this.cdr.detectChanges(); },
+      error: e => { console.error(e); this.error = 'Não foi possível carregar o planejamento da semana. Verifique se o Spring Boot está rodando.'; this.loading = false; this.cdr.detectChanges(); }
+    });
+  }
+
+  dragBoard(item: BoardItem, event: DragEvent) {
+    this.draggedBoardId = item.id; this.draggedRecurringId = null;
+    event.dataTransfer?.setData('text/plain', `board:${item.id}`);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+  }
+
+  dragRecurring(item: RecurringMagnet, event: DragEvent) {
+    this.draggedRecurringId = item.id; this.draggedBoardId = null;
+    event.dataTransfer?.setData('text/plain', `recurring:${item.id}`);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copy';
+  }
+
+  allowBoardDrop(event: DragEvent) {
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = this.draggedRecurringId ? 'copy' : 'move';
+  }
+
+  dropBoard(date: string, event: DragEvent) {
+    event.preventDefault();
+    const raw = event.dataTransfer?.getData('text/plain') || '';
+    const recurringId = raw.startsWith('recurring:') ? raw.replace('recurring:', '') : this.draggedRecurringId;
+
+    if (recurringId) {
+      const preset = this.recurringMagnets.find(x => x.id === recurringId);
+      if (!preset) return;
+      this.api.createEvent({
+        title: preset.title, description: preset.description, eventDate: date,
+        startTime: preset.startTime || '00:00', endTime: preset.endTime || '00:00',
+        icon: preset.icon, completed: false
+      }).subscribe({
+        next: created => { this.setUrgency(`event-${created.id}`, preset.urgency); this.setUnscheduled(created.id, true); this.endBoardDrag(); this.load(); },
+        error: e => { console.error(e); this.error = 'Não foi possível adicionar esse ímã.'; this.cdr.detectChanges(); }
+      });
+      return;
+    }
+
+    const id = raw.startsWith('board:') ? raw.replace('board:', '') : this.draggedBoardId;
+    const item = this.boardItems.find(x => x.id === id);
+    if (!item?.eventId) return;
+    const previousDate = item.date;
+    item.date = date;
+    this.cdr.detectChanges();
+
+    this.api.updateEvent(item.eventId, {
+      title: item.title, description: '', eventDate: date,
+      startTime: item.time || '00:00', endTime: item.time || '00:00',
+      icon: item.icon, completed: false
+    }).subscribe({
+      next: () => { this.endBoardDrag(); this.load(); },
+      error: e => { console.error(e); item.date = previousDate; this.error = 'Não foi possível mover o ímã.'; this.endBoardDrag(); this.cdr.detectChanges(); }
+    });
+  }
+
+  selectMagnetForPlacement(item: BoardItem, event?: MouseEvent) {
+    event?.stopPropagation();
+    this.selectedBoardId = item.id; this.selectedRecurringId = null;
+  }
+
+  selectRecurringForPlacement(item: RecurringMagnet, event?: MouseEvent) {
+    event?.stopPropagation();
+    this.selectedRecurringId = item.id; this.selectedBoardId = null;
+  }
+
+  cancelMagnetPlacement() {
+    this.selectedBoardId = null; this.selectedRecurringId = null;
+  }
+
+  placeSelectedMagnet(date: string, event?: MouseEvent) {
+    event?.stopPropagation();
+    if (this.selectedRecurringId) {
+      const preset = this.recurringMagnets.find(x => x.id === this.selectedRecurringId);
+      if (!preset) return;
+      this.api.createEvent({
+        title: preset.title, description: preset.description, eventDate: date,
+        startTime: preset.startTime || '00:00', endTime: preset.endTime || '00:00',
+        icon: preset.icon, completed: false
+      }).subscribe({
+        next: created => { this.setUrgency(`event-${created.id}`, preset.urgency); this.setUnscheduled(created.id, true); this.cancelMagnetPlacement(); this.load(); },
+        error: e => { console.error(e); this.error = 'Não foi possível colocar esse ímã nesse dia.'; this.cdr.detectChanges(); }
+      });
+      return;
+    }
+    const item = this.boardItems.find(x => x.id === this.selectedBoardId);
+    if (!item?.eventId) return;
+    const original = this.boardItems.find(x => x.id === item.id);
+    if (!original) return;
+    this.api.updateEvent(item.eventId, {
+      title: original.title, description: '', eventDate: date,
+      startTime: original.time || '00:00', endTime: original.time || '00:00',
+      icon: original.icon, completed: false
+    }).subscribe({
+      next: () => { this.cancelMagnetPlacement(); this.load(); },
+      error: e => { console.error(e); this.error = 'Não foi possível mover o ímã.'; this.cancelMagnetPlacement(); this.cdr.detectChanges(); }
+    });
+  }
+
+  allowTrashDrop(event: DragEvent) { event.preventDefault(); this.trashActive = true; }
+  leaveTrashDrop() { this.trashActive = false; }
+  dropInTrash(event: DragEvent) {
+    event.preventDefault(); this.trashActive = false;
+    const raw = event.dataTransfer?.getData('text/plain') || '';
+    const id = raw.startsWith('board:') ? raw.replace('board:', '') : this.draggedBoardId;
+    const item = this.boardItems.find(x => x.id === id);
+    if (!item?.eventId) return;
+    this.api.deleteEvent(item.eventId).subscribe({
+      next: () => { this.endBoardDrag(); this.load(); },
+      error: e => { console.error(e); this.error = 'Não foi possível excluir o ímã.'; this.cdr.detectChanges(); }
+    });
+  }
+
+  endBoardDrag() { this.draggedBoardId = null; this.draggedRecurringId = null; this.trashActive = false; }
+
+  openNewMagnet(date?: string) {
+    this.creatingRecurringMagnet = false; this.showUrgencyField = false; this.editingEvent = null;
+    this.eventForm = { ...this.emptyEventForm(), eventDate: date ?? this.api.isoToday() };
+    this.showEventModal = true;
+  }
+
+  openBoardItem(item: BoardItem) {
+    if (!item.eventId) return;
+    this.api.eventRange(item.date, item.date).subscribe(events => {
+      const event = events.find(x => x.id === item.eventId);
+      if (!event) return;
+      this.editingEvent = event; this.creatingRecurringMagnet = false; this.showUrgencyField = true;
+      this.eventForm = {
+        title: event.title ?? '', description: event.description ?? '', eventDate: event.eventDate,
+        startTime: this.isUnscheduledEvent(event.id) ? '' : this.formatTime(event.startTime),
+        endTime: this.isUnscheduledEvent(event.id) ? '' : this.formatTime(event.endTime),
+        icon: event.icon ?? '📌', urgency: this.getUrgency(`event-${event.id}`)
+      };
+      this.showEventModal = true;
+    });
+  }
+
+  openNewRecurringMagnet() {
+    this.creatingRecurringMagnet = true; this.showUrgencyField = true; this.editingEvent = null;
+    this.eventForm = { ...this.emptyEventForm(), description: 'Ímã recorrente' };
+    this.showEventModal = true;
+  }
+
+  closeEventModal() {
+    if (this.savingEvent) return;
+    this.showEventModal = false; this.editingEvent = null; this.creatingRecurringMagnet = false;
+  }
+
+  saveEvent() {
+    if (!this.eventForm.title.trim() || !this.eventForm.eventDate) return;
+    this.savingEvent = true;
+    const payload: Partial<PlannerEvent> = {
+      title: this.eventForm.title.trim(), description: this.eventForm.description.trim(),
+      eventDate: this.eventForm.eventDate, startTime: this.eventForm.startTime || '00:00',
+      endTime: this.eventForm.endTime || '00:00', icon: this.eventForm.icon || '📌',
+      completed: this.editingEvent?.completed ?? false
+    };
+    const request = this.editingEvent ? this.api.updateEvent(this.editingEvent.id, payload) : this.api.createEvent(payload);
+    request.subscribe({
+      next: (created: PlannerEvent) => {
+        this.setUrgency(`event-${created.id}`, this.eventForm.urgency);
+        if (!this.eventForm.startTime) this.setUnscheduled(created.id, true);
+        this.savingEvent = false; this.closeEventModal(); this.load();
+      },
+      error: e => { console.error(e); this.savingEvent = false; this.error = 'Não foi possível salvar o ímã.'; this.cdr.detectChanges(); }
+    });
+  }
+
+  deleteEvent() {
+    if (!this.editingEvent || this.savingEvent) return;
+    this.savingEvent = true;
+    this.api.deleteEvent(this.editingEvent.id).subscribe({
+      next: () => { this.savingEvent = false; this.closeEventModal(); this.load(); },
+      error: e => { console.error(e); this.savingEvent = false; this.error = 'Não foi possível excluir o compromisso.'; this.cdr.detectChanges(); }
+    });
+  }
+
+  formatTime(value?: string) { return value?.slice(0, 5) ?? ''; }
+
+  urgencyLabel(value: Urgency) {
+    return value === 'good' ? 'De boa' : value === 'attention' ? 'Precisa de atenção' : 'Não pode adiar';
+  }
+
+  private getUrgency(key: string): Urgency {
+    if (typeof window === 'undefined') return 'good';
+    const value = window.localStorage.getItem(`planner-urgency-${key}`);
+    return value === 'attention' || value === 'no-delay' ? value : 'good';
+  }
+
+  private setUrgency(key: string, value: Urgency) {
+    if (typeof window !== 'undefined') window.localStorage.setItem(`planner-urgency-${key}`, value);
+  }
+
+  private isUnscheduledEvent(id: number) {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem(`planner-unscheduled-${id}`) === 'true';
+  }
+
+  private setUnscheduled(id: number, value: boolean) {
+    if (typeof window !== 'undefined') window.localStorage.setItem(`planner-unscheduled-${id}`, String(value));
+  }
+
+  private setUnscheduledDate(id: number, date: string) {
+    if (typeof window !== 'undefined') window.localStorage.setItem(`planner-unscheduled-date-${id}`, date);
+  }
+}
