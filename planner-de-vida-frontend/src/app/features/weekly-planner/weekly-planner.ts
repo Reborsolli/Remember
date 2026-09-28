@@ -59,6 +59,7 @@ export class WeeklyPlanner {
   weekStart = this.startOfWeek(this.api.isoToday());
   weekDays: WeekDay[] = [];
   boardItems: BoardItem[] = [];
+  events: PlannerEvent[] = [];
   draggedBoardId: string | null = null;
   draggedRecurringId: string | null = null;
   selectedBoardId: string | null = null;
@@ -126,6 +127,7 @@ export class WeeklyPlanner {
   }
 
   private buildBoardItems(events: PlannerEvent[]) {
+    this.events = events;
     this.boardItems = events.map(event => ({
       id: `event-${event.id}`,
       title: event.title,
@@ -192,14 +194,16 @@ export class WeeklyPlanner {
     const id = raw.startsWith('board:') ? raw.replace('board:', '') : this.draggedBoardId;
     const item = this.boardItems.find(x => x.id === id);
     if (!item?.eventId) return;
+    const original = this.events.find(x => x.id === item.eventId);
+    if (!original) return;
     const previousDate = item.date;
     item.date = date;
     this.cdr.detectChanges();
 
     this.api.updateEvent(item.eventId, {
-      title: item.title, description: '', eventDate: date,
-      startTime: item.time || '00:00', endTime: item.time || '00:00',
-      icon: item.icon, completed: false
+      title: original.title, description: original.description ?? '', eventDate: date,
+      startTime: original.startTime, endTime: original.endTime,
+      icon: original.icon ?? '📌', completed: original.completed
     }).subscribe({
       next: () => { this.endBoardDrag(); this.load(); },
       error: e => { console.error(e); item.date = previousDate; this.error = 'Não foi possível mover o ímã.'; this.endBoardDrag(); this.cdr.detectChanges(); }
@@ -237,12 +241,12 @@ export class WeeklyPlanner {
     }
     const item = this.boardItems.find(x => x.id === this.selectedBoardId);
     if (!item?.eventId) return;
-    const original = this.boardItems.find(x => x.id === item.id);
+    const original = this.events.find(x => x.id === item.eventId);
     if (!original) return;
     this.api.updateEvent(item.eventId, {
-      title: original.title, description: '', eventDate: date,
-      startTime: original.time || '00:00', endTime: original.time || '00:00',
-      icon: original.icon, completed: false
+      title: original.title, description: original.description ?? '', eventDate: date,
+      startTime: original.startTime, endTime: original.endTime,
+      icon: original.icon ?? '📌', completed: original.completed
     }).subscribe({
       next: () => { this.cancelMagnetPlacement(); this.load(); },
       error: e => { console.error(e); this.error = 'Não foi possível mover o ímã.'; this.cancelMagnetPlacement(); this.cdr.detectChanges(); }
