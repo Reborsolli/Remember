@@ -163,7 +163,6 @@
               }
               <div class="habit-date" [class.today]="day.isToday">{{ day.day }}</div>
             }
-            <div class="habit-end"></div>
 
             @for (h of data.habits; track h.id; let i = $index) {
               <div class="habit-tracker-name">
@@ -185,7 +184,6 @@
                   }
                 </button>
               }
-              <div class="habit-end"></div>
             } @empty {
               <div class="empty">Nenhum hábito cadastrado.</div>
             }
