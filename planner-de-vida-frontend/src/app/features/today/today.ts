@@ -686,6 +686,11 @@ export class Today {
     }, 50);
   }
 
+  private habitTodayHighlightLeft(dayIndex: number) {
+    // Mantém o destaque exatamente alinhado à coluna do dia atual.
+    return 4 + dayIndex * (24 + 5) - 2;
+  }
+
   habitCompleted(habitId: number, date: string) {
     return this.habitCompletionMap[habitId]?.includes(date) ?? false;
   }
