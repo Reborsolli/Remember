@@ -25,6 +25,8 @@ export class MonthlyPlanner {
   weekLabels = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
   loading = true;
   error = '';
+  monthlyNotes = '';
+  private notesKey = '';
 
   constructor() {
     this.cursor = new Date(this.cursor.getFullYear(), this.cursor.getMonth(), 1);
@@ -65,6 +67,11 @@ export class MonthlyPlanner {
   buildCalendar() {
     const year = this.cursor.getFullYear();
     const month = this.cursor.getMonth();
+
+    this.notesKey = `planner-monthly-notes-${year}-${String(month + 1).padStart(2, '0')}`;
+    if (typeof window !== 'undefined') {
+      this.monthlyNotes = window.localStorage.getItem(this.notesKey) ?? '';
+    }
 
     this.monthLabel = new Intl.DateTimeFormat('pt-BR', {
       month: 'long',
@@ -132,6 +139,12 @@ export class MonthlyPlanner {
   eventTime(event: PlannerEvent): string {
     if (!event.startTime) return '';
     return event.startTime.slice(0, 5);
+  }
+
+  saveMonthlyNotes() {
+    if (typeof window !== 'undefined' && this.notesKey) {
+      window.localStorage.setItem(this.notesKey, this.monthlyNotes);
+    }
   }
 
   trackEvent(event: PlannerEvent) {
