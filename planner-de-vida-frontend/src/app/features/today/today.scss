@@ -1144,8 +1144,14 @@
   align-items: start;
 }
 
+.right > .quick-note {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
 .right > .habits {
   grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 .right > .life {
@@ -3033,5 +3039,26 @@
 @media (max-width: 900px) {
   .home-weekly-planner {
     margin-top: 14px;
+  }
+}
+
+
+/* Planner semanal maior quando fica abaixo da agenda */
+@media (min-width: 701px) {
+  .dashboard.board-first .home-weekly-planner .weekly-page {
+    padding-top: 10px;
+    padding-bottom: 18px;
+  }
+
+  .dashboard.board-first .home-weekly-planner .weekly-board {
+    padding: 22px;
+  }
+
+  .dashboard.board-first .home-weekly-planner .week-board {
+    gap: 12px;
+  }
+
+  .dashboard.board-first .home-weekly-planner .day-column {
+    min-height: 440px;
   }
 }
