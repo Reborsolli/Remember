@@ -234,12 +234,12 @@
             <label class="order-option" [class.selected]="screenPreferences.homeOrder === 'board'">
               <input type="radio" name="homeOrder" value="board" [(ngModel)]="screenPreferences.homeOrder">
               <span class="order-icon">🧲</span>
-              <span><strong>Lousa primeiro</strong><small>Veja sua semana antes da agenda.</small></span>
+              <span><strong>Lousa / Planner semanal primeiro</strong><small>Comece pelo seu planejamento semanal.</small></span>
             </label>
             <label class="order-option" [class.selected]="screenPreferences.homeOrder === 'weekly'">
               <input type="radio" name="homeOrder" value="weekly" [(ngModel)]="screenPreferences.homeOrder">
-              <span class="order-icon">🗓️</span>
-              <span><strong>Planner primeiro</strong><small>Comece pelo seu planejamento semanal.</small></span>
+              <span class="order-icon">📅</span>
+              <span><strong>Agenda diária primeiro</strong><small>Comece pelo que precisa fazer hoje.</small></span>
             </label>
           </div>
         </div>
