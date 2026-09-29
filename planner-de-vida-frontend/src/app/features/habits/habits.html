@@ -60,65 +60,28 @@
         <span>Carregando seus hábitos...</span>
       </div>
     } @else {
-      <div class="board-scroll" #boardScroll>
-        <div class="month-grid" [style.--habit-days]="monthDays.length">
-          <div class="habit-label header-label">HÁBITO</div>
-
-          @for (day of monthDays; track day.date; let dayIndex = $index) {
-            @if (day.isToday) {
-              <div
-                class="date-column-highlight is-today"
-                [style.--day-index]="dayIndex"
-                aria-hidden="true"
-              ></div>
-            }
-            <div class="date-number" [class.is-today]="day.isToday">{{ day.day }}</div>
-          }
-
-          <div class="board-end"></div>
+      <div class="habit-tracker-shell">
+        <div class="habit-labels">
+          <div class="habit-name-head">HÁBITO</div>
 
           @for (h of items; track h.id; let i = $index) {
-            <div class="habit-label">
-              <div class="habit-name-row">
-                <button type="button" class="habit-name" (click)="toggle(h)">
-                  <span class="habit-color" [style.--habit-color]="habitColor(i)"></span>
-                  <span>{{ h.name }}</span>
-                </button>
+            <div class="habit-tracker-name">
+              <span class="habit-color" [style.--habit-color]="habitColor(i)"></span>
 
-                <button
-                  type="button"
-                  class="habit-delete"
-                  (click)="deleteHabit(h)"
-                  [attr.aria-label]="'Excluir hábito ' + h.name"
-                  [attr.title]="'Excluir ' + h.name"
-                >
-                  <mat-icon>delete_outline</mat-icon>
-                </button>
-              </div>
+              <button type="button" class="habit-name" (click)="toggle(h)">
+                {{ h.name }}
+              </button>
 
-              @if (h.description) {
-                <small>{{ h.description }}</small>
-              }
-            </div>
-
-            @for (day of monthDays; track day.date) {
               <button
                 type="button"
-                class="month-dot"
-                [class.is-completed]="isCompleted(h.id, day.date)"
-                [class.is-today]="day.isToday"
-                [style.--habit-color]="habitColor(i)"
-                [attr.title]="h.name + ' — dia ' + day.day + (day.isToday ? ' — HOJE' : '')"
-                [attr.aria-label]="h.name + ' — dia ' + day.day + (day.isToday ? ' — hoje' : '') + (isCompleted(h.id, day.date) ? ': concluído' : ': não concluído')"
-                (click)="toggleDay(h, day.date)"
+                class="habit-delete"
+                (click)="deleteHabit(h)"
+                [attr.aria-label]="'Excluir hábito ' + h.name"
+                [attr.title]="'Excluir ' + h.name"
               >
-                @if (isCompleted(h.id, day.date)) {
-                  <mat-icon>check</mat-icon>
-                }
+                <mat-icon>delete_outline</mat-icon>
               </button>
-            }
-
-            <div class="board-end"></div>
+            </div>
           } @empty {
             <div class="empty-row">
               <span class="empty-icon"><mat-icon>spa</mat-icon></span>
@@ -127,6 +90,46 @@
             </div>
           }
         </div>
+
+        @if (items.length > 0) {
+          <div class="habit-tracker-scroll" #boardScroll>
+            <div class="habit-days" [style.--habit-days]="monthDays.length">
+              @for (day of monthDays; track day.date; let dayIndex = $index) {
+                @if (day.isToday) {
+                  <div
+                    class="date-column-highlight is-today"
+                    [style.--day-index]="dayIndex"
+                    [style.left.px]="4 + dayIndex * 29 - 2"
+                    aria-hidden="true"
+                  ></div>
+                }
+
+                <div class="date-number" [class.is-today]="day.isToday">
+                  {{ day.day }}
+                </div>
+              }
+
+              @for (h of items; track h.id; let i = $index) {
+                @for (day of monthDays; track day.date) {
+                  <button
+                    type="button"
+                    class="month-dot"
+                    [class.is-completed]="isCompleted(h.id, day.date)"
+                    [class.is-today]="day.isToday"
+                    [style.--habit-color]="habitColor(i)"
+                    [attr.title]="h.name + ' — dia ' + day.day + (day.isToday ? ' — HOJE' : '')"
+                    [attr.aria-label]="h.name + ' — dia ' + day.day + (day.isToday ? ' — hoje' : '') + (isCompleted(h.id, day.date) ? ': concluído' : ': não concluído')"
+                    (click)="toggleDay(h, day.date)"
+                  >
+                    @if (isCompleted(h.id, day.date)) {
+                      <mat-icon>check</mat-icon>
+                    }
+                  </button>
+                }
+              }
+            </div>
+          </div>
+        }
       </div>
     }
   </section>
