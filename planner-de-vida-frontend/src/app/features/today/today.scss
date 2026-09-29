@@ -2416,7 +2416,6 @@
   grid-template-columns:
     var(--habit-label-width)
     repeat(var(--habit-days), var(--habit-cell))
-    6px;
   column-gap: var(--habit-gap);
   row-gap: 8px;
   align-items: center;
