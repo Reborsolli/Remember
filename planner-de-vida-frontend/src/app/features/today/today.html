@@ -20,10 +20,7 @@
         <button type="button" [class.selected]="dayMood === 'heavy'" (click)="setDayMood('heavy')" aria-label="Meu dia está pesado">😮‍💨</button>
       </div>
     </div>
-    <div class="welcome-actions">
-      <div class="quote">“Grandes conquistas começam<br>com pequenos passos diários.” 🌿</div>
-      <button class="customize-screen" type="button" (click)="toggleScreenPreferences()">⚙️ Personalizar tela</button>
-    </div>
+    <div class="welcome-spacer" aria-hidden="true"></div>
   </section>
 
   @if (undoMessage) {
