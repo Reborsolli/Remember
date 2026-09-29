@@ -97,6 +97,7 @@ export class Today {
   showRecurringMagnets = false;
   selectedBoardId: string | null = null;
   selectedRecurringId: string | null = null;
+  savingRecurringId: string | null = null;
 
   screenPreferences = {
     agenda: true,
@@ -119,6 +120,34 @@ export class Today {
     { id: 'mercado', title: 'Mercado', icon: '🛒', description: 'Tarefa recorrente', urgency: 'good' },
     { id: 'academia', title: 'Academia', icon: '🏃', description: 'Atividade recorrente', urgency: 'good' }
   ];
+
+  addRecurringToAgenda(preset: RecurringMagnet) {
+    if (this.savingRecurringId) return;
+
+    this.savingRecurringId = preset.id;
+    this.api.createEvent({
+      title: preset.title,
+      description: preset.description,
+      eventDate: this.agendaDate,
+      startTime: preset.startTime || '00:00',
+      endTime: preset.endTime || '00:00',
+      icon: preset.icon,
+      completed: false
+    }).subscribe({
+      next: (created: PlannerEvent) => {
+        this.setUrgency(`event-${created.id}`, preset.urgency);
+        this.setUnscheduled(created.id, true);
+        this.savingRecurringId = null;
+        this.load();
+      },
+      error: error => {
+        console.error('Erro ao adicionar ímã recorrente à agenda:', error);
+        this.savingRecurringId = null;
+        this.error = 'Não foi possível adicionar esse ímã à agenda.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
 
   toggleRecurringMagnets() {
     this.showRecurringMagnets = !this.showRecurringMagnets;
