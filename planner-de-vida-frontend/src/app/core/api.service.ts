@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 export interface Dashboard {
   date: string;
@@ -41,9 +41,21 @@ export class ApiService {
   }
   events(date:string){ return this.http.get<PlannerEvent[]>(`${this.base}/events/day`,{params:{date}}); }
   eventRange(start:string,end:string){ return this.http.get<PlannerEvent[]>(`${this.base}/events/range`,{params:{start,end}}); }
-  createEvent(v:Partial<PlannerEvent>){return this.http.post<PlannerEvent>(`${this.base}/events`,v);}
-  updateEvent(id:number,v:Partial<PlannerEvent>){return this.http.put<PlannerEvent>(`${this.base}/events/${id}`,v);}
-  deleteEvent(id:number){return this.http.delete<void>(`${this.base}/events/${id}`);}
+  createEvent(v:Partial<PlannerEvent>){
+    return this.http.post<PlannerEvent>(`${this.base}/events`,v).pipe(tap(() => this.notifyEventsChanged()));
+  }
+  updateEvent(id:number,v:Partial<PlannerEvent>){
+    return this.http.put<PlannerEvent>(`${this.base}/events/${id}`,v).pipe(tap(() => this.notifyEventsChanged()));
+  }
+  deleteEvent(id:number){
+    return this.http.delete<void>(`${this.base}/events/${id}`).pipe(tap(() => this.notifyEventsChanged()));
+  }
+
+  private notifyEventsChanged() {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('planner-events-changed'));
+    }
+  }
 
   priorities(date=this.isoToday()){return this.http.get<Priority[]>(`${this.base}/priorities`,{params:{date}});}
   createPriority(v:Partial<Priority>){return this.http.post<Priority>(`${this.base}/priorities`,v);}
