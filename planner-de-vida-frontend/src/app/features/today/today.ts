@@ -103,7 +103,7 @@ export class Today {
     medications: true,
     habits: true,
     weeklyPlanner: true,
-    homeOrder: 'board' as 'board' | 'agenda' | 'weekly'
+    homeOrder: 'board' as 'board' | 'weekly'
   };
   showScreenPreferences = false;
 
@@ -160,7 +160,7 @@ export class Today {
         medications: parsed.medications !== false,
         habits: parsed.habits !== false,
         weeklyPlanner: parsed.weeklyPlanner !== false,
-        homeOrder: parsed.homeOrder === 'agenda' ? 'agenda' : parsed.homeOrder === 'weekly' ? 'weekly' : 'board'
+        homeOrder: parsed.homeOrder === 'weekly' ? 'weekly' : 'board'
       };
     } catch {
       // Mantém as preferências padrão.
