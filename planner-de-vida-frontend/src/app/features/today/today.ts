@@ -667,9 +667,10 @@ export class Today {
 
       if (!container || !today) return;
 
-      const target = Math.max(0, today.offsetLeft - 102);
+      // Na Home, mantenha o início do quadro visível (HÁBITO + dias 1, 2, 3...)
+      // para o widget ter a mesma leitura da página Hábitos.
       container.scrollTo({
-        left: target,
+        left: 0,
         behavior: 'auto'
       });
     }, 0);
