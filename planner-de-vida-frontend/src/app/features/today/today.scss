@@ -3083,3 +3083,34 @@
 }
 .date { font-size: 12px; }
 .day-summary, .mood-check { justify-content: center; }
+
+
+/* Preferências da tela e sentimento mais fáceis de enxergar */
+.mood-check {
+  gap: 9px;
+  margin-top: 12px;
+}
+.mood-check > span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #52615b;
+  margin-right: 4px;
+}
+.mood-check button {
+  width: 38px;
+  height: 38px;
+  font-size: 21px;
+  border: 1px solid #dce6e1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 9px rgba(40,70,55,.07);
+}
+.mood-check button.selected {
+  border-color: #62aa8b;
+  background: #e6f4ed;
+  box-shadow: 0 0 0 3px rgba(62,156,115,.12);
+  transform: scale(1.06);
+}
+.screen-order-title strong { font-size: 15px; }
+.order-option strong { font-size: 13px; }
+.order-option small, .screen-order-title small { font-size: 10px; line-height: 1.3; }
