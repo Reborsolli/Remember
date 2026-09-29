@@ -3499,3 +3499,46 @@
 .modal-footer .delete-event {
   margin-right: auto;
 }
+
+
+/* Prioridades + Ímãs lado a lado */
+.agenda-top-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 10px;
+  align-items: stretch;
+  margin-top: 10px;
+}
+
+.agenda-top-cards .agenda-notes,
+.agenda-top-cards .recurring-agenda {
+  min-width: 0;
+  margin: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.agenda-top-cards .agenda-note {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.agenda-top-cards .recurring-agenda {
+  padding: 10px 12px;
+}
+
+@media (max-width: 700px) {
+  .agenda-top-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+:host-context(.dark-mode) .agenda-top-cards .agenda-note {
+  background: #29322f;
+  border-color: #3e4b45;
+}
+
+:host-context(.dark-mode) .agenda-top-cards .recurring-agenda {
+  background: #252e2b;
+  border-color: #3b4942;
+}
