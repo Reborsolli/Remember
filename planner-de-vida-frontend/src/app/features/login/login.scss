@@ -407,3 +407,102 @@ input::placeholder { color: #a0b0b3; }
     min-height: calc(100vh - 175px);
   }
 }
+
+
+/* Mobile compacto: mostrar a arte sem ocupar altura desnecessária. */
+@media (max-width: 480px) {
+  .login-visual {
+    min-height: 145px;
+    height: 145px;
+    padding: 8px 12px;
+  }
+
+  .login-art {
+    width: min(100%, 155px);
+    max-height: 135px;
+  }
+
+  .login-panel {
+    min-height: calc(100vh - 145px);
+    padding: 10px 12px 18px;
+  }
+
+  .login-card {
+    padding: 20px 18px;
+    border-radius: 18px;
+  }
+
+  .mobile-brand {
+    margin-bottom: 14px;
+    font-size: 24px;
+  }
+
+  .login-card h1 {
+    margin: 7px 0 6px;
+    font-size: 25px;
+  }
+
+  .intro {
+    margin-bottom: 17px;
+    font-size: 12px;
+  }
+
+  form {
+    gap: 11px;
+  }
+
+  input[type="email"],
+  input[type="password"] {
+    height: 44px;
+  }
+
+  .login-button {
+    height: 46px;
+  }
+
+  .login-divider {
+    margin: 15px 0 11px;
+  }
+
+  .google-button {
+    height: 42px;
+  }
+
+  .signup-text {
+    margin-top: 14px;
+  }
+
+  .login-footer {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .login-visual {
+    min-height: 125px;
+    height: 125px;
+  }
+
+  .login-art {
+    width: 135px;
+    max-height: 115px;
+  }
+
+  .login-panel {
+    min-height: calc(100vh - 125px);
+    padding-top: 8px;
+  }
+
+  .login-card {
+    padding: 17px 15px;
+  }
+
+  .mobile-brand {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+
+  .login-card h1 {
+    font-size: 23px;
+  }
+}
