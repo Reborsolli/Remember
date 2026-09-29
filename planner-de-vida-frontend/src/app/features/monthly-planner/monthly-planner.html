@@ -2,7 +2,7 @@
   <header class="monthly-heading">
     <div class="monthly-title">
       <span>PLANEJAMENTO</span>
-      <h1>Minha agenda mensal</h1>
+      <h1>Minha Agenda de {{ monthLabel }}</h1>
       <p>Todos os compromissos da agenda diária e do planner semanal, sincronizados automaticamente.</p>
     </div>
 
@@ -63,5 +63,21 @@
     @if (loading) {
       <div class="calendar-loading">Carregando compromissos...</div>
     }
+  </section>
+
+  <section class="monthly-notes">
+    <div class="notes-heading">
+      <div>
+        <span>ANOTAÇÕES</span>
+        <h2>Anotações do mês</h2>
+      </div>
+      <small>Guarde aqui lembretes e ideias importantes para {{ monthLabel }}.</small>
+    </div>
+    <textarea
+      [(ngModel)]="monthlyNotes"
+      (blur)="saveMonthlyNotes()"
+      placeholder="Escreva suas anotações deste mês..."
+      aria-label="Anotações do mês"
+    ></textarea>
   </section>
 </div>
