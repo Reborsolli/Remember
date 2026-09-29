@@ -185,6 +185,13 @@ export class WeeklyPlanner {
     if (recurringId) {
       const preset = this.recurringMagnets.find(x => x.id === recurringId);
       if (!preset) return;
+
+      if (preset.urgency === 'no-delay') {
+        this.openUrgentRecurringMagnet(preset, date);
+        this.endBoardDrag();
+        return;
+      }
+
       this.api.createEvent({
         title: preset.title, description: preset.description, eventDate: date,
         startTime: preset.startTime || '00:00', endTime: preset.endTime || '00:00',
@@ -215,6 +222,23 @@ export class WeeklyPlanner {
     });
   }
 
+  private openUrgentRecurringMagnet(preset: RecurringMagnet, date: string) {
+    this.creatingRecurringMagnet = true;
+    this.showUrgencyField = true;
+    this.editingEvent = null;
+    this.eventForm = {
+      ...this.emptyEventForm(),
+      title: preset.title,
+      description: preset.description,
+      eventDate: date,
+      startTime: '',
+      endTime: '',
+      icon: preset.icon,
+      urgency: 'no-delay'
+    };
+    this.showEventModal = true;
+  }
+
   selectMagnetForPlacement(item: BoardItem, event?: MouseEvent) {
     event?.stopPropagation();
     this.selectedBoardId = item.id; this.selectedRecurringId = null;
@@ -234,6 +258,13 @@ export class WeeklyPlanner {
     if (this.selectedRecurringId) {
       const preset = this.recurringMagnets.find(x => x.id === this.selectedRecurringId);
       if (!preset) return;
+
+      if (preset.urgency === 'no-delay') {
+        this.openUrgentRecurringMagnet(preset, date);
+        this.cancelMagnetPlacement();
+        return;
+      }
+
       this.api.createEvent({
         title: preset.title, description: preset.description, eventDate: date,
         startTime: preset.startTime || '00:00', endTime: preset.endTime || '00:00',
@@ -309,6 +340,11 @@ export class WeeklyPlanner {
 
   saveEvent() {
     if (!this.eventForm.title.trim() || !this.eventForm.eventDate) return;
+    if (this.eventForm.urgency === 'no-delay' && !this.eventForm.startTime) {
+      this.error = 'Para um compromisso urgente, informe obrigatoriamente o horário de início.';
+      this.cdr.detectChanges();
+      return;
+    }
     this.savingEvent = true;
     const payload: Partial<PlannerEvent> = {
       title: this.eventForm.title.trim(), description: this.eventForm.description.trim(),
