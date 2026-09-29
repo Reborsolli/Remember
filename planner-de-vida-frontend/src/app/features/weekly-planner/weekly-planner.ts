@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService, PlannerEvent } from '../../core/api.service';
@@ -51,6 +51,11 @@ interface EventForm {
   styleUrl: './weekly-planner.scss'
 })
 export class WeeklyPlanner {
+  @HostListener('window:planner-events-changed')
+  refreshAfterEventChange() {
+    this.load();
+  }
+
   private api = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
 
