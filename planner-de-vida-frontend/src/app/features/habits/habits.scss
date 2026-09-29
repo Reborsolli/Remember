@@ -305,16 +305,16 @@
 .month-dot.is-completed {
   background: var(--habit-color);
   border-color: var(--habit-color);
-  box-shadow: 0 4px 9px color-mix(in srgb, var(--habit-color) 22%, transparent);
+  box-shadow: 0 5px 12px color-mix(in srgb, var(--habit-color) 42%, transparent), 0 2px 4px rgba(35, 55, 45, .12);
 }
 
 .month-dot.is-today {
-  box-shadow: 0 0 0 3px rgba(63,156,115,.12);
+  box-shadow: 0 0 0 3px rgba(63,156,115,.12), 0 5px 12px rgba(63,156,115,.20);
   border-color: #77b89a;
 }
 
 .month-dot.is-completed.is-today {
-  box-shadow: 0 0 0 3px rgba(63,156,115,.13), 0 4px 9px rgba(44, 68, 56, .10);
+  box-shadow: 0 0 0 3px rgba(63,156,115,.13), 0 5px 12px rgba(63,156,115,.24), 0 2px 4px rgba(44, 68, 56, .12);
 }
 
 .board-end {
