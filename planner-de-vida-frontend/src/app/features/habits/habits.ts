@@ -1,6 +1,6 @@
 import { Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { retry, timer } from 'rxjs';
+import { catchError, map, retry, timer, timeout } from 'rxjs';
 import { ApiService, HabitDay } from '../../core/api.service';
 
 interface MonthDay {
@@ -58,9 +58,13 @@ export class Habits {
 
     this.api.habits()
       .pipe(
+        timeout(5000),
         retry({
           count: 2,
           delay: (_error, attempt) => timer(attempt * 700)
+        }),
+        catchError(error => {
+          throw error;
         })
       )
       .subscribe({
@@ -72,11 +76,36 @@ export class Habits {
 
           this.loading = false;
           this.loadMonthCompletions();
+          this.focusToday();
         },
         error: error => {
           console.error('Erro ao carregar hábitos:', error);
-          this.error = 'Não foi possível carregar os hábitos. Verifique se o Spring Boot está rodando na porta 8080.';
-          this.loading = false;
+
+          // Se /api/habits estiver travando, usa os hábitos que já vêm
+          // no dashboard. Assim a tela não fica presa em "Carregando".
+          this.api.today(this.todayDate)
+            .pipe(
+              timeout(5000),
+              map(dashboard => dashboard.habits ?? [])
+            )
+            .subscribe({
+              next: habits => {
+                this.items = habits.map(habit => ({
+                  ...habit,
+                  completed: false
+                }));
+
+                this.loading = false;
+                this.error = '';
+                this.loadMonthCompletions();
+                this.focusToday();
+              },
+              error: fallbackError => {
+                console.error('Fallback do dashboard também falhou:', fallbackError);
+                this.error = 'Não foi possível carregar os hábitos. Verifique se o Spring Boot está rodando na porta 8080.';
+                this.loading = false;
+              }
+            });
         }
       });
   }
