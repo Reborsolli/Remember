@@ -588,3 +588,57 @@
     display: none;
   }
 }
+
+/* Expansão do painel de Hábitos */
+.habits-page {
+  width: min(1320px, calc(100vw - 48px));
+}
+
+.habit-board {
+  width: 100%;
+}
+
+.habit-tracker-shell {
+  grid-template-columns: 210px minmax(0, 1fr);
+}
+
+.habit-name-head {
+  padding-left: 22px;
+  padding-right: 12px;
+}
+
+.habit-tracker-name {
+  grid-template-columns: 10px minmax(0, 1fr) 24px;
+  padding-left: 22px;
+  padding-right: 10px;
+}
+
+.habit-days {
+  --habit-cell: 32px;
+  --habit-gap: 9px;
+}
+
+.habit-dot {
+  width: 23px;
+  height: 23px;
+}
+
+@media (max-width: 760px) {
+  .habits-page {
+    width: calc(100vw - 28px);
+  }
+
+  .habit-tracker-shell {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+
+  .habit-days {
+    --habit-cell: 24px;
+    --habit-gap: 5px;
+  }
+
+  .habit-dot {
+    width: 19px;
+    height: 19px;
+  }
+}
