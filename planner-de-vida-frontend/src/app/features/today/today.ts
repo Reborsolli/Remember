@@ -121,6 +121,24 @@ export class Today {
     { id: 'academia', title: 'Academia', icon: '🏃', description: 'Atividade recorrente', urgency: 'good' }
   ];
 
+  openRedRecurringMagnet(preset: RecurringMagnet) {
+    if (this.savingRecurringId) return;
+
+    this.creatingRecurringMagnet = false;
+    this.showUrgencyField = false;
+    this.editingEvent = null;
+    this.eventForm = {
+      title: preset.title,
+      description: preset.description,
+      eventDate: this.data?.date ?? this.agendaDate ?? this.api.isoToday(),
+      startTime: '',
+      endTime: '',
+      icon: preset.icon,
+      urgency: 'no-delay'
+    };
+    this.showEventModal = true;
+  }
+
   addRecurringToAgenda(preset: RecurringMagnet) {
     if (this.savingRecurringId) return;
 
