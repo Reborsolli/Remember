@@ -291,13 +291,13 @@
 .date-column-highlight.is-today {
   background: linear-gradient(
     180deg,
-    rgba(63, 156, 115, .10) 0%,
-    rgba(63, 156, 115, .055) 45%,
-    rgba(63, 156, 115, .10) 100%
+    rgba(63, 156, 115, .18) 0%,
+    rgba(63, 156, 115, .11) 45%,
+    rgba(63, 156, 115, .18) 100%
   );
   box-shadow:
-    0 0 0 1px rgba(63, 156, 115, .10),
-    0 5px 18px rgba(63, 156, 115, .10);
+    0 0 0 1px rgba(63, 156, 115, .18),
+    0 6px 20px rgba(63, 156, 115, .16);
 }
 
 .date-number,
