@@ -4534,3 +4534,39 @@
   border-color: #3c9b73 !important;
   transform: translateY(-1px);
 }
+
+
+/* Centralizar o bloco da data na agenda */
+.agenda-header {
+  position: relative !important;
+  min-height: 108px;
+}
+
+.agenda-header .agenda-title-wrap {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  justify-content: center !important;
+  width: max-content !important;
+  max-width: calc(100% - 220px) !important;
+}
+
+.agenda-header .add-event {
+  position: relative;
+  z-index: 2;
+  margin-left: auto;
+}
+
+@media (max-width: 720px) {
+  .agenda-header {
+    min-height: 0;
+  }
+
+  .agenda-header .agenda-title-wrap {
+    position: static !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
