@@ -409,3 +409,126 @@ html.dark-mode .habits .habit-date.today {
   color: #fff !important;
   background: #4ca477 !important;
 }
+
+
+/* =========================================================
+   NOVA IDENTIDADE VISUAL — Ré•Member
+   Inspirada no novo logo: azul-céu + verde-sálvia + amarelo
+   ========================================================= */
+:root {
+  --remember-blue: #5798bd;
+  --remember-blue-soft: #e8f6fa;
+  --remember-green: #4f9f83;
+  --remember-green-soft: #e8f6f0;
+  --remember-yellow: #f1c64e;
+  --remember-coral: #e98c72;
+  --remember-ink: #263b40;
+  --remember-muted: #70868b;
+  --remember-bg: #f1fbfd;
+  --remember-surface: #ffffff;
+  --remember-line: #dcebed;
+}
+
+html, body {
+  background: var(--remember-bg);
+  color: var(--remember-ink);
+}
+
+body {
+  background:
+    radial-gradient(circle at 8% 8%, rgba(87,152,189,.06), transparent 24%),
+    radial-gradient(circle at 92% 86%, rgba(79,159,131,.06), transparent 26%),
+    var(--remember-bg);
+}
+
+/* Shell */
+.app-shell {
+  background: var(--remember-bg) !important;
+  color: var(--remember-ink) !important;
+}
+
+.sidebar {
+  background: linear-gradient(180deg, #ffffff 0%, #f5fbfa 100%) !important;
+  border-color: var(--remember-line) !important;
+}
+
+.brand-mark {
+  background: linear-gradient(135deg, #e7f5fb, #e4f5ed) !important;
+  color: var(--remember-green) !important;
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, var(--remember-blue), var(--remember-green)) !important;
+  box-shadow: 0 7px 18px rgba(79,159,131,.18) !important;
+}
+
+.nav-item:hover,
+.sidebar-action:hover {
+  background: #eef8f7 !important;
+}
+
+.sidebar-menu-button {
+  background: linear-gradient(135deg, var(--remember-blue), var(--remember-green)) !important;
+  box-shadow: 0 7px 18px rgba(79,159,131,.18) !important;
+}
+
+.search {
+  background: #edf7f8 !important;
+}
+
+.avatar {
+  background: #e3f3ed !important;
+  color: #377f68 !important;
+}
+
+/* Botões e destaques */
+button.primary,
+.add-event,
+.login-button,
+.board-add,
+.recurring-add {
+  background: linear-gradient(135deg, var(--remember-blue), var(--remember-green)) !important;
+}
+
+button.primary:hover,
+.add-event:hover,
+.board-add:hover,
+.recurring-add:hover {
+  filter: brightness(.97);
+}
+
+/* Agenda e cartões */
+.panel,
+.agenda-panel,
+.agenda-container,
+.weekly-board,
+.habit-card,
+.habit-tracker,
+.metric-card,
+.today-card {
+  border-color: var(--remember-line);
+}
+
+.agenda-panel,
+.weekly-board {
+  box-shadow: 0 12px 32px rgba(63,103,111,.07);
+}
+
+/* Verde de hoje passa a ser verde-sálvia da identidade */
+.habit-date.today,
+.habit-dot.today,
+.today-column,
+.calendar-day.today {
+  --remember-today: var(--remember-green);
+}
+
+/* Pequenos acentos */
+.priority-dot,
+.urgent,
+.agenda-item.urgent {
+  --remember-urgent: var(--remember-coral);
+}
+
+:host-context(.dark-mode) .app-shell {
+  background: #172224 !important;
+}
