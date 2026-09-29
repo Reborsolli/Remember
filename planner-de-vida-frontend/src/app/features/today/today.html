@@ -226,13 +226,13 @@
         <div class="screen-order">
           <div class="screen-order-title">
             <span class="preference-icon">↕️</span>
-            <span><strong>Ordem da tela</strong><small>Escolha o que aparece primeiro na sua página inicial.</small></span>
+            <span><strong>O que você quer ver primeiro?</strong><small>Escolha entre a agenda diária e o planner semanal.</small></span>
           </div>
           <div class="order-options">
             <label class="order-option" [class.selected]="screenPreferences.homeOrder === 'board'">
               <input type="radio" name="homeOrder" value="board" [(ngModel)]="screenPreferences.homeOrder">
               <span class="order-icon">🧲</span>
-              <span><strong>Lousa / Planner semanal primeiro</strong><small>Comece pelo seu planejamento semanal.</small></span>
+              <span><strong>Planner semanal primeiro</strong><small>Comece pelo planejamento da sua semana.</small></span>
             </label>
             <label class="order-option" [class.selected]="screenPreferences.homeOrder === 'weekly'">
               <input type="radio" name="homeOrder" value="weekly" [(ngModel)]="screenPreferences.homeOrder">
