@@ -61,6 +61,7 @@ export class ApiService {
   }
   createHabit(v:Partial<Habit>){return this.http.post<Habit>(`${this.base}/habits`,v);}
   updateHabit(id:number,v:Partial<Habit>){return this.http.put<Habit>(`${this.base}/habits/${id}`,v);}
+  deleteHabit(id:number){return this.http.delete<void>(`${this.base}/habits/${id}`);}
   habitCompletions(date:string){
     return this.http.get<HabitCompletion[]>(`${this.base}/habits/completions`,{
       params:{date},
