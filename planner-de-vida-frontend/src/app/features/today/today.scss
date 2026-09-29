@@ -3543,3 +3543,115 @@
   background: #252e2b;
   border-color: #3b4942;
 }
+
+
+/* Prioridades maiores + atividades recorrentes mais compactas */
+.agenda-top-cards {
+  grid-template-columns: minmax(0, 1.45fr) minmax(250px, .85fr);
+  gap: 14px;
+}
+
+.agenda-top-cards .agenda-notes {
+  min-height: 82px;
+}
+
+.agenda-top-cards .priorities-note {
+  min-height: 82px;
+  padding: 13px 15px;
+}
+
+.agenda-top-cards .recurring-agenda {
+  min-height: 82px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.agenda-top-cards .recurring-agenda-head {
+  width: 100%;
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 15px;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.agenda-top-cards .recurring-agenda-head:hover {
+  background: rgba(70, 150, 112, .06);
+}
+
+.agenda-top-cards .recurring-agenda-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.agenda-top-cards .recurring-agenda-head .note-label {
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+.agenda-top-cards .recurring-agenda-head small {
+  font-size: 9px;
+  color: #7d8984;
+}
+
+.agenda-top-cards .recurring-agenda-head mat-icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  border: 1px solid #d3e2db;
+  border-radius: 8px;
+  color: #3b8d69;
+  font-size: 18px;
+  background: #f7fbf9;
+}
+
+.agenda-top-cards .recurring-agenda.is-open .recurring-agenda-head {
+  border-bottom: 1px solid #dce8e2;
+}
+
+.agenda-top-cards .recurring-agenda-list {
+  padding: 9px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+@media (max-width: 700px) {
+  .agenda-top-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+:host-context(.dark-mode) .agenda-top-cards {
+  grid-template-columns: minmax(0, 1.45fr) minmax(220px, .85fr);
+}
+
+:host-context(.dark-mode) .agenda-top-cards .recurring-agenda-head small {
+  color: #98a8a1;
+}
+
+:host-context(.dark-mode) .agenda-top-cards .recurring-agenda-head:hover {
+  background: rgba(92, 182, 140, .08);
+}
+
+:host-context(.dark-mode) .agenda-top-cards .recurring-agenda-head mat-icon {
+  background: #303a35;
+  border-color: #4b5b53;
+  color: #72c49f;
+}
+
+:host-context(.dark-mode) .agenda-top-cards .recurring-agenda.is-open .recurring-agenda-head {
+  border-bottom-color: #3e4b45;
+}
