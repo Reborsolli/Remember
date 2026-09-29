@@ -13,6 +13,8 @@ public interface HabitCompletionRepository extends JpaRepository<HabitCompletion
 
     Optional<HabitCompletion> findByHabitIdAndCompletionDate(Long habitId, LocalDate date);
 
+    void deleteByHabitId(Long habitId);
+
     @EntityGraph(attributePaths = "habit")
     @Query("""
         select hc
