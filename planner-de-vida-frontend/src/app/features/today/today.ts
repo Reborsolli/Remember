@@ -280,6 +280,56 @@ export class Today {
     }
   }
 
+  allowAgendaDrop(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = this.draggedRecurringId ? 'copy' : 'none';
+    }
+  }
+
+  dropAgenda(hour: number, event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const rawId = event.dataTransfer?.getData('text/plain') || '';
+    const recurringId = rawId.startsWith('recurring:')
+      ? rawId.replace('recurring:', '')
+      : this.draggedRecurringId;
+
+    if (!recurringId) return;
+
+    const preset = this.recurringMagnets.find(x => x.id === recurringId);
+    if (!preset) return;
+
+    const startTime = `${String(hour).padStart(2, '0')}:00`;
+
+    this.api.createEvent({
+      title: preset.title,
+      description: preset.description,
+      eventDate: this.data?.date ?? this.agendaDate,
+      startTime,
+      endTime: startTime,
+      icon: preset.icon,
+      completed: false
+    }).subscribe({
+      next: (created: PlannerEvent) => {
+        this.setUrgency(`event-${created.id}`, preset.urgency);
+        this.setUnscheduled(created.id, false);
+        this.draggedRecurringId = null;
+        this.load();
+      },
+      error: error => {
+        console.error('Erro ao soltar ímã recorrente na agenda:', error);
+        this.error = 'Não foi possível adicionar esse ímã à agenda.';
+        this.cdr.detectChanges();
+      }
+    });
+
+    this.draggedRecurringId = null;
+  }
+
   dropBoard(date: string, event: DragEvent) {
     event.preventDefault();
     event.stopPropagation();
