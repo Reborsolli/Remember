@@ -3686,3 +3686,61 @@
   width: 8px;
   height: 8px;
 }
+
+
+/* Ajuste final: prioridades maiores e recorrentes mais compactos */
+.agenda-top-cards {
+  grid-template-columns: minmax(0, 1.7fr) minmax(210px, .7fr);
+  gap: 16px;
+}
+
+.agenda-top-cards .priorities-note,
+.agenda-top-cards .agenda-notes {
+  min-height: 118px;
+  padding: 18px 20px;
+}
+
+.agenda-top-cards .priorities-note .note-label {
+  font-size: 11px;
+  letter-spacing: .1em;
+}
+
+.agenda-top-cards .priorities-note .priority-lines,
+.agenda-top-cards .priorities-note .red-priority-line,
+.agenda-top-cards .priorities-note .priority-lines > span {
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.agenda-top-cards .priorities-note .red-priority-dot {
+  width: 9px;
+  height: 9px;
+}
+
+.agenda-top-cards .recurring-agenda {
+  min-height: 76px;
+  max-height: 76px;
+}
+
+.agenda-top-cards .recurring-agenda-head {
+  min-height: 76px;
+  padding: 11px 14px;
+}
+
+.agenda-top-cards .recurring-agenda-head .note-label {
+  font-size: 9px;
+}
+
+.agenda-top-cards .recurring-agenda-head small {
+  font-size: 9px;
+}
+
+@media (max-width: 700px) {
+  .agenda-top-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .agenda-top-cards .recurring-agenda {
+    max-height: none;
+  }
+}
