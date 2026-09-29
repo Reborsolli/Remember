@@ -284,20 +284,15 @@
   pointer-events: none;
   z-index: 0;
   align-self: stretch;
-  margin: -4px -3px;
-  border-radius: 14px;
+  margin: -6px -8px;
+  border-radius: 18px;
 }
 
 .date-column-highlight.is-today {
-  background: linear-gradient(
-    180deg,
-    rgba(63, 156, 115, .18) 0%,
-    rgba(63, 156, 115, .11) 45%,
-    rgba(63, 156, 115, .18) 100%
-  );
+  background: rgba(63, 156, 115, .09);
   box-shadow:
-    0 0 0 1px rgba(63, 156, 115, .18),
-    0 6px 20px rgba(63, 156, 115, .16);
+    0 0 10px 4px rgba(63, 156, 115, .08),
+    0 0 24px 7px rgba(63, 156, 115, .06);
 }
 
 .date-number,
