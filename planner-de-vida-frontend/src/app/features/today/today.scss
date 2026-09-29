@@ -3257,3 +3257,245 @@
 :host-context(.dark-mode) .agenda-panel .agenda-rule {
   border-color: #69706d;
 }
+
+
+/* =========================================================
+   MODO NOITE — HOME / AGENDA DIÁRIA
+   Visual mais escuro, limpo e moderno
+   ========================================================= */
+
+:host-context(.dark-mode) .agenda-panel {
+  background: #202624;
+  border: 1px solid #343f3a;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.22);
+}
+
+:host-context(.dark-mode) .agenda-panel .agenda-header {
+  background: #252e2b;
+  border-color: #35413b;
+}
+
+:host-context(.dark-mode) .agenda-panel .agenda-header h1 {
+  color: #f1f6f3;
+  letter-spacing: -.025em;
+}
+:host-context(.dark-mode) .agenda-panel .agenda-header p {
+  color: #a9b8b1;
+}
+:host-context(.dark-mode) .agenda-panel .eyebrow {
+  color: #69c39a;
+}
+
+/* calendário pequeno do topo */
+:host-context(.dark-mode) .agenda-panel .agenda-calendar {
+  background: #29332f;
+  border-color: #405049;
+  color: #edf4f0;
+}
+:host-context(.dark-mode) .agenda-panel .agenda-calendar strong,
+:host-context(.dark-mode) .agenda-panel .agenda-calendar span {
+  color: #edf4f0;
+}
+:host-context(.dark-mode) .agenda-panel .agenda-day-nav {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #303b36;
+  border-color: #46544d;
+  color: #dce9e2;
+}
+:host-context(.dark-mode) .agenda-panel .agenda-day-nav:hover {
+  background: #3a4841;
+  border-color: #65b991;
+}
+
+/* botão Adicionar */
+:host-context(.dark-mode) .agenda-panel .add-event {
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid #4db383;
+  border-radius: 9px;
+  background: #318d68;
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(49,141,104,.16);
+  font-size: 10px;
+  font-weight: 750;
+}
+:host-context(.dark-mode) .agenda-panel .add-event:hover {
+  background: #3ba477;
+  transform: translateY(-1px);
+}
+
+/* caixa de prioridades */
+:host-context(.dark-mode) .agenda-panel .agenda-notes {
+  background: transparent;
+}
+:host-context(.dark-mode) .agenda-panel .agenda-note,
+:host-context(.dark-mode) .agenda-panel .priority-card,
+:host-context(.dark-mode) .agenda-panel .priority-box {
+  background: #29322f;
+  border-color: #3e4b45;
+  color: #dbe7e1;
+}
+:host-context(.dark-mode) .agenda-panel .note-label {
+  color: #7fcaa5;
+}
+:host-context(.dark-mode) .agenda-panel .red-priority-line {
+  color: #ef9995;
+}
+
+/* ímãs recorrentes */
+:host-context(.dark-mode) .recurring-agenda {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #252e2b;
+  border-color: #3b4942;
+  border-radius: 12px;
+}
+:host-context(.dark-mode) .recurring-agenda-head small {
+  color: #8f9e97;
+}
+:host-context(.dark-mode) .recurring-toggle {
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid #4a6257;
+  border-radius: 8px;
+  background: #2d3934;
+  color: #a9d8c0;
+  font-size: 9px;
+}
+:host-context(.dark-mode) .recurring-toggle:hover {
+  background: #35453e;
+  border-color: #68b995;
+}
+:host-context(.dark-mode) .recurring-agenda-item {
+  min-height: 44px;
+  padding: 6px 8px;
+  border-color: #3b4943;
+  background: #2b3431;
+}
+:host-context(.dark-mode) .recurring-agenda-item:hover {
+  background: #323e38;
+  border-color: #5e9e80;
+}
+:host-context(.dark-mode) .recurring-icon {
+  width: 27px;
+  height: 27px;
+  background: #34483e;
+}
+:host-context(.dark-mode) .recurring-agenda-item strong {
+  color: #e1ebe6;
+}
+:host-context(.dark-mode) .recurring-agenda-item small {
+  color: #8fa099;
+}
+:host-context(.dark-mode) .recurring-agenda-item mat-icon {
+  color: #72c49f;
+}
+
+/* linha do horário */
+:host-context(.dark-mode) .agenda-panel .agenda-rule {
+  border-color: #35413c;
+}
+:host-context(.dark-mode) .agenda-panel .time-label {
+  color: #8d9c95;
+}
+:host-context(.dark-mode) .agenda-panel .time-line {
+  border-color: #35423c;
+}
+:host-context(.dark-mode) .agenda-panel .add-slot {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: #29342f;
+  border-color: #415048;
+  color: #76c6a1;
+}
+:host-context(.dark-mode) .agenda-panel .add-slot:hover {
+  background: #345047;
+  border-color: #69bb96;
+}
+
+/* compromissos */
+:host-context(.dark-mode) .agenda-panel .agenda-event {
+  min-height: 42px;
+  padding: 7px 9px;
+  border-color: #3f4d46;
+  background: #2c3632;
+  color: #e8f0ec;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.10);
+}
+:host-context(.dark-mode) .agenda-panel .agenda-event:hover {
+  background: #33403a;
+  border-color: #5a7869;
+}
+:host-context(.dark-mode) .agenda-panel .event-copy strong {
+  color: #edf4f0;
+}
+:host-context(.dark-mode) .agenda-panel .event-copy small,
+:host-context(.dark-mode) .agenda-panel .event-time {
+  color: #9daca5;
+}
+:host-context(.dark-mode) .agenda-panel .agenda-event-urgent {
+  background: #3b292c;
+  border-color: #7d4b50;
+}
+:host-context(.dark-mode) .agenda-panel .agenda-event-attention {
+  background: #393529;
+  border-color: #75633b;
+}
+
+/* rodapé / botões do modal */
+:host-context(.dark-mode) .event-modal {
+  background: #222a27;
+  border-color: #3c4943;
+  color: #e7efeb;
+}
+:host-context(.dark-mode) .event-modal .modal-head {
+  border-color: #37443e;
+}
+:host-context(.dark-mode) .event-modal .field span {
+  color: #aab8b1;
+}
+:host-context(.dark-mode) .event-modal .field input,
+:host-context(.dark-mode) .event-modal .field textarea,
+:host-context(.dark-mode) .event-modal .field select {
+  background: #1a211f;
+  border-color: #3c4943;
+  color: #e8f0ec;
+}
+:host-context(.dark-mode) .event-modal .modal-footer {
+  border-color: #37443e;
+}
+:host-context(.dark-mode) .event-modal .cancel {
+  background: #303a35;
+  color: #c4d0ca;
+}
+:host-context(.dark-mode) .event-modal .save-event {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: #318d68;
+  font-size: 10px;
+}
+:host-context(.dark-mode) .event-modal .delete-event {
+  margin-right: auto;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #6d4548;
+  border-radius: 9px;
+  background: #35282a;
+  color: #ed9b98;
+  font-size: 10px;
+}
+:host-context(.dark-mode) .event-modal .delete-event:hover {
+  background: #442e31;
+  border-color: #98565b;
+}
+
+/* botões do rodapé sempre visualmente separados */
+.modal-footer .delete-event {
+  margin-right: auto;
+}
