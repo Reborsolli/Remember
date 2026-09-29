@@ -1,1 +1,75 @@
-<div class="page"><div class="heading"><div><span>PLANEJAMENTO</span><h1>Notas</h1><p>Suas notas são persistidas no PostgreSQL.</p></div><button (click)="add()">+ Nova nota</button></div><div class="list">@for(n of items;track n.id){<article class="card"><h3>{{n.title}}</h3><p>{{n.content}}</p></article>} @empty{<article class="card">Nenhuma nota.</article>}</div></div>
+<div class="page">
+  <header class="heading">
+    <div>
+      <span>ORGANIZAÇÃO</span>
+      <h1>Notas</h1>
+      <p>Organize suas ideias em pastas e, dentro de cada pasta, comece suas notas.</p>
+    </div>
+    <div class="heading-actions">
+      @if (selectedFolderId) {
+        <button type="button" class="secondary-button" (click)="backToFolders()">← Pastas</button>
+        <button type="button" (click)="add()">+ Nova nota</button>
+      } @else {
+        <button type="button" (click)="addFolder()">+ Nova pasta</button>
+      }
+    </div>
+  </header>
+
+  @if (!selectedFolderId) {
+    <section class="folders-section">
+      <div class="section-title">
+        <div>
+          <span>SEUS ESPAÇOS</span>
+          <h2>Pastas</h2>
+        </div>
+        @if (uncategorizedCount > 0) {
+          <small>{{ uncategorizedCount }} nota(s) sem pasta</small>
+        }
+      </div>
+
+      <div class="folder-grid">
+        @for (folder of folders; track trackFolder(folder)) {
+          <button type="button" class="folder-card" (click)="selectFolder(folder.id)">
+            <div class="folder-icon">📁</div>
+            <div class="folder-info">
+              <strong>{{ folder.name }}</strong>
+              <span>{{ folderCount(folder.id) }} {{ folderCount(folder.id) === 1 ? 'nota' : 'notas' }}</span>
+            </div>
+            <span class="folder-arrow">›</span>
+          </button>
+        }
+      </div>
+    </section>
+  } @else {
+    <section class="folder-view">
+      <div class="section-title">
+        <div>
+          <span>PASTA</span>
+          <h2>📁 {{ selectedFolder?.name }}</h2>
+          <p>Comece uma nova nota ou abra uma das notas desta pasta.</p>
+        </div>
+        <button type="button" class="new-note-big" (click)="add()">＋ Começar uma nota</button>
+      </div>
+
+      <div class="notes-grid">
+        @for (note of folderNotes; track trackNote(note)) {
+          <article class="note-card">
+            <div class="note-top">
+              <span class="note-icon">📝</span>
+              <button type="button" class="move-button" (click)="moveNote(note)" title="Mover nota">Mover</button>
+            </div>
+            <h3>{{ note.title }}</h3>
+            <p>{{ note.content || 'Nota vazia — clique em mover para organizar em outra pasta.' }}</p>
+          </article>
+        } @empty {
+          <article class="empty-note">
+            <div>📝</div>
+            <strong>Esta pasta está vazia</strong>
+            <span>Comece sua primeira nota aqui.</span>
+            <button type="button" (click)="add()">＋ Começar uma nota</button>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</div>
