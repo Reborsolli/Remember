@@ -4728,3 +4728,38 @@
     width: 100% !important;
   }
 }
+
+
+/* AGENDA MAIS LARGA E RESPONSIVA — acompanha o zoom */
+@media (min-width: 701px) {
+  .dashboard {
+    width: min(1600px, calc(100vw - 250px)) !important;
+    max-width: 1600px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  .main-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.85fr) !important;
+    gap: 12px !important;
+  }
+
+  .main-layout .agenda-column {
+    min-width: 0 !important;
+  }
+
+  .main-layout .dashboard-grid {
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 1100px) and (min-width: 701px) {
+  .dashboard {
+    width: calc(100vw - 220px) !important;
+  }
+
+  .main-layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr) !important;
+    gap: 10px !important;
+  }
+}
