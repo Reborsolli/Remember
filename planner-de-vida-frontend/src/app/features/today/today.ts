@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -140,6 +140,7 @@ export class Today {
     this.dayMood = value === 'good' || value === 'neutral' || value === 'heavy' ? value : '';
   }
 
+  @HostListener('window:open-screen-preferences')
   toggleScreenPreferences() {
     this.showScreenPreferences = !this.showScreenPreferences;
   }
