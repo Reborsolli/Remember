@@ -4,8 +4,48 @@
       <span>ORGANIZAÇÃO</span>
       <h1>Notas</h1>
       <p>Organize suas ideias em pastas e, dentro de cada pasta, comece suas notas.</p>
+      @if (modal) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <section class="note-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <button type="button" class="modal-close" (click)="closeModal()" aria-label="Fechar">×</button>
+
+        <div class="modal-icon">{{ modal === 'folder' ? '📁' : '📝' }}</div>
+
+        <span class="modal-kicker">{{ modal === 'folder' ? 'NOVA PASTA' : 'NOVA NOTA' }}</span>
+        <h2>{{ modal === 'folder' ? 'Criar uma pasta' : 'Começar uma nota' }}</h2>
+        <p>{{ modal === 'folder' ? 'Dê um nome para organizar suas notas.' : 'Coloque suas ideias no papel e organize tudo dentro desta pasta.' }}</p>
+
+        <label class="modal-label" for="note-title">{{ modal === 'folder' ? 'Nome da pasta' : 'Título da nota' }}</label>
+        <input
+          id="note-title"
+          class="modal-input"
+          type="text"
+          [(ngModel)]="modalTitle"
+          (keyup.enter)="saveModal()"
+          [placeholder]="modal === 'folder' ? 'Ex.: Estudos, Trabalho, Pessoal...' : 'Ex.: Ideias para o projeto'"
+          autofocus
+        />
+
+        @if (modal === 'note') {
+          <label class="modal-label" for="note-content">Sua nota</label>
+          <textarea
+            id="note-content"
+            class="modal-textarea"
+            [(ngModel)]="modalContent"
+            placeholder="Escreva aqui o que você está pensando..."
+          ></textarea>
+        }
+
+        <div class="modal-actions">
+          <button type="button" class="modal-cancel" (click)="closeModal()">Cancelar</button>
+          <button type="button" class="modal-save" [disabled]="!modalTitle.trim()" (click)="saveModal()">
+            {{ modal === 'folder' ? 'Criar pasta' : 'Salvar nota' }}
+          </button>
+        </div>
+      </section>
     </div>
-    <div class="heading-actions">
+  }
+</div>    <div class="heading-actions">
       @if (selectedFolderId) {
         <button type="button" class="secondary-button" (click)="backToFolders()">← Pastas</button>
         <button type="button" (click)="add()">+ Nova nota</button>
