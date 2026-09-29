@@ -4310,3 +4310,67 @@
     gap: 10px !important;
   }
 }
+
+
+/* Recorrentes: ao abrir, a caixa de atividades fica abaixo das duas caixas superiores */
+.agenda-top-cards {
+  grid-template-columns: 66% 30% !important;
+  justify-content: space-between !important;
+  align-items: start !important;
+}
+
+.agenda-top-cards .recurring-agenda {
+  height: 76px !important;
+  min-height: 76px !important;
+  max-height: 76px !important;
+}
+
+.agenda-top-cards .recurring-agenda-head {
+  height: 76px !important;
+  min-height: 76px !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.recurring-expanded-box {
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  box-sizing: border-box;
+  border: 1px solid #dce8e2;
+  border-radius: 13px;
+  background: #f8fcfa;
+  box-shadow: 0 4px 14px rgba(28, 65, 49, .05);
+}
+
+.recurring-expanded-title {
+  margin: 0 0 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: #4d7765;
+}
+
+.recurring-expanded-box .recurring-agenda-list {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  padding: 0 !important;
+}
+
+.recurring-expanded-box .recurring-agenda-item {
+  min-height: 48px;
+}
+
+@media (max-width: 800px) {
+  .recurring-expanded-box .recurring-agenda-list {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .recurring-expanded-box .recurring-agenda-list {
+    grid-template-columns: 1fr !important;
+  }
+}
