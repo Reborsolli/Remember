@@ -4570,3 +4570,27 @@
     max-width: none !important;
   }
 }
+
+
+/* Desktop: agenda ocupa a coluna esquerda inteira, sem o vazio central */
+@media (min-width: 701px) {
+  .main-layout {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .main-layout .agenda-column {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .dashboard-grid {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    align-self: start !important;
+  }
+}
