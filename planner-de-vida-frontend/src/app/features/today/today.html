@@ -80,15 +80,17 @@
         </div>
       </div>
 
-      <div class="recurring-agenda" [class.is-open]="showRecurringMagnets">
-      <button type="button" class="recurring-agenda-head" (click)="toggleRecurringMagnets()" aria-label="Abrir atividades que se repetem">
-        <div>
-          <span class="note-label">🧲 ATIVIDADES QUE SE REPETEM</span>
-          <small>Clique aqui para escolher uma atividade.</small>
-        </div>
-        <mat-icon>{{ showRecurringMagnets ? 'expand_less' : 'chevron_right' }}</mat-icon>
-      </button>
-      @if (showRecurringMagnets) {
+      <div class="recurring-agenda">
+        <button type="button" class="recurring-agenda-head" (click)="toggleRecurringMagnets()" aria-label="Abrir recorrentes">
+          <span class="note-label">🧲 RECORRENTES</span>
+          <mat-icon>{{ showRecurringMagnets ? 'expand_less' : 'chevron_right' }}</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    @if (showRecurringMagnets) {
+      <div class="recurring-expanded-box">
+        <div class="recurring-expanded-title">🧲 RECORRENTES</div>
         <div class="recurring-agenda-list">
           @for (preset of recurringMagnets; track preset.id) {
             <button type="button" class="recurring-agenda-item" draggable="true" (dragstart)="dragRecurring(preset, $event)" (dragend)="endBoardDrag()" (click)="preset.urgency === 'no-delay' ? openRedRecurringMagnet(preset) : addRecurringToAgenda(preset)" [disabled]="savingRecurringId === preset.id">
@@ -98,10 +100,8 @@
             </button>
           }
         </div>
-      }
-    </div>
-
-    </div>
+      </div>
+    }
 
     <div class="agenda-rule"></div>
 
