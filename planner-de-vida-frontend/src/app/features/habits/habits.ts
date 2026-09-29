@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService, HabitDay } from '../../core/api.service';
 
@@ -17,6 +17,7 @@ interface MonthDay {
 })
 export class Habits {
   private readonly api = inject(ApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   items: HabitDay[] = [];
   loading = true;
@@ -56,6 +57,7 @@ export class Habits {
           .map(habit => ({ ...habit, completed: false }));
 
         this.loading = false;
+        this.cdr.detectChanges();
         this.loadMonthCompletions();
       },
       error: error => {
@@ -63,6 +65,7 @@ export class Habits {
         this.items = [];
         this.loading = false;
         this.error = 'Não foi possível carregar os hábitos. Verifique se o Spring Boot está rodando.';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -88,6 +91,7 @@ export class Habits {
 
         this.completionMap = map;
         this.syncTodayStatus();
+        this.cdr.detectChanges();
         this.focusToday();
       },
       error: error => {
