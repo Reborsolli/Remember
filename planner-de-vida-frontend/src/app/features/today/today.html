@@ -89,7 +89,7 @@
       @if (showRecurringMagnets) {
         <div class="recurring-agenda-list">
           @for (preset of recurringMagnets; track preset.id) {
-            <button type="button" class="recurring-agenda-item" draggable="true" (dragstart)="dragRecurring(preset, $event)" (dragend)="endBoardDrag()" (click)="addRecurringToAgenda(preset)" [disabled]="savingRecurringId === preset.id">
+            <button type="button" class="recurring-agenda-item" draggable="true" (dragstart)="dragRecurring(preset, $event)" (dragend)="endBoardDrag()" (click)="preset.urgency === 'no-delay' ? openRedRecurringMagnet(preset) : addRecurringToAgenda(preset)" [disabled]="savingRecurringId === preset.id">
               <span class="recurring-icon">{{ preset.icon }}</span>
               <span><strong>{{ preset.title }}</strong><small>{{ preset.description }}</small></span>
               <mat-icon>{{ savingRecurringId === preset.id ? 'hourglass_top' : 'add_circle_outline' }}</mat-icon>
