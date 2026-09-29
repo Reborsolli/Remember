@@ -6,9 +6,12 @@
 <div class="dashboard" [class.board-first]="screenPreferences.homeOrder === 'board'" [class.weekly-first]="screenPreferences.homeOrder === 'weekly'" [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId">
   <section class="welcome">
     <div>
-      <div class="greeting"><img class="greeting-logo" src="assets/logo.png" alt="Ré•Member" aria-hidden="true"></div><div class="greeting-text"><span>BOM DIA hello word❤️</span></div>
-      <div class="date">{{ formatDateHeader(data.date) }}</div>
-      <div class="day-summary">
+      <div class="welcome-identity">
+        <img class="greeting-logo" src="assets/logo.png" alt="Ré•Member" aria-hidden="true">
+        <div class="welcome-info">
+          <div class="greeting-text"><span>BOM DIA Ana ❤️</span></div>
+          <div class="date">{{ formatDateHeader(data.date) }}</div>
+          <div class="day-summary">
         <span><b>{{ daySummary().total }}</b> itens</span>
         <span class="summary-good"><b>{{ daySummary().done }}</b> concluídos</span>
         <span class="summary-danger" [class.visible]="daySummary().urgent > 0"><b>{{ daySummary().urgent }}</b> urgentes</span>
@@ -19,7 +22,8 @@
         <button type="button" [class.selected]="dayMood === 'neutral'" (click)="setDayMood('neutral')" aria-label="Estou mais ou menos">😐</button>
         <button type="button" [class.selected]="dayMood === 'heavy'" (click)="setDayMood('heavy')" aria-label="Meu dia está pesado">😮‍💨</button>
       </div>
-    </div>
+          </div>
+        </div>
     <div class="welcome-spacer" aria-hidden="true"></div>
   </section>
 
