@@ -2944,12 +2944,6 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(
-    var(--habit-label-width) +
-    var(--habit-gap) +
-    (var(--today-index) * (var(--habit-cell) + var(--habit-gap))) -
-    2px
-  );
   width: calc(var(--habit-cell) + 4px);
   pointer-events: none;
   z-index: 0;
