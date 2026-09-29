@@ -56,7 +56,7 @@ export class ApiService {
   habits(){
     return this.http.get<Habit[]>(`${this.base}/habits`, {
       cache: 'no-store',
-      timeout: 8000
+      timeout: 5000
     });
   }
   createHabit(v:Partial<Habit>){return this.http.post<Habit>(`${this.base}/habits`,v);}
