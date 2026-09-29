@@ -634,3 +634,56 @@
 :host-context(.dark-mode) .sidebar-motivation-progress {
   background: #394b45;
 }
+
+
+/* Modo Noite — paleta refinada e consistente */
+:host-context(.dark-mode) .app-shell {
+  background: #171b1a;
+  color: #edf3f0;
+}
+:host-context(.dark-mode) .sidebar,
+:host-context(.dark-mode) .topbar {
+  background: #202624;
+  border-color: #343d39;
+}
+:host-context(.dark-mode) .main-area,
+:host-context(.dark-mode) .page-content {
+  background: #171b1a;
+}
+:host-context(.dark-mode) .nav-item.active {
+  background: #2f8f69;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(47,143,105,.20);
+}
+:host-context(.dark-mode) .sidebar-action:first-child {
+  background: #29332f;
+  color: #e7efeb;
+}
+:host-context(.dark-mode) .sidebar-action:hover {
+  background: #303b36;
+}
+:host-context(.dark-mode) .sidebar-menu-button,
+:host-context(.dark-mode) .sidebar-menu-button:hover,
+:host-context(.dark-mode) .sidebar-menu-button.open {
+  background: #2f8f69;
+  border-color: #3ba77c;
+  color: #fff;
+}
+:host-context(.dark-mode) .sidebar-motivation-card {
+  background: linear-gradient(145deg, #263a32 0%, #213029 100%);
+  border: 1px solid #344d42;
+  color: #d1e2da;
+}
+:host-context(.dark-mode) .sidebar-motivation-icon {
+  background: #315746;
+  color: #82d1ad;
+}
+:host-context(.dark-mode) .sidebar-motivation-progress {
+  background: #3b5048;
+}
+:host-context(.dark-mode) .sidebar-motivation-progress span {
+  background: #52b889;
+}
+:host-context(.dark-mode) .profile {
+  color: #edf3f0;
+}
