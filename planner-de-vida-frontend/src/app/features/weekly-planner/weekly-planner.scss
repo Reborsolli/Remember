@@ -304,3 +304,7 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
   background: #282e2c;
   border-color: #474e4b;
 }
+
+
+/* Navegação por dia e barra de rolagem no topo */
+.week-scroll-top{width:100%;height:10px;overflow-x:auto;overflow-y:hidden;margin:0 0 8px;scrollbar-width:thin;scrollbar-color:#9fbeae transparent}.week-scroll-top::-webkit-scrollbar{height:7px}.week-scroll-top::-webkit-scrollbar-thumb{background:#9fbeae;border-radius:999px}.week-scroll-top::-webkit-scrollbar-track{background:transparent}.week-scroll-track{width:1100px;height:1px}.week-board{overflow-x:auto;scrollbar-width:none}.week-board::-webkit-scrollbar{display:none}@media(min-width:901px){.week-scroll-top{display:none}.week-board{overflow-x:hidden}}@media(max-width:900px){.week-scroll-top{display:block}.week-board{grid-template-columns:repeat(7,minmax(150px,1fr))}}
