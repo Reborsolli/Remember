@@ -32,3 +32,43 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
 .undo-bar button:hover {
   background: #348862;
 }
+
+
+/* Dark mode — Planner Semanal em cinza suave */
+:host-context(.dark-mode) .weekly-board {
+  background: #4b504e;
+  border-color: #606663;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
+}
+
+:host-context(.dark-mode) .day-column {
+  background: #555a58;
+  border-color: #6a716d;
+}
+
+:host-context(.dark-mode) .today-column {
+  background: #5b625f;
+  border-color: #76b693;
+}
+
+:host-context(.dark-mode) .day-header span,
+:host-context(.dark-mode) .day-header strong {
+  color: #f0f3f1;
+}
+
+:host-context(.dark-mode) .magnet-card {
+  background: #626764;
+  border-color: #777d79;
+  box-shadow: 0 5px 12px rgba(0,0,0,.16);
+}
+
+:host-context(.dark-mode) .magnet-card strong,
+:host-context(.dark-mode) .recurring-magnet strong {
+  color: #f3f5f4;
+}
+
+:host-context(.dark-mode) .magnet-card small,
+:host-context(.dark-mode) .recurring-magnet small,
+:host-context(.dark-mode) .day-empty {
+  color: #d0d6d3;
+}
