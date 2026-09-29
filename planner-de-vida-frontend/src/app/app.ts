@@ -35,6 +35,13 @@ export class App {
     this.mobileMenuOpen = false;
   }
 
+  openScreenPreferences() {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('open-screen-preferences'));
+      this.closeMobileMenu();
+    }
+  }
+
   toggleDarkMode() {
     this.darkMode = !this.darkMode;
     if (typeof window !== 'undefined') {
