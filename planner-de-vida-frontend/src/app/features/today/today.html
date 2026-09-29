@@ -165,7 +165,14 @@
 
           <div class="habit-tracker-scroll" #habitTrackerScroll>
             <div class="habit-days" [style.--habit-days]="habitMonthDays.length">
-              @for (day of habitMonthDays; track day.date) {
+              @for (day of habitMonthDays; track day.date; let dayIndex = $index) {
+                @if (day.isToday) {
+                  <div
+                    class="habit-today-highlight"
+                    [style.--today-index]="dayIndex"
+                    aria-hidden="true"
+                  ></div>
+                }
                 <div class="habit-date" [class.today]="day.isToday">{{ day.day }}</div>
               }
 
