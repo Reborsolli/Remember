@@ -229,3 +229,176 @@
   .folder-view { padding: 16px; }
   .section-title { align-items: flex-start; flex-direction: column; }
 }
+
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(27, 45, 48, .42);
+  backdrop-filter: blur(7px);
+  animation: modalFade .18s ease;
+}
+
+.note-modal {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: min(720px, calc(100vh - 48px));
+  overflow: auto;
+  padding: 30px;
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 24px;
+  background: rgba(255,255,255,.98);
+  box-shadow: 0 28px 70px rgba(38,72,68,.24);
+  animation: modalUp .2s ease;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e0ebe7;
+  border-radius: 50%;
+  background: #f7fbfa;
+  color: #64817b;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #e8f7f1, #edf7fc);
+  font-size: 27px;
+  box-shadow: inset 0 0 0 1px #dcece7;
+}
+
+.modal-kicker {
+  color: #4f9f83;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+
+.note-modal h2 {
+  margin: 6px 0 6px;
+  color: #263d42;
+  font-size: 25px;
+  letter-spacing: -.035em;
+}
+
+.note-modal > p {
+  margin: 0 0 22px;
+  color: #7b8e90;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.modal-label {
+  display: block;
+  margin: 14px 0 7px;
+  color: #40585b;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.modal-input,
+.modal-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #dce9e6;
+  border-radius: 13px;
+  background: #f9fcfb;
+  color: #294045;
+  outline: none;
+  font: inherit;
+  transition: .18s ease;
+}
+
+.modal-input {
+  height: 46px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.modal-textarea {
+  min-height: 150px;
+  resize: vertical;
+  padding: 13px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.modal-input::placeholder,
+.modal-textarea::placeholder {
+  color: #a1b0ad;
+}
+
+.modal-input:focus,
+.modal-textarea:focus {
+  border-color: #65ad91;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(101,173,145,.11);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 24px;
+}
+
+.modal-cancel,
+.modal-save {
+  min-width: 105px;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.modal-cancel {
+  border: 1px solid #dce9e6;
+  background: #fff;
+  color: #628078;
+}
+
+.modal-save {
+  border: 0;
+  color: #fff;
+  background: linear-gradient(135deg, #5798bd, #4f9f83);
+  box-shadow: 0 8px 18px rgba(79,159,131,.16);
+}
+
+.modal-save:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@keyframes modalFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalUp {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 600px) {
+  .modal-backdrop { padding: 14px; }
+  .note-modal { padding: 24px 20px; border-radius: 20px; }
+}
