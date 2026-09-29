@@ -1,6 +1,6 @@
 import { Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { catchError, map, retry, timer, timeout } from 'rxjs';
+import { map, retry, timer, timeout } from 'rxjs';
 import { ApiService, HabitDay } from '../../core/api.service';
 
 interface MonthDay {
@@ -58,13 +58,10 @@ export class Habits {
 
     this.api.habits()
       .pipe(
-        timeout(5000),
+        timeout(3000),
         retry({
-          count: 2,
+          count: 1,
           delay: (_error, attempt) => timer(attempt * 700)
-        }),
-        catchError(error => {
-          throw error;
         })
       )
       .subscribe({
