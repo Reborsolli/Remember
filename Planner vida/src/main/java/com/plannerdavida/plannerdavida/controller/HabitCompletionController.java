@@ -5,6 +5,7 @@ import com.plannerdavida.plannerdavida.entity.HabitCompletion;
 import com.plannerdavida.plannerdavida.repository.HabitCompletionRepository;
 import com.plannerdavida.plannerdavida.repository.HabitRepository;
 import com.plannerdavida.plannerdavida.service.UserService;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -49,9 +50,20 @@ public class HabitCompletionController {
                 .toList();
     }
 
-    @DeleteMapping("/completions")
-    public void clearAllCompletions() {
-        completions.deleteAllInBatch();
+    /**
+     * Remove todas as marcações dos hábitos, sem apagar os hábitos.
+     * Retorna a quantidade de marcações removidas para facilitar a conferência.
+     */
+    @DeleteMapping("/completions/clear")
+    @Transactional
+    public String clearAllCompletions() {
+        long total = completions.count();
+
+        if (total > 0) {
+            completions.deleteAllInBatch();
+        }
+
+        return "Marcações removidas: " + total;
     }
 
     @PostMapping("/{id}/completion")
@@ -78,7 +90,6 @@ public class HabitCompletionController {
 
         HabitCompletion saved = completions.save(completion);
 
-        // Usa os dados escalares do hábito já carregado, sem acessar um proxy LAZY.
         return new CompletionResponse(
                 saved.getId(),
                 new HabitReference(habit.getId(), habit.getName()),
