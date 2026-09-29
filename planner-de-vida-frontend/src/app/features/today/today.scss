@@ -3504,7 +3504,7 @@
 /* Prioridades + Ímãs lado a lado */
 .agenda-top-cards {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 10px;
   align-items: stretch;
   margin-top: 10px;
@@ -3524,7 +3524,8 @@
 }
 
 .agenda-top-cards .recurring-agenda {
-  padding: 10px 12px;
+  padding: 8px 10px;
+  min-height: 62px;
 }
 
 @media (max-width: 700px) {
