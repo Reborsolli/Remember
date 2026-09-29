@@ -187,3 +187,29 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
   background: #3b2d2d;
   border-color: #82504d;
 }
+
+
+/* Lixeira no canto direito da barra de ferramentas */
+.board-tools-row {
+  position: relative;
+  padding-right: 165px;
+}
+.board-tools-row .trash {
+  position: absolute;
+  right: 0;
+  top: 0;
+  margin-left: 0;
+  width: 145px;
+  min-width: 145px;
+}
+@media (max-width: 600px) {
+  .board-tools-row {
+    padding-right: 0;
+  }
+  .board-tools-row .trash {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    margin-top: 8px;
+  }
+}
