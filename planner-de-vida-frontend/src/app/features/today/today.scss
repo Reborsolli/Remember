@@ -2932,3 +2932,66 @@
   z-index: 0 !important;
 }
 
+
+/* FIX DEFINITIVO — nomes dos hábitos visíveis e coluna fixa */
+.habits .habit-name-head,
+.habits .habit-tracker-name {
+  position: sticky !important;
+  left: 0 !important;
+  z-index: 20 !important;
+  background: #fff !important;
+  box-sizing: border-box !important;
+}
+
+.habits .habit-name-head {
+  display: flex !important;
+  align-items: center !important;
+  width: var(--habit-label-width) !important;
+  min-width: var(--habit-label-width) !important;
+  padding-left: 2px !important;
+}
+
+.habits .habit-tracker-name {
+  display: grid !important;
+  grid-template-columns: 10px minmax(0, 1fr) !important;
+  align-items: center !important;
+  column-gap: 8px !important;
+  width: var(--habit-label-width) !important;
+  min-width: var(--habit-label-width) !important;
+  padding: 3px 6px 3px 2px !important;
+}
+
+.habits .habit-tracker-name .habit-mini-dot {
+  display: block !important;
+  width: 8px !important;
+  height: 8px !important;
+  min-width: 8px !important;
+  margin: 0 !important;
+}
+
+.habits .habit-tracker-name button {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #53625b !important;
+  font-size: 10px !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+  text-align: left !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.habits .habit-today-highlight {
+  z-index: 0 !important;
+}
+
