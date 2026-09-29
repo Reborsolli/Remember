@@ -97,13 +97,13 @@
               @for (day of monthDays; track day.date; let dayIndex = $index) {
                 @if (day.isToday) {
                   <div
-                    class="date-column-highlight is-today"
-                    [style.--day-index]="dayIndex"
+                    class="habit-today-highlight"
+                    [style.--today-index]="dayIndex"
                     aria-hidden="true"
                   ></div>
                 }
 
-                <div class="date-number" [class.is-today]="day.isToday">
+                <div class="habit-date" [class.today]="day.isToday">
                   {{ day.day }}
                 </div>
               }
@@ -112,9 +112,9 @@
                 @for (day of monthDays; track day.date) {
                   <button
                     type="button"
-                    class="month-dot"
-                    [class.is-completed]="isCompleted(h.id, day.date)"
-                    [class.is-today]="day.isToday"
+                    class="habit-dot"
+                    [class.completed]="isCompleted(h.id, day.date)"
+                    [class.today]="day.isToday"
                     [style.--habit-color]="habitColor(i)"
                     [attr.title]="h.name + ' — dia ' + day.day + (day.isToday ? ' — HOJE' : '')"
                     [attr.aria-label]="h.name + ' — dia ' + day.day + (day.isToday ? ' — hoje' : '') + (isCompleted(h.id, day.date) ? ': concluído' : ': não concluído')"
