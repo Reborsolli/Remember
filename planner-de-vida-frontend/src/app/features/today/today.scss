@@ -3220,3 +3220,40 @@
   min-width: 8px;
   border: 0;
 }
+
+
+/* Dark mode — agenda e planner em cinza suave */
+:host-context(.dark-mode) .agenda-panel,
+:host-context(.dark-mode) .home-weekly-planner {
+  background: #4b504e;
+  border-color: #606663;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
+}
+
+:host-context(.dark-mode) .agenda-panel .agenda-header h1,
+:host-context(.dark-mode) .agenda-panel .agenda-header p,
+:host-context(.dark-mode) .agenda-panel .agenda-calendar strong,
+:host-context(.dark-mode) .agenda-panel .agenda-calendar span,
+:host-context(.dark-mode) .agenda-panel .eyebrow {
+  color: #f0f3f1;
+}
+
+:host-context(.dark-mode) .agenda-panel .agenda-calendar {
+  background: #555b58;
+  border-color: #6a716d;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+:host-context(.dark-mode) .agenda-panel .agenda-day-nav {
+  background: #555b58;
+  border-color: #6a716d;
+  color: #edf1ef;
+}
+
+:host-context(.dark-mode) .agenda-panel .agenda-day-nav:hover {
+  background: #606763;
+}
+
+:host-context(.dark-mode) .agenda-panel .agenda-rule {
+  border-color: #69706d;
+}
