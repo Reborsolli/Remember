@@ -111,15 +111,9 @@ export class Habits {
       const today = container?.querySelector<HTMLElement>('.date-number.is-today');
       if (!container || !today) return;
 
-      const containerRect = container.getBoundingClientRect();
-      const todayRect = today.getBoundingClientRect();
-      const target =
-        container.scrollLeft +
-        (todayRect.left - containerRect.left) -
-        container.clientWidth / 2 +
-        todayRect.width / 2;
-
-      container.scrollTo({ left: Math.max(0, target), behavior: 'auto' });
+      // A coluna HÁBITO deve permanecer visível.
+      // Não role automaticamente até o dia de hoje, pois isso esconde os nomes.
+      container.scrollTo({ left: 0, behavior: 'auto' });
     }, 50);
   }
 
