@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService, PlannerEvent } from '../../core/api.service';
@@ -62,6 +62,9 @@ export class WeeklyPlanner {
 
   private api = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
+
+  @ViewChild('weekBoard') private weekBoard?: ElementRef<HTMLElement>;
+  @ViewChild('weekScrollTop') private weekScrollTop?: ElementRef<HTMLElement>;
 
   loading = true;
   error = '';
@@ -128,6 +131,13 @@ export class WeeklyPlanner {
     const s = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(start).replace('.', '');
     const e = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(end).replace('.', '');
     return `${s} — ${e}`;
+  }
+
+  syncWeekScroll(event: Event) {
+    const source = event.target as HTMLElement;
+    if (this.weekBoard && this.weekBoard.nativeElement.scrollLeft !== source.scrollLeft) {
+      this.weekBoard.nativeElement.scrollLeft = source.scrollLeft;
+    }
   }
 
   changeWeek(days: number) {
