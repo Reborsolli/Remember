@@ -177,6 +177,30 @@ export class Habits {
     });
   }
 
+  deleteHabit(habit: HabitDay) {
+    const confirmed = window.confirm(
+      `Excluir o hábito "${habit.name}"? As marcações desse hábito também serão excluídas.`
+    );
+
+    if (!confirmed) return;
+
+    this.api.deleteHabit(habit.id).subscribe({
+      next: () => {
+        this.items = this.items.filter(item => item.id !== habit.id);
+
+        const nextMap = { ...this.completionMap };
+        delete nextMap[habit.id];
+        this.completionMap = nextMap;
+
+        this.cdr.detectChanges();
+      },
+      error: error => {
+        console.error('Erro ao excluir hábito:', error);
+        this.error = 'Não foi possível excluir o hábito.';
+      }
+    });
+  }
+
   habitColor(index: number) {
     const colors = ['#d8a7d8', '#a7a7dc', '#d6b63f', '#58b96f', '#e58c68', '#7e72c9', '#d28bb0', '#a889cf'];
     return colors[index % colors.length];
