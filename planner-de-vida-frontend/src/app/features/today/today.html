@@ -121,7 +121,20 @@
             </button>
             <div class="event-list">
               @for (item of eventsAtHour(hour); track item.id) {
-                <button class="agenda-event" type="button" (click)="openEvent(item)">
+                <button
+                  class="agenda-event"
+                  type="button"
+                  [class.agenda-event-urgent]="getUrgency('event-' + item.id) === 'no-delay'"
+                  [class.agenda-event-attention]="getUrgency('event-' + item.id) === 'attention'"
+                  (click)="openEvent(item)"
+                >
+                  <span
+                    class="urgency-dot"
+                    [class.urgency-good]="getUrgency('event-' + item.id) === 'good'"
+                    [class.urgency-attention]="getUrgency('event-' + item.id) === 'attention'"
+                    [class.urgency-no-delay]="getUrgency('event-' + item.id) === 'no-delay'"
+                    [attr.title]="urgencyLabel(getUrgency('event-' + item.id))"
+                  ></span>
                   <span class="event-icon">{{ item.icon || '📌' }}</span>
                   <span class="event-copy">
                     <strong>{{ item.title }}</strong>
