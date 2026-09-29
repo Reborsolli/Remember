@@ -2639,20 +2639,33 @@
     0 4px 9px color-mix(in srgb, var(--habit-color) 28%, transparent);
 }
 
-/* faixa do dia atual somente na área rolável */
-.habit-days::before {
-  content: "";
+/* Destaque do dia atual — fica somente dentro da área dos dias */
+.habit-today-highlight {
   position: absolute;
   top: 0;
   bottom: 0;
   left: calc(
-    (var(--today-index, 4) * (var(--habit-cell) + var(--habit-gap)))
+    var(--today-index) * (var(--habit-cell) + var(--habit-gap)) - 2px
   );
+  width: calc(var(--habit-cell) + 4px);
+  border: 1px solid rgba(63,156,115,.42);
+  border-radius: 16px;
+  box-sizing: border-box;
+  background: rgba(63,156,115,.10);
+  box-shadow:
+    0 0 0 1px rgba(63,156,115,.07),
+    0 0 8px 3px rgba(63,156,115,.13);
+  pointer-events: none;
+  z-index: 0;
 }
 
-.habits .habit-tracker-scroll::after {
-  content: "";
-  display: none;
+.habit-days > * {
+  position: relative;
+  z-index: 1;
+}
+
+.habit-days > .habit-today-highlight {
+  z-index: 0;
 }
 
 @media (max-width: 760px) {
