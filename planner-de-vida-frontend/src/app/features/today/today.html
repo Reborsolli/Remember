@@ -236,11 +236,6 @@
               <span class="order-icon">🧲</span>
               <span><strong>Lousa primeiro</strong><small>Veja sua semana antes da agenda.</small></span>
             </label>
-            <label class="order-option" [class.selected]="screenPreferences.homeOrder === 'agenda'">
-              <input type="radio" name="homeOrder" value="agenda" [(ngModel)]="screenPreferences.homeOrder">
-              <span class="order-icon">📅</span>
-              <span><strong>Agenda primeiro</strong><small>Comece pelo que precisa fazer hoje.</small></span>
-            </label>
             <label class="order-option" [class.selected]="screenPreferences.homeOrder === 'weekly'">
               <input type="radio" name="homeOrder" value="weekly" [(ngModel)]="screenPreferences.homeOrder">
               <span class="order-icon">🗓️</span>
