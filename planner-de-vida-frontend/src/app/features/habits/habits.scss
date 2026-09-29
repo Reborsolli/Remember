@@ -221,7 +221,16 @@
   letter-spacing: .14em;
 }
 
+.habit-name-row {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .habit-name {
+  min-width: 0;
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -238,6 +247,35 @@
 
 .habit-name:hover {
   color: #2f8b68;
+}
+
+.habit-delete {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #a7b0ab;
+  cursor: pointer;
+  opacity: .45;
+  transition: opacity .16s ease, color .16s ease, background .16s ease, transform .16s ease;
+}
+
+.habit-delete mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.habit-delete:hover {
+  opacity: 1;
+  color: #c75d59;
+  background: #fff1f0;
+  transform: scale(1.05);
 }
 
 .habit-color {
