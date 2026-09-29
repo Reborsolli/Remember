@@ -4510,3 +4510,27 @@
     grid-template-columns: 1fr !important;
   }
 }
+
+
+/* Botão de adicionar recorrente */
+.daily-recurring-box .add-recurring-button {
+  flex: 0 0 auto !important;
+  border: 1px solid #cfe2d8 !important;
+  border-radius: 9px !important;
+  padding: 8px 12px !important;
+  background: #ffffff !important;
+  color: #2f8d69 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  transition: .18s ease !important;
+}
+
+.daily-recurring-box .add-recurring-button:hover {
+  background: #eef8f3 !important;
+  border-color: #3c9b73 !important;
+  transform: translateY(-1px);
+}
