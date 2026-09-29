@@ -370,3 +370,40 @@ input::placeholder { color: #a0b0b3; }
     width: min(100%, 430px);
   }
 }
+
+
+/* No celular, a arte oficial fica menor para não dominar a tela. */
+@media (max-width: 480px) {
+  .login-visual {
+    min-height: 205px;
+    padding: 12px 16px;
+  }
+
+  .login-art-wrap {
+    width: 100%;
+  }
+
+  .login-art {
+    width: min(100%, 205px);
+    max-height: 185px;
+  }
+
+  .login-panel {
+    min-height: calc(100vh - 205px);
+  }
+}
+
+@media (max-width: 360px) {
+  .login-visual {
+    min-height: 175px;
+  }
+
+  .login-art {
+    width: 165px;
+    max-height: 155px;
+  }
+
+  .login-panel {
+    min-height: calc(100vh - 175px);
+  }
+}
