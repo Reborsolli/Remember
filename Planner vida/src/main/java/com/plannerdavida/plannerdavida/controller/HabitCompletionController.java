@@ -31,7 +31,7 @@ public class HabitCompletionController {
     @GetMapping("/completions")
     public List<CompletionResponse> day(@RequestParam LocalDate date) {
         return completions
-                .findByHabitUserIdAndCompletionDate(users.defaultUser().getId(), date)
+                .findByCompletionDate(date)
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -43,7 +43,7 @@ public class HabitCompletionController {
             @RequestParam LocalDate end
     ) {
         return completions
-                .findByUserAndCompletionDateBetween(users.defaultUser().getId(), start, end)
+                .findByCompletionDateBetween(start, end)
                 .stream()
                 .map(this::toResponse)
                 .toList();
