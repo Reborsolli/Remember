@@ -93,12 +93,13 @@
 
         @if (items.length > 0) {
           <div class="habit-tracker-scroll" #boardScroll>
-            <div class="habit-days" [style.--habit-days]="monthDays.length">
+            <div class="habit-days" [style.--habit-days]="monthDays.length" [style.--habit-rows]="items.length + 1">
               @for (day of monthDays; track day.date; let dayIndex = $index) {
                 @if (day.isToday) {
                   <div
                     class="habit-today-highlight"
                     [style.--today-index]="dayIndex"
+                    [style.left.px]="habitTodayHighlightLeft(dayIndex)"
                     aria-hidden="true"
                   ></div>
                 }
@@ -107,6 +108,7 @@
                   class="habit-date"
                   [class.today]="day.isToday"
                   [style.grid-column]="dayIndex + 1"
+                  [style.grid-row]="1"
                 >
                   {{ day.day }}
                 </div>
@@ -121,6 +123,7 @@
                     [class.today]="day.isToday"
                     [style.--habit-color]="habitColor(i)"
                     [style.grid-column]="dayIndex + 1"
+                    [style.grid-row]="i + 2"
                     [attr.title]="h.name + ' — dia ' + day.day + (day.isToday ? ' — HOJE' : '')"
                     [attr.aria-label]="h.name + ' — dia ' + day.day + (day.isToday ? ' — hoje' : '') + (isCompleted(h.id, day.date) ? ': concluído' : ': não concluído')"
                     (click)="toggleDay(h, day.date)"
