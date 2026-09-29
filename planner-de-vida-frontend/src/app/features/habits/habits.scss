@@ -362,6 +362,20 @@
   color: #fff;
 }
 
+
+.habit-dot.future {
+  opacity: .45;
+  background: #f3f6f4;
+  border-color: #e1e7e4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.habit-dot.future:hover {
+  transform: none;
+  border-color: #e1e7e4;
+}
+
 .habit-dot.completed {
   background: var(--habit-color);
   border-color: var(--habit-color);
