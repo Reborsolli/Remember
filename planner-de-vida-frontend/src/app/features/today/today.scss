@@ -3655,3 +3655,34 @@
 :host-context(.dark-mode) .agenda-top-cards .recurring-agenda.is-open .recurring-agenda-head {
   border-bottom-color: #3e4b45;
 }
+
+
+/* Prioridades — mais destaque */
+.agenda-top-cards .agenda-notes {
+  min-height: 104px;
+}
+
+.agenda-top-cards .priorities-note {
+  min-height: 104px;
+  padding: 16px 18px;
+}
+
+.agenda-top-cards .priorities-note .note-label {
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+
+.agenda-top-cards .priorities-note .priority-lines {
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.agenda-top-cards .priorities-note .red-priority-line,
+.agenda-top-cards .priorities-note .priority-lines > span {
+  font-size: 12px;
+}
+
+.agenda-top-cards .priorities-note .red-priority-dot {
+  width: 8px;
+  height: 8px;
+}
