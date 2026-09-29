@@ -2397,14 +2397,57 @@
 /* Rastreador mensal de hábitos — estilo clean */
 .habits{overflow:hidden}.habits .panel-title{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #edf1ef}.habits .panel-title h2{font-size:14px;font-weight:700;letter-spacing:-.01em}.habits .panel-title a{font-size:10px;font-weight:600}.habits .habit-tracker-scroll{position:relative;overflow-x:auto;overflow-y:hidden;padding:3px 2px 5px;scrollbar-width:thin;scrollbar-color:#c8d0cc transparent}.habits .habit-tracker-scroll::-webkit-scrollbar{height:5px}.habits .habit-tracker-scroll::-webkit-scrollbar-track{background:transparent}.habits .habit-tracker-scroll::-webkit-scrollbar-thumb{background:#c8d0cc;border-radius:99px}.habits .habit-tracker{display:grid;grid-template-columns:92px repeat(var(--habit-days),17px) 4px;column-gap:3px;row-gap:7px;align-items:center;min-width:max-content;padding:2px 2px 3px}.habits .habit-name-head{font-size:8px;font-weight:700;font-style:normal;letter-spacing:.14em;color:#9aa49f;text-transform:uppercase}.habits .habit-date{height:18px;display:grid;place-items:center;font-size:8px;font-weight:600;color:#8b9691;border-radius:50%}.habits .habit-date.today{color:#fff;background:#4ca477;box-shadow:0 2px 6px rgba(76,164,119,.18)}.habits .habit-tracker-name{height:22px;display:flex;align-items:center;border-bottom:1px solid #eef2f0}.habits .habit-tracker-name button{border:0;background:transparent;padding:0;text-align:left;font-size:10px;font-weight:500;font-style:normal;text-decoration:none;color:#56635d;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:88px}.habits .habit-tracker-name button:hover{color:#3d9a70}.habits .habit-dot{width:12px;height:12px;border-radius:50%;border:1px solid #d1d9d5;background:#fff;padding:0;justify-self:center;cursor:pointer;transition:transform .14s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease}.habits .habit-dot:hover{transform:scale(1.22);border-color:var(--habit-color);box-shadow:0 2px 7px rgba(50,70,60,.12)}.habits .habit-dot.today{box-shadow:0 0 0 2px rgba(76,164,119,.13);border-color:#83bd9e}.habits .habit-dot.completed{background:var(--habit-color);border-color:var(--habit-color);box-shadow:0 2px 5px rgba(50,70,60,.10)}.habits .habit-end{height:22px;border-bottom:1px solid #eef2f0}.habits .empty{grid-column:1 / -1}.habits:after{content:"";display:block;position:absolute}.right>.habits{min-width:0}@media(max-width:760px){.habits .habit-tracker{grid-template-columns:82px repeat(var(--habit-days),15px) 4px;column-gap:3px}.habits .habit-dot{width:11px;height:11px}.habits .habit-tracker-name button{max-width:78px}}
 
+/* Coluna do HOJE no widget da Home — faixa contínua com borda e sombra */
+.habits .habit-tracker {
+  position: relative;
+}
+
+.habits .habit-today-highlight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(
+    116px +
+    4px +
+    (var(--today-index) * (18px + 4px)) -
+    2px
+  );
+  width: 22px;
+  border: 1px solid rgba(63, 156, 115, .42);
+  border-radius: 14px;
+  box-sizing: border-box;
+  background: rgba(63, 156, 115, .10);
+  box-shadow:
+    0 0 0 1px rgba(63, 156, 115, .07),
+    0 0 8px 3px rgba(63, 156, 115, .15),
+    0 0 18px 6px rgba(63, 156, 115, .08);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.habits .habit-tracker > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 760px) {
+  .habits .habit-today-highlight {
+    left: calc(
+      100px +
+      3px +
+      (var(--today-index) * (16px + 3px)) -
+      2px
+    );
+    width: 20px;
+  }
+}
+
 /* Fixar atividade e manter o dia de hoje sempre acessível */
 .habits .habit-tracker{position:relative}
 .habits .habit-tracker-name{position:sticky;left:0;z-index:4;background:#fff;padding-left:2px;padding-right:6px;box-shadow:8px 0 10px -12px rgba(40,60,50,.35)}
 .habits .habit-name-head{position:sticky;left:0;z-index:6;background:#fff;padding-left:2px}
-.habits .habit-dot.today{position:sticky;left:95px;z-index:5;background:#fff}
-.habits .habit-dot.today.completed{background:var(--habit-color);z-index:6}
-.habits .habit-date.today{position:sticky;left:95px;z-index:7}
-@media(max-width:760px){.habits .habit-dot.today,.habits .habit-date.today{left:85px}}
+.habits .habit-dot.today{box-shadow:0 0 0 2px rgba(76,164,119,.13);border-color:#83bd9e}
+.habits .habit-dot.today.completed{background:var(--habit-color)}
 
 
 /* =========================================================
