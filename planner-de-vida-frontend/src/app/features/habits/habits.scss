@@ -274,11 +274,29 @@
 
 .habit-tracker-scroll {
   min-width: 0;
-  overflow-x: auto;
+  overflow-x: scroll;
   overflow-y: hidden;
   padding: 0 0 6px;
   scrollbar-width: thin;
-  scrollbar-color: #c8d0cc transparent;
+  scrollbar-color: #bfc9c4 transparent;
+  scrollbar-gutter: stable;
+}
+
+.habit-tracker-scroll::-webkit-scrollbar {
+  height: 7px;
+}
+
+.habit-tracker-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.habit-tracker-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #bfc9c4;
+}
+
+.habit-tracker-scroll::-webkit-scrollbar-thumb:hover {
+  background: #9eaaa4;
 }
 
 .habit-days {
