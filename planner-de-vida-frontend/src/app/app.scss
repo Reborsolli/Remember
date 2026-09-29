@@ -694,3 +694,137 @@
 .brand-name-green { color: #4f9f83; }
 .logout-action { color: #b76c5b !important; }
 .logout-action:hover { background: #fff1ed !important; }
+
+
+/* =========================================================
+   MENU — ajuste final de proporção e leitura
+   ========================================================= */
+.brand-name {
+  white-space: nowrap;
+  line-height: 1;
+}
+.brand-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.brand-copy > div:last-child {
+  min-width: 0;
+}
+.sidebar-menu-button {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.sidebar-menu-button mat-icon {
+  width: 19px;
+  height: 19px;
+  font-size: 19px;
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    width: min(255px, 86vw);
+    padding: 16px 12px 14px;
+  }
+
+  .brand {
+    padding: 2px 6px 20px;
+    gap: 8px;
+  }
+
+  .brand-copy {
+    gap: 8px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    flex: 0 0 32px;
+  }
+
+  .brand-name {
+    font-size: 16px;
+    letter-spacing: -.03em;
+  }
+
+  .brand-subtitle {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+
+  .sidebar-menu-button {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .navigation {
+    flex: 0 0 auto;
+  }
+
+  .nav-section {
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    padding: 0 10px 6px;
+    font-size: 8px;
+  }
+
+  .nav-item {
+    min-height: 39px;
+    padding: 0 10px;
+    gap: 11px;
+    font-size: 12px;
+  }
+
+  .nav-item mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    flex: 0 0 18px;
+  }
+
+  .sidebar-bottom-actions {
+    margin-top: 18px !important;
+    gap: 2px;
+  }
+
+  .sidebar-action {
+    min-height: 39px;
+    padding: 0 10px;
+    gap: 11px;
+    font-size: 12px;
+  }
+
+  .sidebar-action mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  .sidebar-motivation-card {
+    margin: 8px 2px 0;
+    padding: 12px 12px 10px;
+  }
+
+  .sidebar-motivation-card p {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 360px) {
+  .sidebar {
+    width: 242px;
+  }
+
+  .brand-name {
+    font-size: 15px;
+  }
+
+  .brand-subtitle {
+    font-size: 8px;
+  }
+}
