@@ -22,7 +22,7 @@ public class HabitController {
     @GetMapping
     public List<HabitResponse> all() {
         return repository
-                .findByUserIdAndActiveTrueOrderByIdAsc(users.defaultUser().getId())
+                .findByActiveTrueOrderByIdAsc()
                 .stream()
                 .map(this::toResponse)
                 .toList();
