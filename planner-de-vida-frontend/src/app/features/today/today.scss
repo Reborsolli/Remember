@@ -4930,3 +4930,70 @@
     font-size: 9px;
   }
 }
+
+
+/* CORREÇÃO FINAL — logo e saudação lado a lado */
+.welcome {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  width: 100% !important;
+}
+
+.welcome > .welcome-identity {
+  width: auto !important;
+  max-width: none !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 16px !important;
+}
+
+.welcome > .welcome-spacer {
+  display: none !important;
+}
+
+.welcome .welcome-info {
+  width: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+.welcome .welcome-info .greeting-text,
+.welcome .welcome-info .day-summary,
+.welcome .welcome-info .mood-check {
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+
+.welcome .welcome-info .date {
+  margin-left: 0 !important;
+}
+
+@media (max-width: 700px) {
+  .welcome > .welcome-identity {
+    gap: 10px !important;
+  }
+
+  .welcome .welcome-identity .greeting-logo {
+    width: 58px !important;
+    height: 58px !important;
+    flex-basis: 58px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .welcome > .welcome-identity {
+    gap: 8px !important;
+  }
+
+  .welcome .welcome-identity .greeting-logo {
+    width: 50px !important;
+    height: 50px !important;
+    flex-basis: 50px !important;
+  }
+}
