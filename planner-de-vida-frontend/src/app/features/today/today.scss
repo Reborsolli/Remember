@@ -2908,3 +2908,47 @@
 :host-context(.dark-mode) .habits .habit-tracker-name button {
   color: #e5ece8;
 }
+
+/* Correção final do widget de hábitos da Home */
+.habits .habit-tracker-name {
+  display: grid !important;
+  grid-template-columns: 12px minmax(0, 1fr) !important;
+  align-items: center !important;
+  column-gap: 8px !important;
+  width: var(--habit-label-width) !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.habits .habit-tracker-name .habit-mini-dot {
+  justify-self: center;
+}
+
+.habits .habit-tracker-name button {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  color: #53625b !important;
+  background: transparent !important;
+  border: 0 !important;
+  text-align: left !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.habits .habit-tracker-name button:hover {
+  color: #2f8b68 !important;
+}
+
+.habits .habit-tracker-scroll {
+  height: auto !important;
+  max-height: none !important;
+}
+
