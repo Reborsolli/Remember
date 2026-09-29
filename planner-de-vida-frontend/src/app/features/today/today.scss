@@ -4763,3 +4763,26 @@
     gap: 10px !important;
   }
 }
+
+
+/* CORREÇÃO: a agenda precisa ocupar TODA a coluna esquerda.
+   O align-self:start estava fazendo o painel encolher ao conteúdo. */
+@media (min-width: 701px) {
+  .main-layout .agenda-column {
+    width: 100% !important;
+    min-width: 0 !important;
+    align-items: stretch !important;
+  }
+
+  .main-layout .agenda-panel {
+    width: 100% !important;
+    max-width: none !important;
+    align-self: stretch !important;
+    box-sizing: border-box !important;
+  }
+
+  .main-layout .dashboard-grid {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
