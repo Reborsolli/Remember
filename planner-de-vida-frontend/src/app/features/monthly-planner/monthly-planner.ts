@@ -1,4 +1,5 @@
 import { Component, HostListener, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ApiService, PlannerEvent } from '../../core/api.service';
 
 interface CalendarDay {
@@ -11,6 +12,7 @@ interface CalendarDay {
 @Component({
   selector: 'app-monthly-planner',
   standalone: true,
+  imports: [FormsModule],
   templateUrl: './monthly-planner.html',
   styleUrl: './monthly-planner.scss'
 })
