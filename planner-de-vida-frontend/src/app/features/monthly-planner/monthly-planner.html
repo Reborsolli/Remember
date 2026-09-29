@@ -1,1 +1,67 @@
-<div class="page"><div class="heading"><span>PLANEJAMENTO</span><h1>Mês</h1><p>Compromissos vindos da API.</p></div><div class="list">@for(e of items;track e.id){<article class="card"><b>{{e.eventDate}} · {{e.startTime ? e.startTime.slice(0,5) : '--:--'}}</b><span>{{e.icon||'📌'}} {{e.title}}</span></article>} @empty{<article class="card">Nenhum compromisso encontrado.</article>}</div></div>
+<div class="monthly-page">
+  <header class="monthly-heading">
+    <div class="monthly-title">
+      <span>PLANEJAMENTO</span>
+      <h1>Minha agenda mensal</h1>
+      <p>Todos os compromissos da agenda diária e do planner semanal, sincronizados automaticamente.</p>
+    </div>
+
+    <div class="monthly-actions">
+      <button type="button" (click)="previousMonth()" aria-label="Mês anterior">‹</button>
+      <button type="button" class="today-button" (click)="goToToday()">Hoje</button>
+      <strong>{{ monthLabel }}</strong>
+      <button type="button" (click)="nextMonth()" aria-label="Próximo mês">›</button>
+    </div>
+  </header>
+
+  @if (error) {
+    <div class="monthly-error">{{ error }}</div>
+  }
+
+  <section class="calendar-card">
+    <div class="week-header">
+      @for (label of weekLabels; track label) {
+        <div>{{ label }}</div>
+      }
+    </div>
+
+    <div class="calendar-grid">
+      @for (day of calendarDays; track day.date) {
+        <article
+          class="calendar-day"
+          [class.other-month]="!day.currentMonth"
+          [class.today]="day.today"
+        >
+          <div class="day-number">
+            <span>{{ day.day }}</span>
+            @if (day.today) {
+              <small>Hoje</small>
+            }
+          </div>
+
+          <div class="day-events">
+            @for (event of eventsFor(day.date); track trackEvent(event)) {
+              <div
+                class="month-event"
+                [class.urgent]="event.icon === '⚠️' || event.icon === '🚨'"
+                [title]="event.description || event.title"
+              >
+                <span class="event-icon">{{ event.icon || '📌' }}</span>
+                <span class="event-info">
+                  <strong>{{ event.title }}</strong>
+                  @if (event.startTime) {
+                    <small>{{ eventTime(event) }}{{ event.endTime ? ' – ' + event.endTime.slice(0, 5) : '' }}</small>
+                  }
+                </span>
+              </div>
+            }
+          </div>
+        </article>
+      }
+    </div>
+
+    @if (loading) {
+      <div class="calendar-loading">Carregando compromissos...</div>
+    }
+  </section>
+</div>
