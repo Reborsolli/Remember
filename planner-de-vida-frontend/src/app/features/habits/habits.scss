@@ -361,7 +361,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 33px;
+  left: calc(4px + (var(--day-index) * (var(--habit-cell) + var(--habit-gap))) - 2px);
+  width: calc(var(--habit-cell) + 4px);
   border: 1px solid rgba(63,156,115,.42);
   border-radius: 18px;
   box-sizing: border-box;
