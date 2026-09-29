@@ -87,7 +87,9 @@ export class MonthlyPlanner {
 
     this.calendarDays = [];
 
-    for (let i = 0; i < 42; i++) {
+    const totalCells = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+
+    for (let i = 0; i < totalCells; i++) {
       const dayIndex = i - firstWeekday + 1;
       let date: Date;
       let currentMonth = true;
