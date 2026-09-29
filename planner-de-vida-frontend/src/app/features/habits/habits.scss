@@ -627,3 +627,32 @@
   z-index: 1;
 }
 
+
+/* Coluna HÁBITO fixa durante a rolagem horizontal */
+.board-scroll {
+  position: relative;
+}
+
+.month-grid .header-label,
+.month-grid .habit-label {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: #fff;
+  box-shadow: 8px 0 12px -11px rgba(35, 59, 47, .35);
+}
+
+.month-grid .header-label {
+  z-index: 4;
+}
+
+.month-grid .date-column-highlight {
+  z-index: 1;
+}
+
+@media (max-width: 760px) {
+  .month-grid .header-label,
+  .month-grid .habit-label {
+    background: #fff;
+  }
+}
