@@ -293,15 +293,17 @@
   width: calc(var(--habit-cell) + 2px);
   pointer-events: none;
   z-index: 0;
+  border: 1px solid rgba(63, 156, 115, .42);
   border-radius: 18px;
+  box-sizing: border-box;
 }
 
 .date-column-highlight.is-today {
-  background: rgba(63, 156, 115, .12);
+  background: rgba(63, 156, 115, .10);
   box-shadow:
-    0 0 0 2px rgba(63, 156, 115, .10),
-    0 0 10px 5px rgba(63, 156, 115, .16),
-    0 0 24px 10px rgba(63, 156, 115, .10);
+    0 0 0 1px rgba(63, 156, 115, .08),
+    0 0 8px 3px rgba(63, 156, 115, .15),
+    0 0 18px 6px rgba(63, 156, 115, .08);
 }
 
 .date-number,
