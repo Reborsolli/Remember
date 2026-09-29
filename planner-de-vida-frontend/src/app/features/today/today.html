@@ -80,16 +80,14 @@
         </div>
       </div>
 
-      <div class="recurring-agenda">
-      <div class="recurring-agenda-head">
+      <div class="recurring-agenda" [class.is-open]="showRecurringMagnets">
+      <button type="button" class="recurring-agenda-head" (click)="toggleRecurringMagnets()" aria-label="Abrir atividades que se repetem">
         <div>
-          <span class="note-label">🧲 ÍMÃS RECORRENTES</span>
-          <small>Adicione rapidamente algo que se repete ao dia.</small>
+          <span class="note-label">🧲 ATIVIDADES QUE SE REPETEM</span>
+          <small>Clique aqui para escolher uma atividade.</small>
         </div>
-        <button type="button" class="recurring-toggle" (click)="toggleRecurringMagnets()">
-          {{ showRecurringMagnets ? 'Ocultar' : 'Mostrar' }}
-        </button>
-      </div>
+        <mat-icon>{{ showRecurringMagnets ? 'expand_less' : 'chevron_right' }}</mat-icon>
+      </button>
       @if (showRecurringMagnets) {
         <div class="recurring-agenda-list">
           @for (preset of recurringMagnets; track preset.id) {
