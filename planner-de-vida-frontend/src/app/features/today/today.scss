@@ -4069,3 +4069,77 @@
     min-height: 76px !important;
   }
 }
+
+
+/* ÚLTIMA REGRA — proporção exatamente como a referência */
+.agenda-top-cards {
+  display: grid !important;
+  grid-template-columns: minmax(0, 78%) minmax(0, 20%) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  justify-content: space-between !important;
+  align-items: start !important;
+  gap: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.agenda-top-cards > .agenda-notes {
+  grid-column: 1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+.agenda-top-cards > .recurring-agenda {
+  grid-column: 2 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  align-self: start !important;
+}
+
+.agenda-top-cards .priorities-note {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 76px !important;
+  min-height: 76px !important;
+  box-sizing: border-box !important;
+}
+
+.agenda-top-cards .priority-lines {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px 22px !important;
+}
+
+.agenda-top-cards .priority-lines > span,
+.agenda-top-cards .priority-lines > button {
+  width: auto !important;
+  flex: 0 0 auto !important;
+}
+
+.agenda-top-cards > .recurring-agenda,
+.agenda-top-cards > .recurring-agenda .recurring-agenda-head {
+  height: 76px !important;
+  min-height: 76px !important;
+  box-sizing: border-box !important;
+}
+
+.agenda-top-cards > .recurring-agenda.is-open {
+  height: auto !important;
+}
+
+@media (max-width: 700px) {
+  .agenda-top-cards {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .agenda-top-cards > .agenda-notes,
+  .agenda-top-cards > .recurring-agenda {
+    grid-column: 1 !important;
+  }
+}
