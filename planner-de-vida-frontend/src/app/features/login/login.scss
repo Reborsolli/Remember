@@ -334,3 +334,39 @@ input::placeholder { color: #a0b0b3; }
   .login-panel { padding: 18px 12px 42px; }
   .login-card { border-radius: 20px; padding: 26px 20px; }
 }
+
+
+/* A arte oficial do login é a imagem enviada pela usuária.
+   Não recriar, redesenhar ou alterar a composição. */
+.login-visual {
+  padding: 24px;
+  background: #f1fbfd;
+  border-right: 1px solid #dcebed;
+}
+
+.login-art-wrap {
+  width: min(100%, 560px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-art {
+  display: block;
+  width: min(100%, 342px);
+  height: auto;
+  object-fit: contain;
+  border: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 850px) {
+  .login-visual {
+    min-height: 300px;
+    padding: 18px;
+  }
+
+  .login-art {
+    width: min(100%, 300px);
+  }
+}
