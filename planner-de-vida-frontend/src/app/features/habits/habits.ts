@@ -108,11 +108,9 @@ export class Habits {
 
     window.setTimeout(() => {
       const container = this.boardScroll?.nativeElement;
-      const today = container?.querySelector<HTMLElement>('.date-number.is-today');
-      if (!container || !today) return;
+      if (!container) return;
 
-      // A coluna HÁBITO deve permanecer visível.
-      // Não role automaticamente até o dia de hoje, pois isso esconde os nomes.
+      // A página de Hábitos começa no dia 1, igual ao tracker da Home.
       container.scrollTo({ left: 0, behavior: 'auto' });
     }, 50);
   }
@@ -193,6 +191,10 @@ export class Habits {
         this.error = 'Não foi possível excluir o hábito.';
       }
     });
+  }
+
+  private habitTodayHighlightLeft(dayIndex: number) {
+    return 4 + dayIndex * (24 + 5) - 2;
   }
 
   habitColor(index: number) {
