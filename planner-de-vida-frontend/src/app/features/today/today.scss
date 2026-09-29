@@ -2791,8 +2791,10 @@ button.board-tool {
 
 
 /* =========================================================
-   HÁBITOS — WIDGET MODERNO DO DIÁRIO
+   HÁBITOS — WIDGET DA HOME
+   Visual alinhado à página Hábitos
    ========================================================= */
+
 .habits {
   border: 1px solid #e7eeea;
   border-radius: 20px;
@@ -2853,10 +2855,6 @@ button.board-tool {
   font-weight: 750;
 }
 
-.habits .panel-title a:hover {
-  background: #edf7f1;
-}
-
 .habit-progress {
   display: grid;
   gap: 7px;
@@ -2884,64 +2882,186 @@ button.board-tool {
   transition: width .25s ease;
 }
 
+.habits .habit-tracker-scroll {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 2px 7px;
+  scrollbar-width: thin;
+  scrollbar-color: #c8d0cc transparent;
+}
+
 .habits .habit-tracker {
-  grid-template-columns: 116px repeat(var(--habit-days), 18px) 4px;
-  column-gap: 4px;
-  row-gap: 7px;
-  padding-top: 6px;
+  --habit-label-width: 112px;
+  --habit-cell: 24px;
+  --habit-gap: 5px;
+  display: grid;
+  grid-template-columns:
+    var(--habit-label-width)
+    repeat(var(--habit-days), var(--habit-cell))
+    6px;
+  column-gap: var(--habit-gap);
+  row-gap: 8px;
+  align-items: center;
+  min-width: max-content;
+  padding: 4px 3px 6px;
+  position: relative;
 }
 
 .habits .habit-name-head {
   color: #9aa59f;
   font-size: 8px;
+  font-weight: 800;
   letter-spacing: .14em;
 }
 
+.habits .habit-date {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  color: #89958f;
+  font-size: 8px;
+  font-weight: 750;
+  border-radius: 9px;
+}
+
+.habits .habit-date.today {
+  color: #fff;
+  background: #3f9c73;
+  box-shadow: 0 5px 11px rgba(63,156,115,.20);
+}
+
 .habits .habit-tracker-name {
-  height: 25px;
-  gap: 6px;
-  padding-left: 2px;
+  min-width: 0;
+  min-height: 27px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 6px 3px 2px;
+  border-bottom: 1px solid #eef2f0;
   background: #fff;
 }
 
 .habits .habit-tracker-name button {
-  max-width: 94px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
   color: #53625b;
   font-size: 10px;
   font-weight: 650;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.habits .habit-tracker-name button:hover {
+  color: #3d9a70;
 }
 
 .habits .habit-mini-dot {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
   border-radius: 50%;
   background: var(--habit-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--habit-color) 13%, transparent);
 }
 
 .habits .habit-dot {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  justify-self: center;
+  border: 1.5px solid #d5dfda;
+  border-radius: 50%;
+  background: #fbfdfc;
+  color: transparent;
+  cursor: pointer;
+  transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+.habits .habit-dot:hover {
+  transform: scale(1.08);
+  border-color: var(--habit-color);
+  box-shadow: 0 4px 10px rgba(44, 68, 56, .10);
+}
+
+.habits .habit-dot mat-icon {
   width: 13px;
   height: 13px;
-  border-color: #d4dfda;
-  background: #fbfdfc;
+  font-size: 13px;
+  color: #fff;
 }
 
 .habits .habit-dot.completed {
-  box-shadow: 0 3px 8px color-mix(in srgb, var(--habit-color) 25%, transparent);
+  background: var(--habit-color);
+  border-color: var(--habit-color);
+  box-shadow: 0 4px 9px color-mix(in srgb, var(--habit-color) 28%, transparent);
 }
 
 .habits .habit-dot.today {
-  box-shadow: 0 0 0 3px rgba(63,156,115,.10);
+  border-color: #77b89a;
+  box-shadow: 0 0 0 3px rgba(63,156,115,.12);
+}
+
+.habits .habit-dot.completed.today {
+  box-shadow:
+    0 0 0 3px rgba(63,156,115,.13),
+    0 4px 9px color-mix(in srgb, var(--habit-color) 28%, transparent);
+}
+
+.habits .habit-end {
+  height: 27px;
+  border-bottom: 1px solid #eef2f0;
+}
+
+/* Coluna do HOJE: mesma linguagem visual da página Hábitos */
+.habits .habit-today-highlight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(
+    var(--habit-label-width) +
+    var(--habit-gap) +
+    (var(--today-index) * (var(--habit-cell) + var(--habit-gap))) -
+    2px
+  );
+  width: calc(var(--habit-cell) + 4px);
+  pointer-events: none;
+  z-index: 0;
+  border: 1px solid rgba(63,156,115,.42);
+  border-radius: 18px;
+  box-sizing: border-box;
+  background: rgba(63,156,115,.10);
+  box-shadow:
+    0 0 0 1px rgba(63,156,115,.08),
+    0 0 8px 3px rgba(63,156,115,.15),
+    0 0 18px 6px rgba(63,156,115,.08);
+}
+
+.habits .habit-tracker > * {
+  position: relative;
+  z-index: 1;
 }
 
 @media (max-width: 760px) {
   .habits .habit-tracker {
-    grid-template-columns: 100px repeat(var(--habit-days), 16px) 4px;
-    column-gap: 3px;
+    --habit-label-width: 100px;
+    --habit-cell: 21px;
+    --habit-gap: 4px;
   }
 
-  .habits .habit-tracker-name button {
-    max-width: 78px;
+  .habits .habit-dot {
+    width: 18px;
+    height: 18px;
   }
 }
 
