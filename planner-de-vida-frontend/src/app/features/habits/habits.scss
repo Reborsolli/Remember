@@ -286,8 +286,7 @@
   --habit-gap: 5px;
   display: grid;
   grid-template-columns: repeat(var(--habit-days, 31), var(--habit-cell));
-  grid-auto-columns: var(--habit-cell);
-  grid-auto-flow: row;
+  grid-template-rows: repeat(var(--habit-rows, 5), 28px);
   column-gap: var(--habit-gap);
   row-gap: 8px;
   align-items: center;
@@ -379,12 +378,13 @@
   z-index: 0;
 }
 
-.habit-days > * {
+.habit-days > *:not(.habit-today-highlight) {
   position: relative;
   z-index: 1;
 }
 
 .habit-days > .habit-today-highlight {
+  position: absolute;
   z-index: 0;
 }
 
