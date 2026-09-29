@@ -3974,3 +3974,98 @@
     row-gap: 10px !important;
   }
 }
+
+
+/* Referência final: prioridades lado a lado e recorrentes alinhados */
+.agenda-top-cards {
+  display: grid !important;
+  grid-template-columns: minmax(0, 64%) minmax(230px, 30%) !important;
+  justify-content: space-between !important;
+  align-items: start !important;
+  column-gap: 0 !important;
+}
+
+.agenda-top-cards .agenda-notes,
+.agenda-top-cards .priorities-note,
+.agenda-top-cards .recurring-agenda {
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.agenda-top-cards .priorities-note {
+  min-height: 76px !important;
+  height: 76px !important;
+  padding: 11px 18px !important;
+}
+
+.agenda-top-cards .priorities-note .note-label {
+  display: block !important;
+  text-align: center !important;
+  margin-bottom: 8px !important;
+}
+
+.agenda-top-cards .priorities-note .priority-lines {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 7px 18px !important;
+  width: 100% !important;
+}
+
+.agenda-top-cards .priorities-note .priority-lines > span,
+.agenda-top-cards .priorities-note .priority-lines .red-priority-line {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+
+.agenda-top-cards .priorities-note .red-priority-line {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+
+.agenda-top-cards .recurring-agenda {
+  min-height: 76px !important;
+  height: 76px !important;
+  max-height: none !important;
+  overflow: hidden !important;
+}
+
+.agenda-top-cards .recurring-agenda-head {
+  width: 100% !important;
+  height: 76px !important;
+  min-height: 76px !important;
+  box-sizing: border-box !important;
+}
+
+.agenda-top-cards .recurring-agenda.is-open {
+  height: auto !important;
+  max-height: 260px !important;
+}
+
+.agenda-top-cards .recurring-agenda.is-open .recurring-agenda-head {
+  height: 58px !important;
+  min-height: 58px !important;
+}
+
+.agenda-top-cards .recurring-agenda-list {
+  max-height: 190px !important;
+  overflow-y: auto !important;
+}
+
+@media (max-width: 700px) {
+  .agenda-top-cards {
+    grid-template-columns: 1fr !important;
+    row-gap: 10px !important;
+  }
+
+  .agenda-top-cards .priorities-note,
+  .agenda-top-cards .recurring-agenda {
+    height: auto !important;
+    min-height: 76px !important;
+  }
+}
