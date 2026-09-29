@@ -1,3 +1,4 @@
+.monthly-page { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 .monthly-page {
   width: min(1180px, calc(100% - 32px));
   margin: 0 auto;
@@ -273,5 +274,71 @@
 
   .monthly-title p {
     max-width: 310px;
+  }
+}
+
+
+.monthly-notes {
+  margin-top: 16px;
+  padding: 18px 20px 20px;
+  border: 1px solid #e0e9e4;
+  border-radius: 18px;
+  background: #fbfdfc;
+  box-shadow: 0 10px 28px rgba(42, 65, 54, .05);
+}
+
+.notes-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 11px;
+}
+
+.notes-heading span {
+  color: #3d9a72;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+.notes-heading h2 {
+  margin: 4px 0 0;
+  color: #33443c;
+  font-size: 17px;
+  letter-spacing: -.02em;
+}
+
+.notes-heading small {
+  color: #84918b;
+  font-size: 10px;
+}
+
+.monthly-notes textarea {
+  width: 100%;
+  min-height: 105px;
+  resize: vertical;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #dce7e1;
+  border-radius: 12px;
+  outline: none;
+  background: #fff;
+  color: #43524b;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.monthly-notes textarea:focus {
+  border-color: #78b899;
+  box-shadow: 0 0 0 3px rgba(63, 156, 115, .10);
+}
+
+@media (max-width: 700px) {
+  .notes-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
   }
 }
