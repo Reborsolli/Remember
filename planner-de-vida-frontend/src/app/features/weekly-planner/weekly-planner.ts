@@ -70,6 +70,9 @@ export class WeeklyPlanner {
   selectedBoardId: string | null = null;
   selectedRecurringId: string | null = null;
   trashActive = false;
+  undoDeleteEventId: number | null = null;
+  undoDeleteItem: BoardItem | null = null;
+  undoDeleteTimer: ReturnType<typeof setTimeout> | null = null;
   showRecurringMagnets = false;
   showEventModal = false;
   savingEvent = false;
@@ -298,8 +301,51 @@ export class WeeklyPlanner {
     const item = this.boardItems.find(x => x.id === id);
     if (!item?.eventId) return;
     this.api.deleteEvent(item.eventId).subscribe({
-      next: () => { this.endBoardDrag(); this.load(); },
+      next: () => {
+        this.endBoardDrag();
+        this.undoDeleteEventId = item.eventId!;
+        this.undoDeleteItem = item;
+        this.load();
+        if (this.undoDeleteTimer) clearTimeout(this.undoDeleteTimer);
+        this.undoDeleteTimer = setTimeout(() => {
+          this.undoDeleteEventId = null;
+          this.undoDeleteItem = null;
+          this.cdr.detectChanges();
+        }, 10000);
+      },
       error: e => { console.error(e); this.error = 'Não foi possível excluir o ímã.'; this.cdr.detectChanges(); }
+    });
+  }
+
+  undoDelete() {
+    const item = this.undoDeleteItem;
+    if (!item || !this.undoDeleteEventId) return;
+
+    const eventId = this.undoDeleteEventId;
+    const payload: Partial<PlannerEvent> = {
+      title: item.title,
+      description: item.description,
+      eventDate: item.date,
+      startTime: item.startTime || '00:00',
+      endTime: item.endTime || '00:00',
+      icon: item.icon || '📌',
+      completed: false
+    };
+
+    this.api.createEvent(payload).subscribe({
+      next: created => {
+        this.setUrgency(`event-${created.id}`, item.urgency || 'good');
+        this.setUnscheduled(created.id, item.unscheduled ?? false);
+        this.undoDeleteEventId = null;
+        this.undoDeleteItem = null;
+        if (this.undoDeleteTimer) clearTimeout(this.undoDeleteTimer);
+        this.load();
+      },
+      error: e => {
+        console.error(e);
+        this.error = 'Não foi possível recuperar o compromisso.';
+        this.cdr.detectChanges();
+      }
     });
   }
 
