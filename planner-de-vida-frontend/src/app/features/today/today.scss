@@ -3934,3 +3934,43 @@
     gap: 10px !important;
   }
 }
+
+
+/* AJUSTE DEFINITIVO — proporção da referência */
+.agenda-top-cards {
+  display: grid !important;
+  grid-template-columns: minmax(0, 64%) minmax(0, 30%) !important;
+  justify-content: space-between !important;
+  column-gap: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.agenda-top-cards .agenda-notes {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.agenda-top-cards .agenda-note.priorities-note {
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.agenda-top-cards .recurring-agenda {
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.agenda-top-cards .recurring-agenda-head {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 700px) {
+  .agenda-top-cards {
+    grid-template-columns: 1fr !important;
+    row-gap: 10px !important;
+  }
+}
