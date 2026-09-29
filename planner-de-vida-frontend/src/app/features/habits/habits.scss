@@ -285,7 +285,9 @@
   --habit-cell: 24px;
   --habit-gap: 5px;
   display: grid;
-  grid-template-columns: repeat(var(--habit-days), var(--habit-cell));
+  grid-template-columns: repeat(var(--habit-days, 31), var(--habit-cell));
+  grid-auto-columns: var(--habit-cell);
+  grid-auto-flow: row;
   column-gap: var(--habit-gap);
   row-gap: 8px;
   align-items: center;
