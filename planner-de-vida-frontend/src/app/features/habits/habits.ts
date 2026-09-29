@@ -1,6 +1,6 @@
 import { Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { map, retry, timer, timeout } from 'rxjs';
+import { timeout } from 'rxjs';
 import { ApiService, HabitDay } from '../../core/api.service';
 
 interface MonthDay {
@@ -56,53 +56,28 @@ export class Habits {
     this.loading = true;
     this.error = '';
 
-    this.api.habits()
-      .pipe(
-        timeout(3000),
-        retry({
-          count: 1,
-          delay: (_error, attempt) => timer(attempt * 700)
-        })
-      )
+    // A tela de hábitos não deve depender de /api/habits para abrir.
+    // O dashboard já entrega os hábitos do usuário e evita ficar preso
+    // no carregamento quando o endpoint específico de hábitos está lento.
+    this.api.today(this.todayDate)
+      .pipe(timeout(3000))
       .subscribe({
-        next: habits => {
-          this.items = habits.map(habit => ({
+        next: dashboard => {
+          this.items = (dashboard.habits ?? []).map(habit => ({
             ...habit,
-            completed: false
+            active: true
           }));
 
           this.loading = false;
+          this.error = '';
           this.loadMonthCompletions();
           this.focusToday();
         },
         error: error => {
-          console.error('Erro ao carregar hábitos:', error);
-
-          // Se /api/habits estiver travando, usa os hábitos que já vêm
-          // no dashboard. Assim a tela não fica presa em "Carregando".
-          this.api.today(this.todayDate)
-            .pipe(
-              timeout(5000),
-              map(dashboard => dashboard.habits ?? [])
-            )
-            .subscribe({
-              next: habits => {
-                this.items = habits.map(habit => ({
-                  ...habit,
-                  completed: false
-                }));
-
-                this.loading = false;
-                this.error = '';
-                this.loadMonthCompletions();
-                this.focusToday();
-              },
-              error: fallbackError => {
-                console.error('Fallback do dashboard também falhou:', fallbackError);
-                this.error = 'Não foi possível carregar os hábitos. Verifique se o Spring Boot está rodando na porta 8080.';
-                this.loading = false;
-              }
-            });
+          console.error('Erro ao carregar hábitos pelo dashboard:', error);
+          this.items = [];
+          this.loading = false;
+          this.error = 'Não foi possível carregar os hábitos. Verifique se o Spring Boot está rodando na porta 8080.';
         }
       });
   }
