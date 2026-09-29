@@ -3062,3 +3062,24 @@
     min-height: 440px;
   }
 }
+
+
+/* Saudação centralizada na largura inteira */
+.welcome {
+  position: relative;
+  justify-content: center;
+  text-align: center;
+}
+.welcome > div:first-child {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.welcome-spacer { display: none; }
+.greeting {
+  justify-content: center;
+  font-size: clamp(26px, 3vw, 38px);
+}
+.date { font-size: 12px; }
+.day-summary, .mood-check { justify-content: center; }
