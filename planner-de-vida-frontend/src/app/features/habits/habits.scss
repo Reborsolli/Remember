@@ -63,13 +63,11 @@
   cursor: pointer;
   font-size: 12px;
   font-weight: 750;
-  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
 }
 
 .primary-action:hover {
-  transform: translateY(-2px);
   background: #28795a;
-  box-shadow: 0 12px 26px rgba(47, 139, 104, .24);
+  transform: translateY(-2px);
 }
 
 .primary-action mat-icon {
@@ -134,7 +132,6 @@
   margin-top: 3px;
   color: #26332d;
   font-size: 17px;
-  letter-spacing: -.02em;
 }
 
 .habit-board {
@@ -158,7 +155,6 @@
   margin: 4px 0 0;
   color: #26352e;
   font-size: 18px;
-  letter-spacing: -.025em;
 }
 
 .today-badge {
@@ -182,100 +178,41 @@
   box-shadow: 0 0 0 4px rgba(66,168,120,.11);
 }
 
-.board-scroll {
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 17px 18px 20px;
-  scrollbar-width: thin;
-  scrollbar-color: #c9d7d0 transparent;
-}
-
-.month-grid {
-  --habit-days: 31;
-  --habit-label-width: 205px;
-  --habit-cell: 29px;
-  --habit-end-width: 8px;
+.habit-tracker-shell {
   display: grid;
-  grid-template-columns: var(--habit-label-width) repeat(var(--habit-days), var(--habit-cell)) var(--habit-end-width);
-  column-gap: 5px;
-  row-gap: 8px;
-  align-items: center;
-  min-width: max-content;
+  grid-template-columns: 205px minmax(0, 1fr);
+  min-width: 0;
+  align-items: start;
 }
 
-.habit-label {
-  min-height: 30px;
+.habit-labels {
+  min-width: 0;
+  position: relative;
+  z-index: 4;
+  background: #fff;
+}
+
+.habit-name-head {
+  height: 32px;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 4px 7px 4px 5px;
-  border-bottom: 1px solid #eef2f0;
-}
-
-.header-label {
-  min-height: 24px;
-  justify-content: flex-end;
+  align-items: center;
+  padding: 0 8px;
   color: #9aa59f;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: .14em;
+  box-sizing: border-box;
 }
 
-.habit-name-row {
-  min-width: 0;
+.habit-tracker-name {
+  height: 38px;
   display: flex;
   align-items: center;
-  gap: 6px;
-}
-
-.habit-name {
-  min-width: 0;
-  flex: 1 1 auto;
-  display: inline-flex;
-  align-items: center;
   gap: 8px;
-  max-width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #44534c;
-  font-size: 11px;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-}
-
-.habit-name:hover {
-  color: #2f8b68;
-}
-
-.habit-delete {
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #a7b0ab;
-  cursor: pointer;
-  opacity: .45;
-  transition: opacity .16s ease, color .16s ease, background .16s ease, transform .16s ease;
-}
-
-.habit-delete mat-icon {
-  width: 16px;
-  height: 16px;
-  font-size: 16px;
-}
-
-.habit-delete:hover {
-  opacity: 1;
-  color: #c75d59;
-  background: #fff1f0;
-  transform: scale(1.05);
+  padding: 4px 7px 4px 5px;
+  border-bottom: 1px solid #eef2f0;
+  background: #fff;
+  box-sizing: border-box;
 }
 
 .habit-color {
@@ -287,23 +224,86 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--habit-color) 14%, transparent);
 }
 
-.habit-label small {
-  margin: 3px 0 0 16px;
+.habit-name {
+  min-width: 0;
+  flex: 1;
   overflow: hidden;
-  color: #a0aaa5;
-  font-size: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #44534c;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.habit-name:hover {
+  color: #2f8b68;
+}
+
+.habit-delete {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #a7b0ab;
+  cursor: pointer;
+  opacity: .55;
+}
+
+.habit-delete:hover {
+  opacity: 1;
+  color: #c75d59;
+  background: #fff1f0;
+}
+
+.habit-delete mat-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+}
+
+.habit-tracker-scroll {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 0 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #c9d7d0 transparent;
+}
+
+.habit-days {
+  --habit-cell: 29px;
+  --habit-gap: 5px;
+  display: grid;
+  grid-template-columns: repeat(var(--habit-days), var(--habit-cell));
+  column-gap: var(--habit-gap);
+  row-gap: 6px;
+  align-items: center;
+  width: max-content;
+  min-width: max-content;
+  padding: 0 4px 2px;
+  position: relative;
 }
 
 .date-number {
-  height: 24px;
+  width: 27px;
+  height: 32px;
   display: grid;
   place-items: center;
+  justify-self: center;
   color: #89958f;
   font-size: 9px;
   font-weight: 750;
-  border-radius: 9px;
+  border-radius: 10px;
 }
 
 .date-number.is-today {
@@ -313,59 +313,82 @@
 }
 
 .month-dot {
-  width: 22px;
-  height: 22px;
+  width: 23px;
+  height: 23px;
   display: grid;
   place-items: center;
-  padding: 0;
   justify-self: center;
+  padding: 0;
   border: 1.5px solid #d5dfda;
   border-radius: 50%;
   background: #fbfdfc;
   color: transparent;
   cursor: pointer;
+  box-sizing: border-box;
   transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
 
 .month-dot:hover {
-  transform: scale(1.12);
+  transform: scale(1.06);
   border-color: var(--habit-color);
-  box-shadow: 0 4px 10px rgba(44, 68, 56, .10);
 }
 
 .month-dot mat-icon {
-  width: 12px;
-  height: 12px;
-  font-size: 12px;
+  width: 13px;
+  height: 13px;
+  font-size: 13px;
   color: #fff;
 }
 
 .month-dot.is-completed {
   background: var(--habit-color);
   border-color: var(--habit-color);
-  box-shadow: 0 5px 12px color-mix(in srgb, var(--habit-color) 42%, transparent), 0 2px 4px rgba(35, 55, 45, .12);
+  box-shadow: 0 4px 9px color-mix(in srgb, var(--habit-color) 28%, transparent);
 }
 
 .month-dot.is-today {
-  box-shadow: 0 0 0 3px rgba(63,156,115,.12), 0 5px 12px rgba(63,156,115,.20);
   border-color: #77b89a;
+  box-shadow: 0 0 0 3px rgba(63,156,115,.12);
 }
 
 .month-dot.is-completed.is-today {
-  box-shadow: 0 0 0 3px rgba(63,156,115,.13), 0 5px 12px rgba(63,156,115,.24), 0 2px 4px rgba(44, 68, 56, .12);
+  box-shadow:
+    0 0 0 3px rgba(63,156,115,.13),
+    0 4px 9px color-mix(in srgb, var(--habit-color) 28%, transparent);
 }
 
-.board-end {
-  height: 30px;
-  border-bottom: 1px solid #eef2f0;
+.date-column-highlight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 33px;
+  border: 1px solid rgba(63,156,115,.42);
+  border-radius: 18px;
+  box-sizing: border-box;
+  background: rgba(63,156,115,.10);
+  box-shadow:
+    0 0 0 1px rgba(63,156,115,.07),
+    0 0 8px 3px rgba(63,156,115,.13);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.habit-days > * {
+  position: relative;
+  z-index: 1;
+}
+
+.habit-days > .date-column-highlight {
+  z-index: 0;
 }
 
 .empty-row {
-  grid-column: 1 / -1;
+  min-height: 180px;
   display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 44px 20px;
+  place-items: center;
+  align-content: center;
+  gap: 5px;
+  padding: 30px;
   color: #53635b;
   text-align: center;
 }
@@ -404,12 +427,6 @@
   padding: 11px 13px;
   border-radius: 13px;
   font-size: 11px;
-}
-
-.status-message mat-icon {
-  width: 18px;
-  height: 18px;
-  font-size: 18px;
 }
 
 .status-message.error {
@@ -456,20 +473,13 @@
   to { transform: rotate(360deg); }
 }
 
-:host-context(.dark-mode) .habits-page {
-  color: #eef3f0;
-}
+:host-context(.dark-mode) .habits-page { color: #eef3f0; }
 
 :host-context(.dark-mode) .hero-copy p,
-:host-context(.dark-mode) .habit-tip,
-:host-context(.dark-mode) .summary-card small {
-  color: #aebbb5;
-}
+:host-context(.dark-mode) .habit-tip { color: #aebbb5; }
 
 :host-context(.dark-mode) .hero-copy .eyebrow,
-:host-context(.dark-mode) .board-kicker {
-  color: #8bc8a9;
-}
+:host-context(.dark-mode) .board-kicker { color: #8bc8a9; }
 
 :host-context(.dark-mode) .summary-card,
 :host-context(.dark-mode) .habit-board {
@@ -479,73 +489,20 @@
 }
 
 :host-context(.dark-mode) .summary-card strong,
-:host-context(.dark-mode) .board-head h2 {
-  color: #f0f4f2;
-}
+:host-context(.dark-mode) .board-head h2 { color: #f0f4f2; }
 
-:host-context(.dark-mode) .summary-icon {
-  background: #29483a;
-  color: #9cddb9;
-}
+:host-context(.dark-mode) .board-head { border-color: #4c5752; }
 
-:host-context(.dark-mode) .summary-icon.progress {
-  background: #303a59;
-  color: #b4c1ff;
-}
+:host-context(.dark-mode) .habit-labels,
+:host-context(.dark-mode) .habit-tracker-name { background: #383e3b; }
 
-:host-context(.dark-mode) .board-head {
-  border-color: #4c5752;
-}
+:host-context(.dark-mode) .habit-tracker-name { border-color: #4b5550; }
 
-:host-context(.dark-mode) .today-badge {
-  border-color: #52675d;
-  background: #303c36;
-  color: #a7c8b6;
-}
-
-:host-context(.dark-mode) .habit-label,
-:host-context(.dark-mode) .board-end {
-  border-color: #4b5550;
-}
-
-:host-context(.dark-mode) .header-label,
-:host-context(.dark-mode) .date-number {
-  color: #aebbb5;
-}
-
-:host-context(.dark-mode) .habit-name {
-  color: #e5ece8;
-}
-
-:host-context(.dark-mode) .habit-name:hover {
-  color: #9fe0bc;
-}
-
-:host-context(.dark-mode) .habit-label small {
-  color: #9ca9a3;
-}
+:host-context(.dark-mode) .habit-name { color: #e5ece8; }
 
 :host-context(.dark-mode) .month-dot {
   border-color: #66736c;
   background: #323835;
-}
-
-:host-context(.dark-mode) .month-dot.is-today {
-  border-color: #83c5a2;
-}
-
-:host-context(.dark-mode) .empty-row {
-  color: #dce5e0;
-}
-
-:host-context(.dark-mode) .empty-row small {
-  color: #a6b2ac;
-}
-
-:host-context(.dark-mode) .status-message.error {
-  border-color: #704b47;
-  background: #4a3836;
-  color: #f0c3bc;
 }
 
 @media (max-width: 760px) {
@@ -563,96 +520,30 @@
     grid-template-columns: 1fr;
   }
 
-  .board-head {
-    padding: 16px;
+  .habit-tracker-shell {
+    grid-template-columns: 145px minmax(0, 1fr);
   }
 
-  .board-scroll {
-    padding: 14px 12px 18px;
-  }
-
-  .month-grid {
-    --habit-label-width: 170px;
+  .habit-days {
     --habit-cell: 25px;
-    column-gap: 4px;
+    --habit-gap: 4px;
+  }
+
+  .date-column-highlight {
+    width: 29px;
   }
 }
 
 @media (max-width: 520px) {
-  .hero-copy h1 {
-    font-size: 30px;
+  .hero-copy h1 { font-size: 30px; }
+
+  .habit-board { border-radius: 18px; }
+
+  .habit-tracker-shell {
+    grid-template-columns: 128px minmax(0, 1fr);
   }
 
-  .habit-board {
-    border-radius: 18px;
-  }
-
-  .month-grid {
-    --habit-label-width: 145px;
-    --habit-cell: 23px;
-  }
-}
-
-/* Realce contínuo da coluna do dia atual, do cabeçalho ao último hábito */
-.month-grid {
-  position: relative;
-}
-
-.date-column-highlight {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(
-    var(--habit-label-width) +
-    5px +
-    (var(--day-index) * (var(--habit-cell) + 5px)) -
-    2px
-  );
-  width: calc(var(--habit-cell) + 4px);
-  pointer-events: none;
-  z-index: 0;
-  border: 1px solid rgba(63, 156, 115, .42);
-  border-radius: 18px;
-  box-sizing: border-box;
-  background: rgba(63, 156, 115, .10);
-  box-shadow:
-    0 0 0 1px rgba(63, 156, 115, .08),
-    0 0 8px 3px rgba(63, 156, 115, .15),
-    0 0 18px 6px rgba(63, 156, 115, .08);
-}
-
-.date-number,
-.month-dot {
-  position: relative;
-  z-index: 1;
-}
-
-
-/* Coluna HÁBITO fixa durante a rolagem horizontal */
-.board-scroll {
-  position: relative;
-}
-
-.month-grid .header-label,
-.month-grid .habit-label {
-  position: sticky;
-  left: 0;
-  z-index: 3;
-  background: #fff;
-  box-shadow: 8px 0 12px -11px rgba(35, 59, 47, .35);
-}
-
-.month-grid .header-label {
-  z-index: 4;
-}
-
-.month-grid .date-column-highlight {
-  z-index: 1;
-}
-
-@media (max-width: 760px) {
-  .month-grid .header-label,
-  .month-grid .habit-label {
-    background: #fff;
+  .habit-delete {
+    display: none;
   }
 }
