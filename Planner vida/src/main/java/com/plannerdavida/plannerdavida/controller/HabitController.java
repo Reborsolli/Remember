@@ -2,8 +2,10 @@ package com.plannerdavida.plannerdavida.controller;
 
 import com.plannerdavida.plannerdavida.entity.Habit;
 import com.plannerdavida.plannerdavida.repository.HabitRepository;
+import com.plannerdavida.plannerdavida.repository.HabitCompletionRepository;
 import com.plannerdavida.plannerdavida.service.UserService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -13,10 +15,16 @@ public class HabitController {
 
     private final HabitRepository repository;
     private final UserService users;
+    private final HabitCompletionRepository completions;
 
-    public HabitController(HabitRepository repository, UserService users) {
+    public HabitController(
+            HabitRepository repository,
+            UserService users,
+            HabitCompletionRepository completions
+    ) {
         this.repository = repository;
         this.users = users;
+        this.completions = completions;
     }
 
     @GetMapping
@@ -45,7 +53,13 @@ public class HabitController {
     }
 
     @DeleteMapping("/{id}")
+    @Transactional
     public void delete(@PathVariable Long id) {
+        if (!repository.existsById(id)) {
+            return;
+        }
+
+        completions.deleteByHabitId(id);
         repository.deleteById(id);
     }
 
