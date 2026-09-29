@@ -3,6 +3,7 @@ import { forkJoin } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { WeeklyPlanner } from '../weekly-planner/weekly-planner';
 import {
   ApiService,
   Dashboard,
@@ -63,7 +64,7 @@ interface EventForm {
 @Component({
   selector: 'app-today',
   standalone: true,
-  imports: [MatIconModule, FormsModule, RouterLink],
+  imports: [MatIconModule, FormsModule, RouterLink, WeeklyPlanner],
   templateUrl: './today.html',
   styleUrl: './today.scss'
 })
@@ -101,6 +102,7 @@ export class Today {
     agenda: true,
     medications: true,
     habits: true,
+    weeklyPlanner: true,
     homeOrder: 'board' as 'board' | 'agenda'
   };
   showScreenPreferences = false;
@@ -157,6 +159,7 @@ export class Today {
         agenda: true,
         medications: parsed.medications !== false,
         habits: parsed.habits !== false,
+        weeklyPlanner: parsed.weeklyPlanner !== false,
         homeOrder: parsed.homeOrder === 'agenda' ? 'agenda' : 'board'
       };
     } catch {
