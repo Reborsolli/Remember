@@ -179,7 +179,11 @@
                   [style.--habit-color]="habitColor(i)"
                   [attr.title]="h.name + ' — dia ' + day.day + (day.isToday ? ' — hoje' : '')"
                   (click)="toggleHabitDay(h, day.date)"
-                ></button>
+                >
+                  @if (habitCompleted(h.id, day.date)) {
+                    <mat-icon>check</mat-icon>
+                  }
+                </button>
               }
               <div class="habit-end"></div>
             } @empty {
