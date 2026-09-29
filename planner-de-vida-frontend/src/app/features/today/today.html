@@ -183,8 +183,11 @@
                     class="habit-dot"
                     [class.completed]="habitCompleted(h.id, day.date)"
                     [class.today]="day.isToday"
+                    [class.future]="isFutureHabitDate(day.date)"
                     [style.--habit-color]="habitColor(i)"
-                    [attr.title]="h.name + ' — dia ' + day.day + (day.isToday ? ' — hoje' : '')"
+                    [attr.title]="isFutureHabitDate(day.date) ? 'Não é possível marcar hábitos em dias futuros' : h.name + ' — dia ' + day.day + (day.isToday ? ' — hoje' : '')"
+                    [attr.aria-label]="isFutureHabitDate(day.date) ? 'Dia futuro. Não é possível marcar este hábito.' : h.name + ' — dia ' + day.day"
+                    [disabled]="isFutureHabitDate(day.date)"
                     (click)="toggleHabitDay(h, day.date)"
                   >
                     @if (habitCompleted(h.id, day.date)) {
