@@ -458,16 +458,33 @@
 :host-context(.dark-mode) .sidebar-action:hover { background: #27302d; }
 
 
-/* Ações do menu lateral maiores e mais fáceis de clicar */
+/* Ações inferiores do menu lateral */
 .sidebar-bottom-actions {
-  margin-top: 28px;
-  gap: 7px;
-  padding-top: 10px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 0;
+  gap: 3px;
 }
-.sidebar-action { min-height: 46px; gap: 13px; padding: 0 13px; font-size: 14px; font-weight: 600; }
-.sidebar-action mat-icon { width: 20px; height: 20px; font-size: 20px; }
+.sidebar-action {
+  min-height: 42px;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sidebar-action:first-child {
+  background: #f1f7f4;
+}
+.sidebar-action:hover {
+  background: #e7f3ed;
+}
+.sidebar-action mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
 .sidebar-action span { white-space: nowrap; }
-
 
 /* Botão do menu dentro do cabeçalho do menu lateral */
 .brand {
