@@ -458,7 +458,11 @@
 
 
 /* Ações do menu lateral maiores e mais fáceis de clicar */
-.sidebar-bottom-actions { gap: 7px; padding-top: 16px; }
+.sidebar-bottom-actions {
+  margin-top: 22px;
+  gap: 7px;
+  padding-top: 10px;
+}
 .sidebar-action { min-height: 46px; gap: 13px; padding: 0 13px; font-size: 14px; font-weight: 600; }
 .sidebar-action mat-icon { width: 20px; height: 20px; font-size: 20px; }
 .sidebar-action span { white-space: nowrap; }
