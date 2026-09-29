@@ -4839,3 +4839,94 @@
     gap: 5px;
   }
 }
+
+
+/* Cabeçalho inicial: logo à esquerda e todas as informações ao lado */
+.welcome-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.welcome-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.welcome-info .greeting-text {
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 25px;
+  font-weight: 750;
+  color: #26332e;
+}
+
+.welcome-info .date {
+  margin: 5px 0 0 !important;
+}
+
+.welcome-info .day-summary {
+  justify-content: flex-start;
+}
+
+.welcome-info .mood-check {
+  justify-content: flex-start;
+}
+
+.welcome-identity .greeting-logo {
+  width: 86px !important;
+  height: 86px !important;
+  max-height: 86px !important;
+  flex: 0 0 86px !important;
+  border-radius: 12px;
+}
+
+@media (max-width: 700px) {
+  .welcome-identity {
+    gap: 10px;
+    align-items: center;
+  }
+
+  .welcome-identity .greeting-logo {
+    width: 58px !important;
+    height: 58px !important;
+    max-height: 58px !important;
+    flex-basis: 58px !important;
+  }
+
+  .welcome-info .greeting-text {
+    font-size: 20px;
+  }
+
+  .welcome-info .date {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .welcome-identity {
+    gap: 8px;
+  }
+
+  .welcome-identity .greeting-logo {
+    width: 50px !important;
+    height: 50px !important;
+    max-height: 50px !important;
+    flex-basis: 50px !important;
+  }
+
+  .welcome-info .greeting-text {
+    font-size: 18px;
+  }
+
+  .welcome-info .day-summary {
+    gap: 7px;
+    font-size: 9px;
+  }
+
+  .welcome-info .mood-check {
+    font-size: 9px;
+  }
+}
