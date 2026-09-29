@@ -2394,47 +2394,191 @@
 }
 
 
-/* Rastreador mensal de hábitos — visual da página Hábitos, adaptado à Home */
+/* =========================================================
+   HÁBITOS — WIDGET DA HOME
+   Coluna de nomes fixa + dias com rolagem horizontal
+   ========================================================= */
+
 .habits {
   overflow: hidden;
+  border: 1px solid #e7eeea;
+  border-radius: 20px;
+  box-shadow: 0 12px 34px rgba(35, 55, 46, .055);
 }
 
-.habits .habit-tracker-scroll {
-  position: relative;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 3px 2px 7px;
-  scrollbar-width: thin;
-  scrollbar-color: #c8d0cc transparent;
-}
-
-.habits .habit-tracker {
-  --habit-label-width: 126px;
-  --habit-cell: 24px;
-  --habit-gap: 5px;
-  display: grid;
-  grid-template-columns:
-    var(--habit-label-width)
-    repeat(var(--habit-days), var(--habit-cell))
-  column-gap: var(--habit-gap);
-  row-gap: 8px;
+.habits .panel-title {
   align-items: center;
-  min-width: max-content;
-  padding: 3px 3px 5px;
-  position: relative;
+  margin-bottom: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #edf2ef;
 }
 
-.habits .habit-name-head {
+.habit-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.habit-title-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #e8f5ee;
+  color: #2f8b68;
+}
+
+.habit-title-icon mat-icon {
+  width: 19px;
+  height: 19px;
+  font-size: 19px;
+}
+
+.habit-kicker {
+  display: block;
+  margin-bottom: 2px;
+  color: #8da098;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.habits .panel-title h2 {
+  font-size: 15px;
+  letter-spacing: -.02em;
+}
+
+.habits .panel-title a {
+  padding: 6px 9px;
+  border: 1px solid #dfeae4;
+  border-radius: 999px;
+  color: #5d8a76;
+  background: #f7fbf9;
+  text-decoration: none;
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.habit-progress {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0 7px;
+}
+
+.habit-progress > span {
+  color: #7f8d86;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.habit-progress > div {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf2ef;
+}
+
+.habit-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #67b48e, #318b68);
+}
+
+.habit-tracker-shell {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  min-width: 0;
+  align-items: start;
+}
+
+.habit-labels {
+  min-width: 0;
+  background: #fff;
+  position: relative;
+  z-index: 4;
+}
+
+.habit-name-head {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  padding: 0 6px 0 2px;
   color: #9aa59f;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: .14em;
-  text-transform: uppercase;
+  box-sizing: border-box;
 }
 
-.habits .habit-date {
+.habit-tracker-name {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px 3px 2px;
+  border-bottom: 1px solid #eef2f0;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.habit-mini-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: var(--habit-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--habit-color) 13%, transparent);
+}
+
+.habit-tracker-name button {
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #53625b;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.habit-tracker-name button:hover {
+  color: #3d9a70;
+}
+
+.habit-tracker-scroll {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 0 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #c8d0cc transparent;
+}
+
+.habit-days {
+  --habit-cell: 24px;
+  --habit-gap: 5px;
+  display: grid;
+  grid-template-columns: repeat(var(--habit-days), var(--habit-cell));
+  column-gap: var(--habit-gap);
+  row-gap: 8px;
+  align-items: center;
+  width: max-content;
+  min-width: max-content;
+  padding: 0 4px 2px;
+  position: relative;
+}
+
+.habit-date {
   width: 22px;
-  height: 22px;
+  height: 28px;
   display: grid;
   place-items: center;
   justify-self: center;
@@ -2444,63 +2588,19 @@
   border-radius: 9px;
 }
 
-.habits .habit-date.today {
+.habit-date.today {
   color: #fff;
   background: #3f9c73;
   box-shadow: 0 5px 11px rgba(63,156,115,.20);
 }
 
-.habits .habit-tracker-name {
-  min-width: 0;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 6px 3px 2px;
-  border-bottom: 1px solid #eef2f0;
-  box-sizing: border-box;
-}
-
-.habits .habit-tracker-name .habit-mini-dot {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 8px;
-  border-radius: 50%;
-  background: var(--habit-color);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--habit-color) 13%, transparent);
-}
-
-.habits .habit-tracker-name button {
-  display: block !important;
-  min-width: 0;
-  width: auto;
-  max-width: 100%;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  color: #44534c !important;
-  font-size: 10px !important;
-  font-weight: 700 !important;
-  line-height: 1.2;
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-
-.habits .habit-tracker-name button:hover {
-  color: #2f8b68 !important;
-}
-
-.habits .habit-dot {
+.habit-dot {
   width: 21px;
   height: 21px;
   display: grid;
   place-items: center;
-  padding: 0;
   justify-self: center;
+  padding: 0;
   border: 1.5px solid #d5dfda;
   border-radius: 50%;
   background: #fbfdfc;
@@ -2510,77 +2610,75 @@
   transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
 }
 
-.habits .habit-dot:hover {
-  transform: scale(1.08);
+.habit-dot:hover {
+  transform: scale(1.06);
   border-color: var(--habit-color);
 }
 
-.habits .habit-dot mat-icon {
+.habit-dot mat-icon {
   width: 13px;
   height: 13px;
   font-size: 13px;
   color: #fff;
 }
 
-.habits .habit-dot.completed {
+.habit-dot.completed {
   background: var(--habit-color);
   border-color: var(--habit-color);
   box-shadow: 0 4px 9px color-mix(in srgb, var(--habit-color) 28%, transparent);
 }
 
-.habits .habit-dot.today {
+.habit-dot.today {
   border-color: #77b89a;
   box-shadow: 0 0 0 3px rgba(63,156,115,.12);
 }
 
-.habits .habit-end {
-  height: 28px;
-  border-bottom: 1px solid #eef2f0;
+.habit-dot.completed.today {
+  box-shadow:
+    0 0 0 3px rgba(63,156,115,.13),
+    0 4px 9px color-mix(in srgb, var(--habit-color) 28%, transparent);
 }
 
-.habits .habit-today-highlight {
+/* faixa do dia atual somente na área rolável */
+.habit-days::before {
+  content: "";
   position: absolute;
   top: 0;
   bottom: 0;
   left: calc(
-    var(--habit-label-width) +
-    var(--habit-gap) +
-    (var(--today-index) * (var(--habit-cell) + var(--habit-gap))) -
-    2px
+    (var(--today-index, 4) * (var(--habit-cell) + var(--habit-gap)))
   );
-  width: calc(var(--habit-cell) + 4px);
-  pointer-events: none;
-  z-index: 0;
-  border: 1px solid rgba(63,156,115,.42);
-  border-radius: 18px;
-  box-sizing: border-box;
-  background: rgba(63,156,115,.10);
-  box-shadow:
-    0 0 0 1px rgba(63,156,115,.08),
-    0 0 8px 3px rgba(63,156,115,.15),
-    0 0 18px 6px rgba(63,156,115,.08);
 }
 
-.habits .habit-tracker > * {
-  position: relative;
-  z-index: 1;
-}
-
-.habits .habit-tracker .habit-today-highlight {
-  z-index: 0;
+.habits .habit-tracker-scroll::after {
+  content: "";
+  display: none;
 }
 
 @media (max-width: 760px) {
-  .habits .habit-tracker {
-    --habit-label-width: 108px;
+  .habit-tracker-shell {
+    grid-template-columns: 108px minmax(0, 1fr);
+  }
+
+  .habit-days {
     --habit-cell: 21px;
     --habit-gap: 4px;
   }
 
-  .habits .habit-dot {
+  .habit-dot {
     width: 19px;
     height: 19px;
   }
+}
+
+:host-context(.dark-mode) .habits {
+  border-color: #4e5954;
+  background: #383e3b;
+}
+
+:host-context(.dark-mode) .habits .habit-labels,
+:host-context(.dark-mode) .habits .habit-tracker-name {
+  background: #383e3b;
 }
 
 :host-context(.dark-mode) .magnet-placement-bar {
@@ -2908,108 +3006,3 @@
   color: #e5ece8;
 }
 
-/* Correção final do widget de hábitos da Home */
-/* Coluna HÁBITO fixa enquanto os dias deslizam */
-.habits .habit-name-head,
-.habits .habit-tracker-name {
-  position: sticky !important;
-  left: 0 !important;
-  background: #fff !important;
-  box-shadow: 8px 0 10px -10px rgba(47, 80, 65, .28);
-}
-
-.habits .habit-name-head {
-  z-index: 20 !important;
-}
-
-.habits .habit-tracker-name {
-  z-index: 19 !important;
-}
-
-/* Nunca deixe o destaque do dia passar por cima da coluna fixa. */
-.habits .habit-today-highlight {
-  z-index: 0 !important;
-}
-
-
-/* FIX DEFINITIVO — nomes dos hábitos visíveis e coluna fixa */
-.habits .habit-name-head,
-.habits .habit-tracker-name {
-  position: sticky !important;
-  left: 0 !important;
-  z-index: 20 !important;
-  background: #fff !important;
-  box-sizing: border-box !important;
-}
-
-.habits .habit-name-head {
-  display: flex !important;
-  align-items: center !important;
-  width: var(--habit-label-width) !important;
-  min-width: var(--habit-label-width) !important;
-  padding-left: 2px !important;
-}
-
-.habits .habit-tracker-name {
-  display: grid !important;
-  grid-template-columns: 10px minmax(0, 1fr) !important;
-  align-items: center !important;
-  column-gap: 8px !important;
-  width: var(--habit-label-width) !important;
-  min-width: var(--habit-label-width) !important;
-  padding: 3px 6px 3px 2px !important;
-}
-
-.habits .habit-tracker-name .habit-mini-dot {
-  display: block !important;
-  width: 8px !important;
-  height: 8px !important;
-  min-width: 8px !important;
-  margin: 0 !important;
-}
-
-.habits .habit-tracker-name button {
-  display: block !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: none !important;
-  height: auto !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-  border: 0 !important;
-  background: transparent !important;
-  color: #53625b !important;
-  font-size: 10px !important;
-  font-weight: 650 !important;
-  line-height: 1.2 !important;
-  text-align: left !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-
-.habits .habit-today-highlight {
-  z-index: 0 !important;
-}
-
-
-/* Encerra o widget exatamente após a última linha de hábitos */
-.right > .habits {
-  align-self: start !important;
-  height: fit-content !important;
-  min-height: 0 !important;
-}
-
-.habits .habit-tracker-scroll {
-  height: fit-content !important;
-  min-height: 0 !important;
-  padding-bottom: 3px !important;
-}
-
-.habits .habit-tracker {
-  height: fit-content !important;
-  min-height: 0 !important;
-  padding-bottom: 2px !important;
-}
