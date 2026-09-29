@@ -3156,3 +3156,18 @@
 .recurring-agenda-item strong { color: #42544c; font-size: 11px; }
 .recurring-agenda-item small { color: #8b9792; font-size: 9px; margin-top: 2px; }
 .recurring-agenda-item mat-icon { color: #5a9d7d; font-size: 18px; width: 18px; height: 18px; }
+
+
+/* Arrastar ímãs recorrentes diretamente para um horário */
+.time-line.drag-over {
+  border-radius: 12px;
+  background: rgba(63, 156, 115, .08);
+  box-shadow: inset 0 0 0 1px rgba(63, 156, 115, .18);
+}
+.recurring-agenda-item[draggable="true"] {
+  cursor: grab;
+}
+.recurring-agenda-item[draggable="true"]:active {
+  cursor: grabbing;
+  opacity: .72;
+}
