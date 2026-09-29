@@ -15,6 +15,13 @@
   @if (loading) { <div class="state">Carregando sua semana...</div> }
   @else if (error) { <div class="state error">{{ error }}</div> }
   @else {
+    @if (undoDeleteEventId) {
+      <div class="undo-bar">
+        <span>🗑️ Compromisso excluído.</span>
+        <button type="button" (click)="undoDelete()">Desfazer</button>
+      </div>
+    }
+
     <section class="weekly-board">
       @if (selectedBoardId || selectedRecurringId) {
         <div class="placement-bar">
