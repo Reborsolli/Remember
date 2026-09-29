@@ -207,6 +207,12 @@
 </div>
 }
 
+@if (screenPreferences.weeklyPlanner) {
+  <section class="home-weekly-planner">
+    <app-weekly-planner></app-weekly-planner>
+  </section>
+}
+
 @if (showScreenPreferences) {
   <div class="modal-backdrop" (click)="closeScreenPreferences()">
     <section class="screen-preferences-modal" role="dialog" aria-modal="true" aria-labelledby="screen-preferences-title" (click)="$event.stopPropagation()">
@@ -246,6 +252,11 @@
           <input type="checkbox" [(ngModel)]="screenPreferences.habits">
           <span class="preference-icon">🌱</span>
           <span><strong>Hábitos</strong><small>Acompanhe seus hábitos e o progresso do mês.</small></span>
+        </label>
+        <label class="screen-preference">
+          <input type="checkbox" [(ngModel)]="screenPreferences.weeklyPlanner">
+          <span class="preference-icon">🗓️</span>
+          <span><strong>Planner semanal</strong><small>Mostra o planejamento da semana na tela inicial.</small></span>
         </label>
       </div>
 
