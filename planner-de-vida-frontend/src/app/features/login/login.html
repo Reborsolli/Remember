@@ -1,0 +1,100 @@
+<main class="login-page">
+  <section class="login-visual">
+    <div class="visual-glow glow-one"></div>
+    <div class="visual-glow glow-two"></div>
+
+    <div class="brand-lockup">
+      <div class="brand-name">
+        <span class="brand-blue">Ré</span><span class="brand-dot">•</span><span class="brand-green">Member</span>
+      </div>
+      <p>Seu ally no foco e rotina · TDAH · cognitivo · memória</p>
+    </div>
+
+    <div class="hero-illustration" aria-hidden="true">
+      <div class="brain">
+        <span>🧠</span>
+      </div>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-face">◡</div>
+          <div class="mini-calendar">
+            <i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="mini-chart"><b></b><b></b><b></b></div>
+        </div>
+      </div>
+      <span class="spark spark-a">✦</span>
+      <span class="spark spark-b">✦</span>
+      <span class="arrow arrow-a">↗</span>
+      <span class="arrow arrow-b">↘</span>
+    </div>
+
+    <div class="visual-message">
+      <strong>Organize sua vida sem perder sua leveza.</strong>
+      <span>Pequenos passos. Mais clareza. Mais constância.</span>
+    </div>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-card">
+      <div class="mobile-brand">
+        <span class="brand-blue">Ré</span><span class="brand-dot">•</span><span class="brand-green">Member</span>
+      </div>
+
+      <span class="eyebrow">BEM-VINDA DE VOLTA</span>
+      <h1>Olá! Vamos continuar?</h1>
+      <p class="intro">Entre na sua conta para continuar cuidando da sua rotina.</p>
+
+      <form (ngSubmit)="submit()">
+        <label>
+          <span>E-mail</span>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            autocomplete="email"
+            placeholder="seuemail@exemplo.com">
+        </label>
+
+        <label>
+          <span>Senha</span>
+          <input
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            autocomplete="current-password"
+            placeholder="Digite sua senha">
+        </label>
+
+        <div class="form-options">
+          <label class="remember-check">
+            <input type="checkbox" name="rememberMe" [(ngModel)]="rememberMe">
+            <span>Continuar conectada</span>
+          </label>
+          <button type="button" class="forgot">Esqueci a senha</button>
+        </div>
+
+        @if (error) {
+          <div class="login-error">{{ error }}</div>
+        }
+
+        <button class="login-button" type="submit">
+          Entrar
+          <span>→</span>
+        </button>
+      </form>
+
+      <div class="login-divider"><span>ou</span></div>
+
+      <button type="button" class="google-button">
+        <span class="google-mark">G</span>
+        Continuar com Google
+      </button>
+
+      <p class="signup-text">Ainda não tem uma conta? <button type="button">Criar conta</button></p>
+    </div>
+
+    <small class="login-footer">Ré•Member · Sua vida, organizada com mais leveza.</small>
+  </section>
+</main>
