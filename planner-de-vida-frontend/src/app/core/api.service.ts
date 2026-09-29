@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Dashboard {
@@ -53,11 +53,28 @@ export class ApiService {
   createDailyGoal(v:Partial<DailyGoal>){return this.http.post<DailyGoal>(`${this.base}/daily-goals`,v);}
   updateDailyGoal(id:number,v:Partial<DailyGoal>){return this.http.put<DailyGoal>(`${this.base}/daily-goals/${id}`,v);}
 
-  habits(){return this.http.get<Habit[]>(`${this.base}/habits`);}
+  habits(){
+    return this.http.get<Habit[]>(`${this.base}/habits`, {
+      cache: 'no-store',
+      timeout: 8000
+    });
+  }
   createHabit(v:Partial<Habit>){return this.http.post<Habit>(`${this.base}/habits`,v);}
   updateHabit(id:number,v:Partial<Habit>){return this.http.put<Habit>(`${this.base}/habits/${id}`,v);}
-  habitCompletions(date:string){return this.http.get<HabitCompletion[]>(`${this.base}/habits/completions`,{params:{date}});}
-  habitCompletionsMonth(start:string,end:string){return this.http.get<HabitCompletion[]>(`${this.base}/habits/completions/month`,{params:{start,end}});}
+  habitCompletions(date:string){
+    return this.http.get<HabitCompletion[]>(`${this.base}/habits/completions`,{
+      params:{date},
+      cache:'no-store',
+      timeout:8000
+    });
+  }
+  habitCompletionsMonth(start:string,end:string){
+    return this.http.get<HabitCompletion[]>(`${this.base}/habits/completions/month`,{
+      params:{start,end},
+      cache:'no-store',
+      timeout:8000
+    });
+  }
   toggleHabit(id:number,date=this.isoToday()){return this.http.post(`${this.base}/habits/${id}/completion`,null,{params:{date}});}
 
   medications(){return this.http.get<Medication[]>(`${this.base}/medications`);}
