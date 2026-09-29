@@ -14,6 +14,10 @@ interface BoardItem {
   date: string;
   time?: string;
   eventId?: number;
+  description?: string;
+  startTime?: string;
+  endTime?: string;
+  unscheduled?: boolean;
 }
 
 interface WeekDay {
@@ -144,7 +148,11 @@ export class WeeklyPlanner {
       urgency: this.getUrgency(`event-${event.id}`),
       date: event.eventDate,
       time: this.isUnscheduledEvent(event.id) ? undefined : this.formatTime(event.startTime),
-      eventId: event.id
+      eventId: event.id,
+      description: event.description ?? '',
+      startTime: event.startTime ?? '00:00',
+      endTime: event.endTime ?? '00:00',
+      unscheduled: this.isUnscheduledEvent(event.id)
     }));
   }
 
