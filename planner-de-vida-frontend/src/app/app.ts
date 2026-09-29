@@ -45,6 +45,11 @@ export class App {
     this.mobileMenuOpen = false;
   }
 
+  logout() {
+    if (typeof window !== 'undefined') window.localStorage.removeItem('remember-auth');
+    this.router.navigateByUrl('/login');
+  }
+
   openScreenPreferences() {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('open-screen-preferences'));
