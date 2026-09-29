@@ -76,6 +76,29 @@
       </div>
     </div>
 
+    <div class="recurring-agenda">
+      <div class="recurring-agenda-head">
+        <div>
+          <span class="note-label">🧲 ÍMÃS RECORRENTES</span>
+          <small>Adicione rapidamente algo que se repete ao dia.</small>
+        </div>
+        <button type="button" class="recurring-toggle" (click)="toggleRecurringMagnets()">
+          {{ showRecurringMagnets ? 'Ocultar' : 'Mostrar' }}
+        </button>
+      </div>
+      @if (showRecurringMagnets) {
+        <div class="recurring-agenda-list">
+          @for (preset of recurringMagnets; track preset.id) {
+            <button type="button" class="recurring-agenda-item" (click)="addRecurringToAgenda(preset)" [disabled]="savingRecurringId === preset.id">
+              <span class="recurring-icon">{{ preset.icon }}</span>
+              <span><strong>{{ preset.title }}</strong><small>{{ preset.description }}</small></span>
+              <mat-icon>{{ savingRecurringId === preset.id ? 'hourglass_top' : 'add_circle_outline' }}</mat-icon>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
     <div class="agenda-rule"></div>
 
     <div class="timeline">
