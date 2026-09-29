@@ -22,6 +22,11 @@
         </div>
       }
     </nav>
+    <div class="sidebar-motivation-card">
+      <div class="sidebar-motivation-icon">↗</div>
+      <p>Grandes sonhos<br>começam com<br>pequenos passos.</p>
+      <div class="sidebar-motivation-progress"><span></span></div>
+    </div>
     <div class="sidebar-bottom-actions">
       <button type="button" class="sidebar-action theme-sidebar-action" (click)="toggleDarkMode()" [attr.aria-label]="darkMode ? 'Ativar modo claro' : 'Ativar modo noite'">
         <mat-icon>{{ darkMode ? 'light_mode' : 'dark_mode' }}</mat-icon><span>{{ darkMode ? 'Dia' : 'Noite' }}</span>
