@@ -342,3 +342,116 @@
     gap: 5px;
   }
 }
+
+
+/* Modo Noite — calendário mensal */
+:host-context(.dark-mode) .monthly-page {
+  color: #e8f0ec;
+}
+:host-context(.dark-mode) .monthly-title > span {
+  color: #69c39a;
+}
+:host-context(.dark-mode) .monthly-title h1 {
+  color: #edf4f1;
+}
+:host-context(.dark-mode) .monthly-title p {
+  color: #a9b7b1;
+}
+:host-context(.dark-mode) .monthly-actions button {
+  background: #29322f;
+  border-color: #43504a;
+  color: #edf4f1;
+}
+:host-context(.dark-mode) .monthly-actions button:hover {
+  background: #33413a;
+  border-color: #65b991;
+  color: #ffffff;
+}
+:host-context(.dark-mode) .monthly-actions strong {
+  color: #b9c7c1;
+}
+
+:host-context(.dark-mode) .calendar-card {
+  background: #242c29;
+  border-color: #3c4843;
+  box-shadow: 0 12px 32px rgba(0,0,0,.20);
+}
+:host-context(.dark-mode) .week-header {
+  background: #2c3632;
+  border-color: #3c4843;
+}
+:host-context(.dark-mode) .week-header > div {
+  color: #aab9b2;
+}
+:host-context(.dark-mode) .calendar-day {
+  background: #29322f;
+  border-color: #3c4843;
+}
+:host-context(.dark-mode) .calendar-day.other-month {
+  background: #222925;
+  opacity: .62;
+}
+:host-context(.dark-mode) .calendar-day.today {
+  background: #294437;
+  box-shadow: inset 0 0 0 2px rgba(91,190,147,.62);
+}
+:host-context(.dark-mode) .day-number {
+  color: #dce8e2;
+}
+:host-context(.dark-mode) .calendar-day.today .day-number > span {
+  background: #3ca477;
+  color: #ffffff;
+}
+:host-context(.dark-mode) .day-number small {
+  background: #315a48;
+  color: #9fe0bf;
+}
+:host-context(.dark-mode) .month-event {
+  background: #323b37;
+  border-color: #46534d;
+  box-shadow: 0 3px 8px rgba(0,0,0,.14);
+}
+:host-context(.dark-mode) .month-event.urgent {
+  background: #442f31;
+  border-color: #8b5559;
+}
+:host-context(.dark-mode) .event-info strong {
+  color: #e5eee9;
+}
+:host-context(.dark-mode) .event-info small {
+  color: #aab7b1;
+}
+:host-context(.dark-mode) .calendar-loading {
+  color: #aebbb5;
+}
+:host-context(.dark-mode) .monthly-error {
+  background: #402d2f;
+  border-color: #805357;
+  color: #f0aaaa;
+}
+:host-context(.dark-mode) .monthly-notes {
+  background: #242c29;
+  border-color: #3c4843;
+  box-shadow: 0 10px 28px rgba(0,0,0,.18);
+}
+:host-context(.dark-mode) .notes-heading span {
+  color: #69c39a;
+}
+:host-context(.dark-mode) .notes-heading h2 {
+  color: #e8f0ec;
+}
+:host-context(.dark-mode) .notes-heading small {
+  color: #a9b7b1;
+}
+:host-context(.dark-mode) .monthly-notes textarea {
+  background: #1c2321;
+  border-color: #414d48;
+  color: #e6efeb;
+}
+:host-context(.dark-mode) .monthly-notes textarea::placeholder {
+  color: #7f8d87;
+}
+:host-context(.dark-mode) .monthly-notes textarea:focus {
+  border-color: #65b991;
+  box-shadow: 0 0 0 3px rgba(63,156,115,.16);
+}
