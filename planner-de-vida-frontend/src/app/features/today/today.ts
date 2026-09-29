@@ -667,13 +667,23 @@ export class Today {
 
       if (!container || !today) return;
 
-      // Na Home, mantenha o início do quadro visível (HÁBITO + dias 1, 2, 3...)
-      // para o widget ter a mesma leitura da página Hábitos.
+      // Centraliza o dia de hoje no quadro.
+      // Assim, se hoje for dia 5, o quadro abre mostrando o dia 5
+      // como referência, em vez de sempre começar no dia 1.
+      const containerRect = container.getBoundingClientRect();
+      const todayRect = today.getBoundingClientRect();
+
+      const target =
+        container.scrollLeft +
+        (todayRect.left - containerRect.left) -
+        container.clientWidth / 2 +
+        todayRect.width / 2;
+
       container.scrollTo({
-        left: 0,
+        left: Math.max(0, target),
         behavior: 'auto'
       });
-    }, 0);
+    }, 50);
   }
 
   habitCompleted(habitId: number, date: string) {
