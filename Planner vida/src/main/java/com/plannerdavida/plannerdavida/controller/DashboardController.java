@@ -50,9 +50,9 @@ public class DashboardController {
         LocalDate d = date == null ? LocalDate.now() : date;
         Long uid = users.defaultUser().getId();
 
-        var habitList = habits.findByUserIdAndActiveTrueOrderByIdAsc(uid);
+        var habitList = habits.findByActiveTrueOrderByIdAsc();
         var done = new HashSet<>(
-                completions.findCompletedHabitIdsByUserAndDate(uid, d)
+                completions.findCompletedHabitIdsByDate(d)
         );
 
         var medicationList = medications.findByUserIdAndActiveTrueOrderByTimeAsc(uid);
