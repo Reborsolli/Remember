@@ -14,18 +14,22 @@ public interface HabitCompletionRepository extends JpaRepository<HabitCompletion
     Optional<HabitCompletion> findByHabitIdAndCompletionDate(Long habitId, LocalDate date);
 
     @EntityGraph(attributePaths = "habit")
-    List<HabitCompletion> findByHabitUserIdAndCompletionDate(Long userId, LocalDate date);
+    @Query("""
+        select hc
+        from HabitCompletion hc
+        where hc.completionDate = :date
+        order by hc.habit.id
+    """)
+    List<HabitCompletion> findByCompletionDate(@Param("date") LocalDate date);
 
     @EntityGraph(attributePaths = "habit")
     @Query("""
         select hc
         from HabitCompletion hc
-        where hc.habit.user.id = :userId
-          and hc.completionDate between :start and :end
+        where hc.completionDate between :start and :end
         order by hc.completionDate
     """)
-    List<HabitCompletion> findByUserAndCompletionDateBetween(
-            @Param("userId") Long userId,
+    List<HabitCompletion> findByCompletionDateBetween(
             @Param("start") LocalDate start,
             @Param("end") LocalDate end
     );
@@ -33,11 +37,7 @@ public interface HabitCompletionRepository extends JpaRepository<HabitCompletion
     @Query("""
         select hc.habit.id
         from HabitCompletion hc
-        where hc.habit.user.id = :userId
-          and hc.completionDate = :date
+        where hc.completionDate = :date
     """)
-    List<Long> findCompletedHabitIdsByUserAndDate(
-            @Param("userId") Long userId,
-            @Param("date") LocalDate date
-    );
+    List<Long> findCompletedHabitIdsByDate(@Param("date") LocalDate date);
 }
