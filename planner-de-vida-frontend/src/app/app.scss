@@ -580,3 +580,56 @@
   background: #2e936b;
   transform: translateY(-1px);
 }
+
+
+/* Cartão motivacional no final do menu */
+.sidebar-motivation-card {
+  margin: auto 4px 8px;
+  padding: 14px 14px 12px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #f0f8f4 0%, #e8f5ef 100%);
+  color: #567067;
+}
+.sidebar-motivation-icon {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 7px;
+  border-radius: 50%;
+  background: #d8eee4;
+  color: #319a72;
+  font-size: 14px;
+  font-weight: 800;
+}
+.sidebar-motivation-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.sidebar-motivation-progress {
+  height: 3px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #d5e9e0;
+}
+.sidebar-motivation-progress span {
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background: #3aaa7e;
+}
+:host-context(.dark-mode) .sidebar-motivation-card {
+  background: #25312d;
+  color: #c0d0c9;
+}
+:host-context(.dark-mode) .sidebar-motivation-icon {
+  background: #30483f;
+  color: #72c49f;
+}
+:host-context(.dark-mode) .sidebar-motivation-progress {
+  background: #394b45;
+}
