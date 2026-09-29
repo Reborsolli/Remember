@@ -2370,11 +2370,11 @@
 }
 
 @media (min-width: 701px) {
-  .dashboard.board-first .weekly-board {
+  .dashboard.board-first .main-layout {
     grid-row: 2;
   }
 
-  .dashboard.board-first .main-layout {
+  .dashboard.board-first .home-weekly-planner {
     grid-row: 3;
   }
 
@@ -2382,7 +2382,16 @@
     grid-row: 2;
   }
 
-  .dashboard.agenda-first .weekly-board {
+  .dashboard.agenda-first .home-weekly-planner {
+    grid-row: 3;
+  }
+
+  .dashboard.weekly-first .home-weekly-planner {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .dashboard.weekly-first .main-layout {
     grid-row: 3;
   }
 }
@@ -3017,7 +3026,8 @@
 
 .home-weekly-planner {
   width: 100%;
-  margin-top: 18px;
+  margin-top: 0;
+  min-width: 0;
 }
 
 .home-weekly-planner .weekly-page {
