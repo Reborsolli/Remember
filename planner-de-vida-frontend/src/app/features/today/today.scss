@@ -4804,3 +4804,38 @@
     flex-basis: 27px;
   }
 }
+
+
+/* Identidade Ré•Member no topo da página */
+.greeting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.greeting-logo {
+  display: block;
+  width: clamp(150px, 18vw, 235px);
+  height: auto;
+  max-height: 120px;
+  object-fit: contain;
+}
+
+.greeting-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 700px) {
+  .greeting-logo {
+    width: 135px;
+    max-height: 82px;
+  }
+
+  .greeting {
+    gap: 5px;
+  }
+}
