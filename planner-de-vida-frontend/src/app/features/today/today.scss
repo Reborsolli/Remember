@@ -2994,3 +2994,22 @@
   z-index: 0 !important;
 }
 
+
+/* Encerra o widget exatamente após a última linha de hábitos */
+.right > .habits {
+  align-self: start !important;
+  height: fit-content !important;
+  min-height: 0 !important;
+}
+
+.habits .habit-tracker-scroll {
+  height: fit-content !important;
+  min-height: 0 !important;
+  padding-bottom: 3px !important;
+}
+
+.habits .habit-tracker {
+  height: fit-content !important;
+  min-height: 0 !important;
+  padding-bottom: 2px !important;
+}
