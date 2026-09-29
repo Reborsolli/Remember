@@ -695,12 +695,18 @@ export class Today {
     return this.habitCompletionMap[habitId]?.includes(date) ?? false;
   }
 
+  isFutureHabitDate(date: string) {
+    return date > this.api.isoToday();
+  }
+
   habitColor(index: number) {
     const colors = ['#c8a7d8', '#9fa6dc', '#d8b94d', '#62b978', '#e39a78', '#8073c7', '#d18bad', '#a98bce'];
     return colors[index % colors.length];
   }
 
   toggleHabitDay(habit: HabitDay, date: string) {
+    if (this.isFutureHabitDate(date)) return;
+
     const wasCompleted = this.habitCompleted(habit.id, date);
 
     if (!this.habitCompletionMap[habit.id]) this.habitCompletionMap[habit.id] = [];
