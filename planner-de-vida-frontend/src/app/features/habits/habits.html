@@ -65,12 +65,13 @@
           <div class="habit-label header-label">HÁBITO</div>
 
           @for (day of monthDays; track day.date; let dayIndex = $index) {
-            <div
-              class="date-column-highlight"
-              [class.is-today]="day.isToday"
-              [style.--day-index]="dayIndex"
-              aria-hidden="true"
-            ></div>
+            @if (day.isToday) {
+              <div
+                class="date-column-highlight is-today"
+                [style.--day-index]="dayIndex"
+                aria-hidden="true"
+              ></div>
+            }
             <div class="date-number" [class.is-today]="day.isToday">{{ day.day }}</div>
           }
 
