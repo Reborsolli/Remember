@@ -79,10 +79,23 @@
 
           @for (h of items; track h.id; let i = $index) {
             <div class="habit-label">
-              <button type="button" class="habit-name" (click)="toggle(h)">
-                <span class="habit-color" [style.--habit-color]="habitColor(i)"></span>
-                <span>{{ h.name }}</span>
-              </button>
+              <div class="habit-name-row">
+                <button type="button" class="habit-name" (click)="toggle(h)">
+                  <span class="habit-color" [style.--habit-color]="habitColor(i)"></span>
+                  <span>{{ h.name }}</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="habit-delete"
+                  (click)="deleteHabit(h)"
+                  [attr.aria-label]="'Excluir hábito ' + h.name"
+                  [attr.title]="'Excluir ' + h.name"
+                >
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </div>
+
               @if (h.description) {
                 <small>{{ h.description }}</small>
               }
