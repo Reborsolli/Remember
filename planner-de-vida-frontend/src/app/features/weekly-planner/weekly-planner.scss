@@ -72,3 +72,118 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
 :host-context(.dark-mode) .day-empty {
   color: #d0d6d3;
 }
+
+
+/* Ferramentas do planner — compactas, modernas e bem separadas */
+.board-tools-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.board-tool {
+  width: 170px;
+  min-width: 170px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 7px 11px;
+  border: 1px solid #dce7e1;
+  border-radius: 11px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(35, 61, 49, .06);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.board-tool:hover:not(.trash) {
+  transform: translateY(-1px);
+  border-color: #9bcbb3;
+  box-shadow: 0 7px 16px rgba(35, 61, 49, .10);
+}
+
+.board-tool span {
+  font-size: 17px;
+}
+
+.board-tool b {
+  font-size: 9px;
+  letter-spacing: .02em;
+}
+
+.board-tool small {
+  font-size: 8px;
+  margin-top: 1px;
+}
+
+/* A lixeira fica isolada, sem parecer parte dos outros botões */
+.board-tools-row .trash {
+  width: 145px;
+  min-width: 145px;
+  margin-left: 28px;
+  background: #fbfaf9;
+  border-color: #e4dfdc;
+}
+
+.board-tools-row .trash:hover {
+  transform: none;
+}
+
+.board-tools-row .trash-active {
+  background: #fff5f3;
+  border-color: #df9b91;
+  box-shadow: 0 5px 14px rgba(180, 83, 70, .08);
+}
+
+@media (max-width: 900px) {
+  .board-tools-row {
+    flex-wrap: wrap;
+  }
+
+  .board-tools-row .trash {
+    margin-left: 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .board-tools-row {
+    gap: 8px;
+  }
+
+  .board-tool,
+  .board-tools-row .trash {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+}
+
+/* Noite */
+:host-context(.dark-mode) .board-tool {
+  background: #303734;
+  border-color: #46514c;
+  box-shadow: 0 5px 14px rgba(0,0,0,.12);
+}
+
+:host-context(.dark-mode) .board-tool:hover:not(.trash) {
+  background: #35403b;
+  border-color: #61977d;
+}
+
+:host-context(.dark-mode) .board-tool b {
+  color: #e7efeb;
+}
+
+:host-context(.dark-mode) .board-tool small {
+  color: #9eaba5;
+}
+
+:host-context(.dark-mode) .board-tools-row .trash {
+  background: #292e2c;
+  border-color: #454c49;
+}
+
+:host-context(.dark-mode) .board-tools-row .trash-active {
+  background: #3b2d2d;
+  border-color: #82504d;
+}
