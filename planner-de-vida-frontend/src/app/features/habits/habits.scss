@@ -300,8 +300,8 @@
 }
 
 .habit-days {
-  --habit-cell: 24px;
-  --habit-gap: 5px;
+  --habit-cell: 28px;
+  --habit-gap: 7px;
   display: grid;
   grid-template-columns: repeat(var(--habit-days, 31), var(--habit-cell));
   grid-template-rows: repeat(var(--habit-rows, 5), 28px);
@@ -314,8 +314,8 @@
   position: relative;
 }
 
-.habit-date {
-  width: 22px;
+ .habit-date {
+  width: 24px;
   height: 28px;
   display: grid;
   place-items: center;
@@ -549,8 +549,8 @@
   }
 
   .habit-days {
-    --habit-cell: 21px;
-    --habit-gap: 4px;
+    --habit-cell: 24px;
+    --habit-gap: 5px;
   }
 
   .habit-dot {
