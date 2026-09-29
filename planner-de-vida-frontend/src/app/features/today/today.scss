@@ -4696,3 +4696,35 @@
     box-sizing: border-box !important;
   }
 }
+
+
+/* HOME OCUPA TODA A LARGURA DISPONÍVEL */
+:host {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard {
+  width: 100% !important;
+  max-width: 1450px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+@media (min-width: 701px) {
+  .main-layout {
+    width: 100% !important;
+    max-width: none !important;
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr) !important;
+  }
+
+  .main-layout .agenda-column,
+  .main-layout .dashboard-grid {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+}
