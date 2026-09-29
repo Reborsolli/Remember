@@ -89,18 +89,36 @@
     </div>
 
     @if (showRecurringMagnets) {
-      <div class="recurring-expanded-box">
-        <div class="recurring-expanded-title">🧲 RECORRENTES</div>
-        <div class="recurring-agenda-list">
+      <section class="recurring-box daily-recurring-box">
+        <div class="recurring-head">
+          <div>
+            <span class="kicker">RECORRENTES</span>
+            <h2>Coisas que você faz com frequência</h2>
+            <p>Escolha uma atividade para adicionar ao dia.</p>
+          </div>
+          <button type="button" (click)="openNewRecurringMagnet()">+ Criar ímã</button>
+        </div>
+
+        <div class="recurring-list">
           @for (preset of recurringMagnets; track preset.id) {
-            <button type="button" class="recurring-agenda-item" draggable="true" (dragstart)="dragRecurring(preset, $event)" (dragend)="endBoardDrag()" (click)="preset.urgency === 'no-delay' ? openRedRecurringMagnet(preset) : addRecurringToAgenda(preset)" [disabled]="savingRecurringId === preset.id">
-              <span class="recurring-icon">{{ preset.icon }}</span>
-              <span><strong>{{ preset.title }}</strong><small>{{ preset.description }}</small></span>
-              <mat-icon>{{ savingRecurringId === preset.id ? 'hourglass_top' : 'add_circle_outline' }}</mat-icon>
-            </button>
+            <article
+              class="recurring-magnet"
+              [class.magnet-selected]="selectedRecurringId === preset.id"
+              (click)="selectRecurringForPlacement(preset, $event)"
+              draggable="true"
+              (dragstart)="dragRecurring(preset, $event)"
+              (dragend)="endBoardDrag()"
+            >
+              <span>{{ preset.icon }}</span>
+              <div>
+                <strong>{{ preset.title }}</strong>
+                <small>{{ preset.description }}</small>
+              </div>
+              <span>↗</span>
+            </article>
           }
         </div>
-      </div>
+      </section>
     }
 
     <div class="agenda-rule"></div>
