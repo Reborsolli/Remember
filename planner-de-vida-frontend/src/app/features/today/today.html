@@ -150,45 +150,45 @@
           <span>{{ completedHabits() }} de {{ data.habits.length }} concluídos hoje</span>
           <div><i [style.width.%]="data.habits.length ? (completedHabits() / data.habits.length) * 100 : 0"></i></div>
         </div>
-        <div class="habit-tracker-scroll" #habitTrackerScroll>
-          <div class="habit-tracker" [style.--habit-days]="habitMonthDays.length">
+        <div class="habit-tracker-shell">
+          <div class="habit-labels">
             <div class="habit-name-head">HÁBITO</div>
-            @for (day of habitMonthDays; track day.date; let dayIndex = $index) {
-              @if (day.isToday) {
-                <div
-                  class="habit-today-highlight"
-                  [style.--today-index]="dayIndex"
-                  aria-hidden="true"
-                ></div>
-              }
-              <div class="habit-date" [class.today]="day.isToday">{{ day.day }}</div>
-            }
-
             @for (h of data.habits; track h.id; let i = $index) {
               <div class="habit-tracker-name">
                 <span class="habit-mini-dot" [style.--habit-color]="habitColor(i)"></span>
                 <button type="button" (click)="toggleHabit(h)">{{ h.name }}</button>
               </div>
-              @for (day of habitMonthDays; track day.date) {
-                <button
-                  type="button"
-                  class="habit-dot"
-                  [class.completed]="habitCompleted(h.id, day.date)"
-                  [class.today]="day.isToday"
-                  [style.--habit-color]="habitColor(i)"
-                  [attr.title]="h.name + ' — dia ' + day.day + (day.isToday ? ' — hoje' : '')"
-                  (click)="toggleHabitDay(h, day.date)"
-                >
-                  @if (habitCompleted(h.id, day.date)) {
-                    <mat-icon>check</mat-icon>
-                  }
-                </button>
-              }
             } @empty {
               <div class="empty">Nenhum hábito cadastrado.</div>
             }
           </div>
-        </div>
+
+          <div class="habit-tracker-scroll" #habitTrackerScroll>
+            <div class="habit-days" [style.--habit-days]="habitMonthDays.length">
+              @for (day of habitMonthDays; track day.date) {
+                <div class="habit-date" [class.today]="day.isToday">{{ day.day }}</div>
+              }
+
+              @for (h of data.habits; track h.id; let i = $index) {
+                @for (day of habitMonthDays; track day.date) {
+                  <button
+                    type="button"
+                    class="habit-dot"
+                    [class.completed]="habitCompleted(h.id, day.date)"
+                    [class.today]="day.isToday"
+                    [style.--habit-color]="habitColor(i)"
+                    [attr.title]="h.name + ' — dia ' + day.day + (day.isToday ? ' — hoje' : '')"
+                    (click)="toggleHabitDay(h, day.date)"
+                  >
+                    @if (habitCompleted(h.id, day.date)) {
+                      <mat-icon>check</mat-icon>
+                    }
+                  </button>
+                }
+              }
+            </div>
+          </div>
+        </div></div>
       </article>
       }
     </div>
