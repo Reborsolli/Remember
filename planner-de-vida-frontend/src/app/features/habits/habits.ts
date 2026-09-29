@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { retry, timer } from 'rxjs';
 import { ApiService, HabitDay } from '../../core/api.service';
@@ -24,6 +24,8 @@ export class Habits {
   monthDays: MonthDay[] = [];
   todayDate = '';
   completionMap: Record<number, string[]> = {};
+
+  @ViewChild('boardScroll') private boardScroll?: ElementRef<HTMLDivElement>;
 
   constructor() {
     this.buildMonth();
@@ -99,12 +101,30 @@ export class Habits {
 
         this.completionMap = map;
         this.syncTodayStatus();
+        this.focusToday();
       },
       error: error => {
         console.error('Erro ao carregar as conclusões do mês:', error);
         this.error = 'Os hábitos carregaram, mas não foi possível carregar os dias do mês.';
       }
     });
+  }
+
+  private focusToday() {
+    if (typeof window === 'undefined') return;
+
+    window.setTimeout(() => {
+      const container = this.boardScroll?.nativeElement;
+      const today = container?.querySelector<HTMLElement>('.date-number.is-today');
+
+      if (!container || !today) return;
+
+      const target = Math.max(0, today.offsetLeft - 120);
+      container.scrollTo({
+        left: target,
+        behavior: 'auto'
+      });
+    }, 0);
   }
 
   isCompleted(habitId: number, date: string) {
