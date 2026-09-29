@@ -213,3 +213,94 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
     margin-top: 8px;
   }
 }
+
+
+/* Ferramentas inferiores — visual moderno e compacto */
+.board-tools-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 158px;
+  margin-top: 12px;
+}
+
+.board-tool {
+  width: 155px;
+  min-width: 155px;
+  min-height: 46px;
+  padding: 7px 10px;
+  border: 1px solid #d9e5df;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(30,55,44,.05);
+}
+
+.board-tool span {
+  font-size: 15px;
+}
+
+.board-tool b {
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .04em;
+}
+
+.board-tool small {
+  font-size: 8px;
+  color: #87938e;
+}
+
+.board-tools-row .trash {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 125px;
+  min-width: 125px;
+  min-height: 46px;
+  margin: 0;
+  border-radius: 12px;
+  background: #fbfaf9;
+  border-color: #e1dcd9;
+  box-shadow: 0 3px 10px rgba(60,45,40,.05);
+}
+
+.board-tools-row .trash span {
+  font-size: 15px;
+}
+
+.board-tool:hover:not(.trash) {
+  transform: translateY(-1px);
+  border-color: #a6ccb8;
+  box-shadow: 0 7px 16px rgba(30,80,57,.09);
+}
+
+.board-tools-row .trash:hover {
+  transform: translateY(-1px);
+  border-color: #d7a7a0;
+}
+
+@media (max-width: 600px) {
+  .board-tools-row {
+    padding-right: 0;
+    flex-wrap: wrap;
+  }
+
+  .board-tool,
+  .board-tools-row .trash {
+    width: 100%;
+    min-width: 0;
+    position: static;
+  }
+}
+
+/* Modo Noite */
+:host-context(.dark-mode) .board-tool {
+  background: #2c3431;
+  border-color: #46534d;
+  box-shadow: 0 4px 12px rgba(0,0,0,.13);
+}
+
+:host-context(.dark-mode) .board-tools-row .trash {
+  background: #282e2c;
+  border-color: #474e4b;
+}
