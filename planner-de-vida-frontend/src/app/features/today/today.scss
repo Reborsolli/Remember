@@ -3199,3 +3199,23 @@
   background: #d95c5c;
   box-shadow: 0 0 0 3px rgba(217, 92, 92, .12);
 }
+
+
+/* Status/urgência visível diretamente na Agenda do Dia */
+.agenda-event-urgent {
+  border-left-color: #df5b57;
+  background: #fff7f7;
+}
+.agenda-event-urgent:hover {
+  background: #fff0f0;
+}
+.agenda-event-attention {
+  border-left-color: #e7bd3f;
+  background: #fffdf5;
+}
+.agenda-event .urgency-dot {
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  border: 0;
+}
