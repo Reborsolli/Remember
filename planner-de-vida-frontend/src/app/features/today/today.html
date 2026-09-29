@@ -65,7 +65,14 @@
         <div class="priority-lines">
           @for (p of data.priorities.slice(0, 3); track p.id) {
             <span [class.completed]="p.completed">{{ p.title }}</span>
-          } @empty {
+          }
+          @for (item of redActivitiesOfTheDay(); track item.id) {
+            <button type="button" class="red-priority-line" (click)="item.eventId && openBoardItem(item)">
+              <span class="red-priority-dot"></span>
+              <span>{{ item.title }}</span>
+            </button>
+          }
+          @if (data.priorities.length === 0 && redActivitiesOfTheDay().length === 0) {
             <span>Defina até 3 prioridades para hoje.</span>
           }
         </div>
