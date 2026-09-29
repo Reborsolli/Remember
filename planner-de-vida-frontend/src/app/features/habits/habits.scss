@@ -281,18 +281,31 @@
 }
 
 .date-column-highlight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(
+    var(--habit-label-width) +
+    (var(--day-index) * (var(--habit-cell) + 5px))
+  );
+  width: var(--habit-cell);
   pointer-events: none;
   z-index: 0;
-  align-self: stretch;
-  margin: -6px -8px;
-  border-radius: 18px;
+  border-radius: 16px;
 }
 
 .date-column-highlight.is-today {
-  background: rgba(63, 156, 115, .09);
+  background: linear-gradient(
+    180deg,
+    rgba(63, 156, 115, .16) 0%,
+    rgba(63, 156, 115, .09) 18%,
+    rgba(63, 156, 115, .07) 50%,
+    rgba(63, 156, 115, .10) 82%,
+    rgba(63, 156, 115, .16) 100%
+  );
   box-shadow:
-    0 0 10px 4px rgba(63, 156, 115, .08),
-    0 0 24px 7px rgba(63, 156, 115, .06);
+    inset 0 0 0 1px rgba(63, 156, 115, .12),
+    0 0 18px 5px rgba(63, 156, 115, .10);
 }
 
 .date-number,
