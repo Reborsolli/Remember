@@ -4786,3 +4786,21 @@
     min-width: 0 !important;
   }
 }
+
+
+/* Imagem da identidade Ré•Member no cabeçalho do dia */
+.greeting-logo {
+  width: 31px;
+  height: 31px;
+  object-fit: contain;
+  flex: 0 0 31px;
+  border-radius: 8px;
+}
+
+@media (max-width: 700px) {
+  .greeting-logo {
+    width: 27px;
+    height: 27px;
+    flex-basis: 27px;
+  }
+}
