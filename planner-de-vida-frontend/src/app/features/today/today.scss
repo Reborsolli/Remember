@@ -2370,28 +2370,23 @@
 }
 
 @media (min-width: 701px) {
-  .dashboard.board-first .main-layout {
-    grid-row: 2;
-  }
-
+  /* Lousa / Planner semanal primeiro */
   .dashboard.board-first .home-weekly-planner {
-    grid-row: 3;
-  }
-
-  .dashboard.agenda-first .main-layout {
-    grid-row: 2;
-  }
-
-  .dashboard.agenda-first .home-weekly-planner {
-    grid-row: 3;
-  }
-
-  .dashboard.weekly-first .home-weekly-planner {
     grid-column: 1 / -1;
     grid-row: 2;
   }
 
+  .dashboard.board-first .main-layout {
+    grid-row: 3;
+  }
+
+  /* Agenda diária primeiro */
   .dashboard.weekly-first .main-layout {
+    grid-row: 2;
+  }
+
+  .dashboard.weekly-first .home-weekly-planner {
+    grid-column: 1 / -1;
     grid-row: 3;
   }
 }
