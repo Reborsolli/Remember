@@ -3013,3 +3013,20 @@
   color: #e5ece8;
 }
 
+
+
+.home-weekly-planner {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.home-weekly-planner .weekly-page {
+  max-width: none;
+  padding: 0;
+}
+
+@media (max-width: 900px) {
+  .home-weekly-planner {
+    margin-top: 14px;
+  }
+}
