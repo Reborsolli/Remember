@@ -462,3 +462,76 @@
 .sidebar-action { min-height: 46px; gap: 13px; padding: 0 13px; font-size: 14px; font-weight: 600; }
 .sidebar-action mat-icon { width: 20px; height: 20px; font-size: 20px; }
 .sidebar-action span { white-space: nowrap; }
+
+
+/* Botão do menu dentro do cabeçalho do menu lateral */
+.brand {
+  justify-content: space-between;
+  gap: 8px;
+}
+.brand-copy {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sidebar-menu-button {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #e1e8e4;
+  border-radius: 10px;
+  background: #f5f8f6;
+  color: #40504a;
+  cursor: pointer;
+}
+.sidebar-menu-button:hover,
+.sidebar-menu-button.open {
+  background: #e5f2ec;
+  border-color: #b9dccc;
+  color: #236f51;
+}
+.sidebar-menu-button mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+/* O menu fica sempre com o botão acessível quando recolhido */
+@media (min-width: 701px) {
+  .sidebar.sidebar-collapsed .brand-copy {
+    display: none;
+  }
+  .sidebar.sidebar-collapsed .brand {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .sidebar.sidebar-collapsed .sidebar-menu-button {
+    margin: 0 auto;
+  }
+}
+
+/* No celular, o botão continua no topo do menu aberto */
+@media (max-width: 700px) {
+  .sidebar-menu-button {
+    display: inline-grid;
+  }
+}
+
+/* Soltar ímã recorrente diretamente em um horário da agenda */
+.time-line.drag-over {
+  border-radius: 12px;
+  background: rgba(63, 156, 115, .08);
+  box-shadow: inset 0 0 0 1px rgba(63, 156, 115, .18);
+}
+.recurring-agenda-item[draggable="true"] {
+  cursor: grab;
+}
+.recurring-agenda-item[draggable="true"]:active {
+  cursor: grabbing;
+  opacity: .72;
+}
