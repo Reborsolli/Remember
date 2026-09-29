@@ -1,6 +1,5 @@
 import { Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { timeout } from 'rxjs';
 import { ApiService, HabitDay } from '../../core/api.service';
 
 interface MonthDay {
@@ -17,7 +16,8 @@ interface MonthDay {
   styleUrl: './habits.scss'
 })
 export class Habits {
-  api = inject(ApiService);
+  private readonly api = inject(ApiService);
+
   items: HabitDay[] = [];
   loading = true;
   error = '';
@@ -32,23 +32,16 @@ export class Habits {
     this.load();
   }
 
-  buildMonth() {
+  private buildMonth() {
     const today = new Date();
     this.todayDate = this.api.localIsoDate(today);
-
     const year = today.getFullYear();
     const month = today.getMonth();
     const totalDays = new Date(year, month + 1, 0).getDate();
 
     this.monthDays = Array.from({ length: totalDays }, (_, index) => {
-      const day = index + 1;
-      const date = this.api.localIsoDate(new Date(year, month, day));
-
-      return {
-        day,
-        date,
-        isToday: date === this.todayDate
-      };
+      const date = this.api.localIsoDate(new Date(year, month, index + 1));
+      return { day: index + 1, date, isToday: date === this.todayDate };
     });
   }
 
@@ -56,57 +49,52 @@ export class Habits {
     this.loading = true;
     this.error = '';
 
-    // A tela de hábitos não deve depender de /api/habits para abrir.
-    // O dashboard já entrega os hábitos do usuário e evita ficar preso
-    // no carregamento quando o endpoint específico de hábitos está lento.
-    this.api.today(this.todayDate)
-      .pipe(timeout(3000))
-      .subscribe({
-        next: dashboard => {
-          this.items = (dashboard.habits ?? []).map(habit => ({
-            ...habit,
-            active: true
-          }));
+    this.api.habits().subscribe({
+      next: habits => {
+        this.items = habits
+          .filter(habit => habit.active !== false)
+          .map(habit => ({ ...habit, completed: false }));
 
-          this.loading = false;
-          this.error = '';
-          this.loadMonthCompletions();
-          this.focusToday();
-        },
-        error: error => {
-          console.error('Erro ao carregar hábitos pelo dashboard:', error);
-          this.items = [];
-          this.loading = false;
-          this.error = 'Não foi possível carregar os hábitos. Verifique se o Spring Boot está rodando na porta 8080.';
-        }
-      });
+        this.loading = false;
+        this.loadMonthCompletions();
+      },
+      error: error => {
+        console.error('Erro ao carregar hábitos:', error);
+        this.items = [];
+        this.loading = false;
+        this.error = 'Não foi possível carregar os hábitos. Verifique se o Spring Boot está rodando.';
+      }
+    });
   }
 
-  loadMonthCompletions() {
-    if (!this.monthDays.length) return;
+  private loadMonthCompletions() {
+    const start = this.monthDays[0]?.date;
+    const end = this.monthDays[this.monthDays.length - 1]?.date;
 
-    const start = this.monthDays[0].date;
-    const end = this.monthDays[this.monthDays.length - 1].date;
+    if (!start || !end) {
+      this.focusToday();
+      return;
+    }
 
     this.api.habitCompletionsMonth(start, end).subscribe({
       next: completions => {
         const map: Record<number, string[]> = {};
 
-        completions.forEach(completion => {
+        for (const completion of completions) {
           const habitId = completion.habit?.id;
-          if (!habitId) return;
-
-          if (!map[habitId]) map[habitId] = [];
-          map[habitId].push(completion.completionDate);
-        });
+          if (!habitId) continue;
+          (map[habitId] ??= []).push(completion.completionDate);
+        }
 
         this.completionMap = map;
         this.syncTodayStatus();
         this.focusToday();
       },
       error: error => {
-        console.error('Erro ao carregar as conclusões do mês:', error);
-        this.error = 'Os hábitos carregaram, mas não foi possível carregar os dias do mês.';
+        console.error('Erro ao carregar conclusões:', error);
+        this.completionMap = {};
+        this.syncTodayStatus();
+        this.focusToday();
       }
     });
   }
@@ -117,15 +105,18 @@ export class Habits {
     window.setTimeout(() => {
       const container = this.boardScroll?.nativeElement;
       const today = container?.querySelector<HTMLElement>('.date-number.is-today');
-
       if (!container || !today) return;
 
-      const target = Math.max(0, today.offsetLeft - 120);
-      container.scrollTo({
-        left: target,
-        behavior: 'auto'
-      });
-    }, 0);
+      const containerRect = container.getBoundingClientRect();
+      const todayRect = today.getBoundingClientRect();
+      const target =
+        container.scrollLeft +
+        (todayRect.left - containerRect.left) -
+        container.clientWidth / 2 +
+        todayRect.width / 2;
+
+      container.scrollTo({ left: Math.max(0, target), behavior: 'auto' });
+    }, 50);
   }
 
   isCompleted(habitId: number, date: string) {
@@ -134,34 +125,35 @@ export class Habits {
 
   toggleDay(habit: HabitDay, date: string) {
     const wasCompleted = this.isCompleted(habit.id, date);
+    const current = this.completionMap[habit.id] ?? [];
 
-    if (!this.completionMap[habit.id]) this.completionMap[habit.id] = [];
-
-    if (wasCompleted) {
-      this.completionMap[habit.id] = this.completionMap[habit.id].filter(item => item !== date);
-    } else {
-      this.completionMap[habit.id] = [...this.completionMap[habit.id], date];
-    }
-
+    this.completionMap = {
+      ...this.completionMap,
+      [habit.id]: wasCompleted
+        ? current.filter(item => item !== date)
+        : [...current, date]
+    };
     this.syncTodayStatus();
 
     this.api.toggleHabit(habit.id, date).subscribe({
       error: error => {
         console.error('Erro ao atualizar hábito:', error);
+        const rollback = this.completionMap[habit.id] ?? [];
 
-        if (wasCompleted) {
-          this.completionMap[habit.id] = [...(this.completionMap[habit.id] ?? []), date];
-        } else {
-          this.completionMap[habit.id] = (this.completionMap[habit.id] ?? []).filter(item => item !== date);
-        }
+        this.completionMap = {
+          ...this.completionMap,
+          [habit.id]: wasCompleted
+            ? [...rollback, date]
+            : rollback.filter(item => item !== date)
+        };
 
         this.syncTodayStatus();
-        this.error = 'Não foi possível atualizar este dia. Tente novamente.';
+        this.error = 'Não foi possível atualizar este dia.';
       }
     });
   }
 
-  syncTodayStatus() {
+  private syncTodayStatus() {
     this.items = this.items.map(habit => ({
       ...habit,
       completed: this.isCompleted(habit.id, this.todayDate)
@@ -172,10 +164,7 @@ export class Habits {
     const name = prompt('Nome do hábito:');
     if (!name?.trim()) return;
 
-    this.api.createHabit({
-      name: name.trim(),
-      active: true
-    }).subscribe({
+    this.api.createHabit({ name: name.trim(), active: true }).subscribe({
       next: () => this.load(),
       error: error => {
         console.error('Erro ao criar hábito:', error);
