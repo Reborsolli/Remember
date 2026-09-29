@@ -3744,3 +3744,92 @@
     max-height: none;
   }
 }
+
+
+/* Layout solicitado para Prioridades + Atividades recorrentes */
+.agenda-top-cards {
+  grid-template-columns: minmax(0, 2.15fr) minmax(220px, .95fr);
+  gap: 58px;
+  align-items: stretch;
+}
+
+.agenda-top-cards .priorities-note {
+  min-height: 76px;
+  height: 76px;
+  box-sizing: border-box;
+  padding: 13px 16px;
+  border-radius: 13px;
+}
+
+.agenda-top-cards .priorities-note .note-label {
+  display: block;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: .12em;
+  margin-bottom: 8px;
+}
+
+.agenda-top-cards .priorities-note .priority-lines,
+.agenda-top-cards .priorities-note .red-priority-line,
+.agenda-top-cards .priorities-note .priority-lines > span {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.agenda-top-cards .recurring-agenda {
+  min-height: 76px;
+  height: 76px;
+  max-height: 76px;
+  box-sizing: border-box;
+  border-radius: 13px;
+}
+
+.agenda-top-cards .recurring-agenda-head {
+  min-height: 76px;
+  height: 76px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+.agenda-top-cards .recurring-agenda-head > div {
+  justify-content: center;
+}
+
+.agenda-top-cards .recurring-agenda-head .note-label {
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+.agenda-top-cards .recurring-agenda-head small {
+  display: none;
+}
+
+.agenda-top-cards .recurring-agenda-head mat-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 8px;
+  font-size: 17px;
+}
+
+@media (max-width: 900px) {
+  .agenda-top-cards {
+    grid-template-columns: minmax(0, 1.6fr) minmax(190px, .9fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 700px) {
+  .agenda-top-cards {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .agenda-top-cards .priorities-note,
+  .agenda-top-cards .recurring-agenda,
+  .agenda-top-cards .recurring-agenda-head {
+    height: auto;
+    min-height: 76px;
+  }
+}
