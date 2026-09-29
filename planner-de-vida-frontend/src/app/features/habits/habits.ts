@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { retry, timer } from 'rxjs';
 import { ApiService, HabitDay } from '../../core/api.service';
 
 interface MonthDay {
@@ -53,24 +54,29 @@ export class Habits {
     this.loading = true;
     this.error = '';
 
-    // A página de hábitos busca os hábitos diretamente.
-    // Assim ela não depende do Dashboard/Diário para abrir.
-    this.api.habits().subscribe({
-      next: habits => {
-        this.items = habits.map(habit => ({
-          ...habit,
-          completed: false
-        }));
+    this.api.habits()
+      .pipe(
+        retry({
+          count: 2,
+          delay: (_error, attempt) => timer(attempt * 700)
+        })
+      )
+      .subscribe({
+        next: habits => {
+          this.items = habits.map(habit => ({
+            ...habit,
+            completed: false
+          }));
 
-        this.loading = false;
-        this.loadMonthCompletions();
-      },
-      error: error => {
-        console.error('Erro ao carregar hábitos:', error);
-        this.error = 'Não foi possível carregar os hábitos.';
-        this.loading = false;
-      }
-    });
+          this.loading = false;
+          this.loadMonthCompletions();
+        },
+        error: error => {
+          console.error('Erro ao carregar hábitos:', error);
+          this.error = 'Não foi possível carregar os hábitos. Verifique se o Spring Boot está rodando na porta 8080.';
+          this.loading = false;
+        }
+      });
   }
 
   loadMonthCompletions() {
