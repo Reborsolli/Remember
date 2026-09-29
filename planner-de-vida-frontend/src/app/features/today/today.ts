@@ -723,6 +723,9 @@ export class Today {
         this.data = { ...dashboard, events };
         this.buildWeekDays();
         this.buildBoardItems(this.data, events);
+        // Recarrega as conclusões do mês para manter a grade de hábitos
+        // da tela inicial sincronizada com a página /habits.
+        this.loadHabitMonthCompletions();
         this.loading = false;
         this.cdr.detectChanges();
       },
