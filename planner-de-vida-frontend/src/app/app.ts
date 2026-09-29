@@ -1,4 +1,6 @@
 import { Component, inject } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
@@ -18,8 +20,16 @@ export class App {
   darkMode = false;
   mobileMenuOpen = false;
   sidebarCollapsed = false;
+  isLoginPage = false;
+
+  private router = inject(Router);
 
   constructor() {
+    this.isLoginPage = this.router.url === '/login';
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
+      this.isLoginPage = this.router.url === '/login';
+    });
+
     if (typeof window !== 'undefined') {
       this.darkMode = window.localStorage.getItem('remember-dark-mode') === 'true';
       document.documentElement.classList.toggle('dark-mode', this.darkMode);
