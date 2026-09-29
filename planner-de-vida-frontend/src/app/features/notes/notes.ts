@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ApiService, Note } from '../../core/api.service';
 
 interface NoteFolder {
@@ -9,6 +10,7 @@ interface NoteFolder {
 @Component({
   selector: 'app-notes',
   standalone: true,
+  imports: [FormsModule],
   templateUrl: './notes.html',
   styleUrl: './notes.scss'
 })
@@ -18,6 +20,10 @@ export class Notes {
 
   folders: NoteFolder[] = [];
   selectedFolderId: string | null = null;
+
+  modal: 'folder' | 'note' | null = null;
+  modalTitle = '';
+  modalContent = '';
 
   private readonly foldersKey = 'remember-note-folders';
   private readonly noteFoldersKey = 'remember-note-folder-map';
@@ -107,35 +113,56 @@ export class Notes {
   }
 
   addFolder() {
-    const name = prompt('Nome da pasta:')?.trim();
-    if (!name) return;
-
-    const folder: NoteFolder = {
-      id: 'folder-' + Date.now(),
-      name
-    };
-
-    this.folders = [...this.folders, folder];
-    this.saveFolders();
-    this.selectedFolderId = folder.id;
+    this.modal = 'folder';
+    this.modalTitle = '';
+    this.modalContent = '';
   }
 
   add() {
     if (!this.selectedFolderId) return;
 
-    const title = prompt('Título da nota:')?.trim();
+    this.modal = 'note';
+    this.modalTitle = '';
+    this.modalContent = '';
+  }
+
+  closeModal() {
+    this.modal = null;
+    this.modalTitle = '';
+    this.modalContent = '';
+  }
+
+  saveModal() {
+    const title = this.modalTitle.trim();
     if (!title) return;
 
-    const content = prompt('Comece sua nota:') ?? '';
+    if (this.modal === 'folder') {
+      const folder: NoteFolder = {
+        id: 'folder-' + Date.now(),
+        name: title
+      };
 
-    this.api.createNote({ title, content }).subscribe({
-      next: note => {
-        const map = this.noteFolderMap();
-        map[String(note.id)] = this.selectedFolderId!;
-        this.saveNoteFolderMap(map);
-        this.load();
-      }
-    });
+      this.folders = [...this.folders, folder];
+      this.saveFolders();
+      this.selectedFolderId = folder.id;
+      this.closeModal();
+      return;
+    }
+
+    if (this.modal === 'note' && this.selectedFolderId) {
+      this.api.createNote({
+        title,
+        content: this.modalContent.trim()
+      }).subscribe({
+        next: note => {
+          const map = this.noteFolderMap();
+          map[String(note.id)] = this.selectedFolderId!;
+          this.saveNoteFolderMap(map);
+          this.load();
+          this.closeModal();
+        }
+      });
+    }
   }
 
   moveNote(note: Note) {
