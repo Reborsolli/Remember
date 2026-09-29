@@ -110,8 +110,27 @@ export class Habits {
       const container = this.boardScroll?.nativeElement;
       if (!container) return;
 
-      // A página de Hábitos começa no dia 1, igual ao tracker da Home.
-      container.scrollTo({ left: 0, behavior: 'auto' });
+      // Ao abrir a página, centraliza automaticamente o dia de hoje.
+      const today = container.querySelector<HTMLElement>('.habit-date.today');
+
+      if (!today) {
+        container.scrollTo({ left: 0, behavior: 'auto' });
+        return;
+      }
+
+      const containerRect = container.getBoundingClientRect();
+      const todayRect = today.getBoundingClientRect();
+
+      const target =
+        container.scrollLeft +
+        (todayRect.left - containerRect.left) -
+        container.clientWidth / 2 +
+        todayRect.width / 2;
+
+      container.scrollTo({
+        left: Math.max(0, target),
+        behavior: 'auto'
+      });
     }, 50);
   }
 
@@ -202,7 +221,8 @@ export class Habits {
   }
 
   private habitTodayHighlightLeft(dayIndex: number) {
-    return 4 + dayIndex * (30 + 8) - 2;
+    // O tracker usa células de 32px e gap de 9px.
+    return 4 + dayIndex * (32 + 9) - 2;
   }
 
   habitColor(index: number) {
