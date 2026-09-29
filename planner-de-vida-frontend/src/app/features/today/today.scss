@@ -4374,3 +4374,139 @@
     grid-template-columns: 1fr !important;
   }
 }
+
+
+/* Mesmo bloco de "Coisas que você faz com frequência" usado no planner semanal */
+.daily-recurring-box {
+  width: 100%;
+  margin-top: 10px;
+  padding: 16px 18px 18px;
+  box-sizing: border-box;
+  border: 1px solid #dce8e2;
+  border-radius: 16px;
+  background: #fbfdfc;
+}
+
+.daily-recurring-box .recurring-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+
+.daily-recurring-box .recurring-head .kicker {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: #4d8a70;
+}
+
+.daily-recurring-box .recurring-head h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.15;
+  color: #283b33;
+}
+
+.daily-recurring-box .recurring-head p {
+  margin: 5px 0 0;
+  font-size: 10px;
+  color: #718078;
+}
+
+.daily-recurring-box .recurring-head > button {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 13px;
+  background: #3c9b73;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.daily-recurring-box .recurring-list {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+}
+
+.daily-recurring-box .recurring-magnet {
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid #d7e5de;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.daily-recurring-box .recurring-magnet > span:first-child {
+  font-size: 19px;
+  flex: 0 0 auto;
+}
+
+.daily-recurring-box .recurring-magnet > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.daily-recurring-box .recurring-magnet strong,
+.daily-recurring-box .recurring-magnet small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.daily-recurring-box .recurring-magnet strong {
+  font-size: 11px;
+  color: #2d3d36;
+}
+
+.daily-recurring-box .recurring-magnet small {
+  margin-top: 2px;
+  font-size: 9px;
+  color: #75847d;
+}
+
+.daily-recurring-box .recurring-magnet > span:last-child {
+  font-size: 14px;
+  color: #4b7f69;
+}
+
+.daily-recurring-box .recurring-magnet.magnet-selected {
+  border-color: #3c9b73;
+  box-shadow: 0 0 0 2px rgba(60,155,115,.10);
+}
+
+@media (max-width: 900px) {
+  .daily-recurring-box .recurring-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 620px) {
+  .daily-recurring-box .recurring-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .daily-recurring-box .recurring-list {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .daily-recurring-box .recurring-list {
+    grid-template-columns: 1fr !important;
+  }
+}
