@@ -300,8 +300,8 @@
 }
 
 .habit-days {
-  --habit-cell: 28px;
-  --habit-gap: 7px;
+  --habit-cell: 30px;
+  --habit-gap: 8px;
   display: grid;
   grid-template-columns: repeat(var(--habit-days, 31), var(--habit-cell));
   grid-template-rows: repeat(var(--habit-rows, 5), 28px);
