@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
-import { forkJoin } from 'rxjs';
+import { forkJoin, timeout } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -912,7 +912,8 @@ export class Today {
   }
 
   closeEventModal() {
-    if (this.savingEvent) return;
+    this.savingEvent = false;
+    this.savingRecurringId = null;
     this.showEventModal = false;
     this.editingEvent = null;
     this.creatingRecurringMagnet = false;
@@ -937,7 +938,7 @@ export class Today {
       ? this.api.updateEvent(this.editingEvent.id, payload)
       : this.api.createEvent(payload);
 
-    request.subscribe({
+    request.pipe(timeout(10000)).subscribe({
       next: (created: PlannerEvent) => {
         this.setUrgency(`event-${created.id}`, this.eventForm.urgency);
         if (this.creatingRecurringMagnet || (!this.editingEvent && !this.eventForm.startTime)) {
@@ -974,7 +975,7 @@ export class Today {
       error: e => {
         console.error('Erro ao salvar compromisso:', e);
         this.savingEvent = false;
-        this.error = 'Não foi possível salvar o compromisso.';
+        this.error = 'Não foi possível salvar o compromisso. Verifique se o servidor está ligado e tente novamente.';
         this.cdr.detectChanges();
       }
     });
