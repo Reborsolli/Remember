@@ -49,11 +49,20 @@ public class HabitCompletionController {
                 .toList();
     }
 
+    @DeleteMapping("/completions")
+    public void clearAllCompletions() {
+        completions.deleteAllInBatch();
+    }
+
     @PostMapping("/{id}/completion")
     public CompletionResponse toggle(
             @PathVariable Long id,
             @RequestParam LocalDate date
     ) {
+        if (date.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Não é permitido marcar hábitos em dias futuros.");
+        }
+
         var existing = completions.findByHabitIdAndCompletionDate(id, date);
 
         if (existing.isPresent()) {
