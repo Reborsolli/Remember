@@ -119,7 +119,15 @@ export class Habits {
     return this.completionMap[habitId]?.includes(date) ?? false;
   }
 
+  isFutureDate(date: string) {
+    return date > this.todayDate;
+  }
+
   toggleDay(habit: HabitDay, date: string) {
+    if (this.isFutureDate(date)) {
+      return;
+    }
+
     const wasCompleted = this.isCompleted(habit.id, date);
     const current = this.completionMap[habit.id] ?? [];
 
