@@ -282,26 +282,26 @@
 
 .date-column-highlight {
   position: absolute;
-  top: -6px;
-  bottom: -6px;
+  top: -8px;
+  bottom: -8px;
   left: calc(
     var(--habit-label-width) +
     5px +
     (var(--day-index) * (var(--habit-cell) + 5px)) -
-    2px
+    1px
   );
-  width: calc(var(--habit-cell) + 4px);
+  width: calc(var(--habit-cell) + 2px);
   pointer-events: none;
   z-index: 0;
-  border-radius: 16px;
+  border-radius: 18px;
 }
 
 .date-column-highlight.is-today {
-  background: rgba(63, 156, 115, .15);
+  background: rgba(63, 156, 115, .12);
   box-shadow:
-    0 0 0 1px rgba(63, 156, 115, .18),
-    0 0 12px 5px rgba(63, 156, 115, .18),
-    0 8px 22px rgba(63, 156, 115, .10);
+    0 0 0 2px rgba(63, 156, 115, .10),
+    0 0 10px 5px rgba(63, 156, 115, .16),
+    0 0 24px 10px rgba(63, 156, 115, .10);
 }
 
 .date-number,
