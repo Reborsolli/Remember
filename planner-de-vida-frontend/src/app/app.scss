@@ -455,3 +455,10 @@
 :host-context(.dark-mode) .sidebar-bottom-actions { border-color: #303936; }
 :host-context(.dark-mode) .sidebar-action { color: #b9c5c0; }
 :host-context(.dark-mode) .sidebar-action:hover { background: #27302d; }
+
+
+/* Ações do menu lateral maiores e mais fáceis de clicar */
+.sidebar-bottom-actions { gap: 7px; padding-top: 16px; }
+.sidebar-action { min-height: 46px; gap: 13px; padding: 0 13px; font-size: 14px; font-weight: 600; }
+.sidebar-action mat-icon { width: 20px; height: 20px; font-size: 20px; }
+.sidebar-action span { white-space: nowrap; }
