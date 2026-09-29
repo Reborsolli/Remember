@@ -194,7 +194,7 @@ export class Habits {
   }
 
   private habitTodayHighlightLeft(dayIndex: number) {
-    return 4 + dayIndex * (24 + 5) - 2;
+    return 4 + dayIndex * (30 + 8) - 2;
   }
 
   habitColor(index: number) {
