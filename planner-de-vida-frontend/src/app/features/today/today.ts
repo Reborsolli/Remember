@@ -187,6 +187,11 @@ export class Today {
     this.dayMood = value === 'good' || value === 'neutral' || value === 'heavy' ? value : '';
   }
 
+  @HostListener('window:planner-events-changed')
+  refreshAfterEventChange() {
+    this.load();
+  }
+
   @HostListener('window:open-screen-preferences')
   toggleScreenPreferences() {
     this.showScreenPreferences = !this.showScreenPreferences;
