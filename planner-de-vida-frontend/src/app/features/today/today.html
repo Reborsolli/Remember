@@ -3,7 +3,7 @@
 } @else if (error) {
   <div class="error">{{ error }}</div>
 } @else if (data) {
-<div class="dashboard" [class.agenda-first]="screenPreferences.homeOrder === 'agenda'" [class.board-first]="screenPreferences.homeOrder === 'board'" [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId">
+<div class="dashboard" [class.agenda-first]="screenPreferences.homeOrder === 'agenda'" [class.board-first]="screenPreferences.homeOrder === 'board'" [class.weekly-first]="screenPreferences.homeOrder === 'weekly'" [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId">
   <section class="welcome">
     <div>
       <div class="greeting"><span class="sun">☀️</span><span>BOM DIA hello word❤️</span></div>
@@ -31,6 +31,12 @@
       <span>↩️ {{ undoMessage }}</span>
       <button type="button" (click)="undoLastDelete()">Desfazer</button>
     </div>
+  }
+
+  @if (screenPreferences.weeklyPlanner) {
+    <section class="home-weekly-planner">
+      <app-weekly-planner></app-weekly-planner>
+    </section>
   }
 
   <div class="main-layout">
@@ -207,12 +213,6 @@
 </div>
 }
 
-@if (screenPreferences.weeklyPlanner) {
-  <section class="home-weekly-planner">
-    <app-weekly-planner></app-weekly-planner>
-  </section>
-}
-
 @if (showScreenPreferences) {
   <div class="modal-backdrop" (click)="closeScreenPreferences()">
     <section class="screen-preferences-modal" role="dialog" aria-modal="true" aria-labelledby="screen-preferences-title" (click)="$event.stopPropagation()">
@@ -240,6 +240,11 @@
               <input type="radio" name="homeOrder" value="agenda" [(ngModel)]="screenPreferences.homeOrder">
               <span class="order-icon">📅</span>
               <span><strong>Agenda primeiro</strong><small>Comece pelo que precisa fazer hoje.</small></span>
+            </label>
+            <label class="order-option" [class.selected]="screenPreferences.homeOrder === 'weekly'">
+              <input type="radio" name="homeOrder" value="weekly" [(ngModel)]="screenPreferences.homeOrder">
+              <span class="order-icon">🗓️</span>
+              <span><strong>Planner primeiro</strong><small>Comece pelo seu planejamento semanal.</small></span>
             </label>
           </div>
         </div>
