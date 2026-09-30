@@ -955,7 +955,7 @@ export class Today {
       startTime: start,
       endTime: this.addHour(start),
       icon: '📌',
-      urgency: 'good'
+      urgency: 'good', repeat: 'none', repeatUntil: ''
     };
     this.showEventModal = true;
   }
@@ -971,7 +971,7 @@ export class Today {
       startTime: this.isUnscheduledEvent(event.id) ? '' : this.formatTime(event.startTime),
       endTime: this.isUnscheduledEvent(event.id) ? '' : (event.endTime ? this.formatTime(event.endTime) : this.addHour(this.formatTime(event.startTime))),
       icon: event.icon ?? '📌',
-      urgency: this.getUrgency(`event-${event.id}`)
+      urgency: this.getUrgency(`event-${event.id}`), repeat: 'none', repeatUntil: ''
     };
     this.showEventModal = true;
   }
@@ -987,7 +987,7 @@ export class Today {
       startTime: '',
       endTime: '',
       icon: '📌',
-      urgency: 'good'
+      urgency: 'good', repeat: 'none', repeatUntil: ''
     };
     this.showEventModal = true;
   }
