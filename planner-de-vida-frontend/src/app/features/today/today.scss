@@ -6616,3 +6616,37 @@
     font-size: 40px !important;
   }
 }
+
+
+/* Tipografia final do cabeçalho — moderna e limpa */
+.welcome .greeting-copy,
+.welcome .date,
+.welcome .mood-check > span {
+  font-family: "Plus Jakarta Sans", Inter, "Segoe UI", sans-serif !important;
+}
+
+.welcome .greeting-copy {
+  font-size: clamp(44px, 4.8vw, 64px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.055em !important;
+  line-height: .98 !important;
+  color: #143f39 !important;
+}
+
+.welcome .date {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: .01em !important;
+}
+
+.welcome .mood-check > span {
+  font-size: clamp(18px, 1.7vw, 22px) !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.025em !important;
+}
+
+@media (max-width: 700px) {
+  .welcome .greeting-copy {
+    font-size: 36px !important;
+  }
+}
