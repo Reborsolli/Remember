@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, timeout } from 'rxjs';
+import { Observable, from, tap, timeout } from 'rxjs';
 
 export interface Dashboard {
   date: string;
@@ -90,7 +90,21 @@ export class ApiService {
   }
   toggleHabit(id:number,date=this.isoToday()){return this.http.post(`${this.base}/habits/${id}/completion`,null,{params:{date}});}
 
-  medications(){return this.http.get<Medication[]>(`${this.base}/medications`);}
+  medications(): Observable<Medication[]> {
+    // Usa fetch apenas para a listagem de medicamentos. Isso isola esta tela
+    // do ciclo interno do HttpClient enquanto diagnosticamos a asserção do Angular.
+    return from(
+      fetch(\`${this.base}/medications\`, {
+        method: 'GET',
+        headers: { Accept: 'application/json' }
+      }).then(async response => {
+        if (!response.ok) {
+          throw new Error(\`HTTP \${response.status} ao carregar medicamentos\`);
+        }
+        return await response.json() as Medication[];
+      })
+    );
+  }
   createMedication(v:Partial<Medication>){return this.http.post<Medication>(`${this.base}/medications`,v).pipe(timeout(10000));}
   updateMedication(id:number,v:Partial<Medication>){return this.http.put<Medication>(`${this.base}/medications/${id}`,v).pipe(timeout(10000));}
   deleteMedication(id:number){return this.http.delete<void>(`${this.base}/medications/${id}`);}
