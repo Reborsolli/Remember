@@ -150,7 +150,7 @@
                   class="agenda-event"
                   type="button"
                   draggable="true"
-                  (dragstart)="dragBoard(item, $event)"
+                  (dragstart)="dragAgendaEvent(item, $event)"
                   (dragend)="endBoardDrag()"
                   [class.agenda-event-urgent]="getUrgency('event-' + item.id) === 'no-delay'"
                   [class.agenda-event-attention]="getUrgency('event-' + item.id) === 'attention'"
