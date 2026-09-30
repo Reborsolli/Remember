@@ -13,7 +13,7 @@ export interface Dashboard {
   metrics: MetricEntry[];
   reminders: Reminder[];
 }
-export interface PlannerEvent { id:number; title:string; description?:string; eventDate:string; startTime?:string; endTime?:string; icon?:string; completed:boolean; }
+export interface PlannerEvent { id:number; title:string; description?:string; eventDate:string; startTime?:string; endTime?:string; icon?:string; urgency?:'good'|'attention'|'no-delay'; completed:boolean; }
 export interface Priority { id:number; title:string; priorityDate:string; completed:boolean; }
 export interface DailyGoal { id:number; title:string; goalDate:string; completed:boolean; }
 export interface Habit { id:number; name:string; description?:string; active:boolean; }
