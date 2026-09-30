@@ -17,6 +17,7 @@ export class Notes {
   isRecording = false;
   speechSupported = false;
   private recognition: any = null;
+  private voiceBaseContent = '';
   private readonly foldersKey = 'remember-note-folders';
   private readonly noteFoldersKey = 'remember-note-folder-map';
 
@@ -100,18 +101,33 @@ export class Notes {
     this.recognition.continuous = true;
     this.recognition.interimResults = true;
 
-    this.recognition.onstart = () => this.isRecording = true;
-    this.recognition.onend = () => this.isRecording = false;
-    this.recognition.onerror = () => this.isRecording = false;
+    this.recognition.onstart = () => {
+      this.voiceBaseContent = this.modalContent.trim();
+      this.isRecording = true;
+    };
+    this.recognition.onend = () => {
+      this.isRecording = false;
+    };
+    this.recognition.onerror = () => {
+      this.isRecording = false;
+    };
     this.recognition.onresult = (event: any) => {
-      let finalText = '';
+      const finalParts: string[] = [];
+
+      // Só adiciona resultados FINALIZADOS. Os resultados "interim" são
+      // provisórios e podem ser reenviados pelo navegador, causando duplicação.
       for (let i = event.resultIndex; i < event.results.length; i++) {
-        finalText += event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          const transcript = String(event.results[i][0]?.transcript ?? '').trim();
+          if (transcript) finalParts.push(transcript);
+        }
       }
-      const text = finalText.trim();
-      if (text) {
-        this.modalContent = (this.modalContent ? this.modalContent.trimEnd() + ' ' : '') + text;
-      }
+
+      if (!finalParts.length) return;
+
+      const spoken = finalParts.join(' ').replace(/\s+/g, ' ').trim();
+      this.modalContent = (this.voiceBaseContent ? this.voiceBaseContent + ' ' : '') + spoken;
+      this.voiceBaseContent = this.modalContent.trim();
     };
   }
 
