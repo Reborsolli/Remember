@@ -108,6 +108,9 @@
               <span class="recording-dot" aria-label="Gravando"></span>
             }
           </div>
+          @if (voiceError) {
+            <small class="voice-error">{{ voiceError }}</small>
+          }
           <textarea id="note-content" class="modal-textarea" [(ngModel)]="modalContent" placeholder="Escreva aqui o que você está pensando ou use o microfone..."></textarea>
         }
         <div class="modal-actions">
