@@ -30,6 +30,8 @@ export class MonthlyPlanner {
   weekLabels = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
   loading = true;
   error = '';
+  draggedEventId: number | null = null;
+  dragOverDate: string | null = null;
   monthlyNotes = '';
   showEventForm = false;
   savingEvent = false;
@@ -161,6 +163,70 @@ export class MonthlyPlanner {
         today: iso === today
       });
     }
+  }
+
+  dragEvent(event: PlannerEvent, drag: DragEvent) {
+    this.draggedEventId = event.id;
+    this.dragOverDate = null;
+    drag.dataTransfer?.setData('text/plain', 'event:' + event.id);
+    if (drag.dataTransfer) drag.dataTransfer.effectAllowed = 'move';
+  }
+
+  allowDayDrop(date: string, drag: DragEvent) {
+    drag.preventDefault();
+    drag.stopPropagation();
+    this.dragOverDate = date;
+    if (drag.dataTransfer) drag.dataTransfer.dropEffect = 'move';
+  }
+
+  leaveDayDrop(date: string) {
+    if (this.dragOverDate === date) this.dragOverDate = null;
+  }
+
+  dropEvent(date: string, drag: DragEvent) {
+    drag.preventDefault();
+    drag.stopPropagation();
+
+    const raw = drag.dataTransfer?.getData('text/plain') || '';
+    const idText = raw.startsWith('event:') ? raw.slice(6) : String(this.draggedEventId ?? '');
+    const id = Number(idText);
+    const original = this.items.find(event => event.id === id);
+
+    if (!original) {
+      this.endDrag();
+      return;
+    }
+
+    if (original.eventDate === date) {
+      this.endDrag();
+      return;
+    }
+
+    this.api.updateEvent(original.id, {
+      title: original.title,
+      description: original.description ?? '',
+      eventDate: date,
+      startTime: original.startTime,
+      endTime: original.endTime,
+      icon: original.icon ?? '📌',
+      completed: original.completed
+    }).subscribe({
+      next: () => {
+        this.endDrag();
+        this.load();
+      },
+      error: err => {
+        console.error('Erro ao mover compromisso no mensal:', err);
+        this.error = 'Não foi possível mover o compromisso para este dia.';
+        this.endDrag();
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  endDrag() {
+    this.draggedEventId = null;
+    this.dragOverDate = null;
   }
 
   eventsFor(date: string): PlannerEvent[] {
