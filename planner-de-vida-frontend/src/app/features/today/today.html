@@ -10,12 +10,7 @@
         <div class="welcome-info">
           <div class="greeting-text"><span>BOM DIA Ana ❤️</span></div>
           <div class="date">{{ formatDateHeader(data.date) }}</div>
-          <div class="day-summary">
-        <span><b>{{ daySummary().total }}</b> itens</span>
-        <span class="summary-good"><b>{{ daySummary().done }}</b> concluídos</span>
-        <span class="summary-danger" [class.visible]="daySummary().urgent > 0"><b>{{ daySummary().urgent }}</b> urgentes</span>
-      </div>
-      <div class="mood-check">
+          <div class="mood-check">
         <span>Como você está hoje?</span>
         <button type="button" [class.selected]="dayMood === 'good'" (click)="setDayMood('good')" aria-label="Estou bem">😊</button>
         <button type="button" [class.selected]="dayMood === 'neutral'" (click)="setDayMood('neutral')" aria-label="Estou mais ou menos">😐</button>
