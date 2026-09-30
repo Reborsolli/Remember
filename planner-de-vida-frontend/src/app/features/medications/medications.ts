@@ -30,11 +30,13 @@ export class Medications implements OnInit {
   form: Medication = this.emptyForm();
 
   ngOnInit() {
-    // Não faça chamadas HTTP no constructor: em Angular isso pode ocorrer
-    // durante a fase de criação da view e provocar o ASSERTION ERROR
-    // "Should be run in update mode".
-    this.load();
-    void this.requestNotificationPermission();
+    // Deixa a criação da view terminar antes de iniciar HTTP/notificações.
+    // Isso evita que a página entre em uma fase interna de criação do Angular
+    // enquanto o componente ainda está sendo instanciado.
+    queueMicrotask(() => {
+      this.load();
+      void this.requestNotificationPermission();
+    });
   }
 
   private emptyForm(): Medication {
@@ -48,8 +50,6 @@ export class Medications implements OnInit {
   load() {
     this.loading = true;
     this.error = '';
-    const date = this.api.isoToday();
-
     // A tela de medicamentos usa o endpoint próprio. Assim, um problema em
     // outra parte do dashboard não deixa esta página presa em "Carregando...".
     this.api.medications().subscribe({
