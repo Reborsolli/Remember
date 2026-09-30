@@ -11,7 +11,7 @@ public class PlannerEventController {
  public PlannerEventController(PlannerEventRepository repo,UserService users){this.repo=repo;this.users=users;}
  @GetMapping("/day") public List<PlannerEvent> day(@RequestParam LocalDate date){return repo.findByUserIdAndEventDateOrderByStartTimeAsc(users.defaultUser().getId(),date);}
  @GetMapping("/range") public List<PlannerEvent> range(@RequestParam LocalDate start,@RequestParam LocalDate end){return repo.findByUserIdAndEventDateBetweenOrderByEventDateAscStartTimeAsc(users.defaultUser().getId(),start,end);}
- @PostMapping public PlannerEvent create(@RequestBody PlannerEvent x){x.setUser(users.defaultUser());return repo.save(x);}
- @PutMapping("/{id}") public PlannerEvent update(@PathVariable Long id,@RequestBody PlannerEvent d){var x=repo.findById(id).orElseThrow();x.setTitle(d.getTitle());x.setDescription(d.getDescription());x.setEventDate(d.getEventDate());x.setStartTime(d.getStartTime());x.setEndTime(d.getEndTime());x.setIcon(d.getIcon());x.setCompleted(d.isCompleted());return repo.save(x);}
+ @PostMapping public PlannerEvent create(@RequestBody PlannerEvent x){x.setUser(users.defaultUser());if(x.getUrgency()==null||x.getUrgency().isBlank())x.setUrgency("good");return repo.save(x);}
+ @PutMapping("/{id}") public PlannerEvent update(@PathVariable Long id,@RequestBody PlannerEvent d){var x=repo.findById(id).orElseThrow();x.setTitle(d.getTitle());x.setDescription(d.getDescription());x.setEventDate(d.getEventDate());x.setStartTime(d.getStartTime());x.setEndTime(d.getEndTime());x.setIcon(d.getIcon());if(d.getUrgency()!=null&&!d.getUrgency().isBlank())x.setUrgency(d.getUrgency());x.setCompleted(d.isCompleted());return repo.save(x);}
  @DeleteMapping("/{id}") public void delete(@PathVariable Long id){repo.deleteById(id);}
 }
