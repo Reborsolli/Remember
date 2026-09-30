@@ -38,7 +38,7 @@ export class MonthlyPlanner {
   editingEvent: PlannerEvent | null = null;
   eventForm = {
     title: '', description: '', eventDate: '', startTime: '', endTime: '',
-    icon: '📌', urgency: 'good' as 'good' | 'attention' | 'no-delay'
+    icon: '📌', urgency: 'good', repeat: 'none' as 'none' | 'daily' | 'weekly' | 'monthly', repeatUntil: '' as 'good' | 'attention' | 'no-delay'
   };
   private notesKey = '';
 
@@ -288,6 +288,10 @@ export class MonthlyPlanner {
 
     request.subscribe({
       next: saved => {
+        if (!this.editingEvent && this.eventForm.repeat !== 'none' && this.eventForm.repeatUntil) {
+          this.createRepeatSeries(saved, this.eventForm.repeat, this.eventForm.repeatUntil);
+          return;
+        }
         this.savingEvent = false;
         this.showEventForm = false;
         this.editingEvent = null;
@@ -300,6 +304,31 @@ export class MonthlyPlanner {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  private createRepeatSeries(base: PlannerEvent, repeat: 'daily' | 'weekly' | 'monthly', until: string) {
+    const dates: string[] = [];
+    let cursor = new Date(base.eventDate + 'T12:00:00');
+    const limit = new Date(until + 'T12:00:00');
+    for (let guard = 0; guard < 366 && cursor < limit; guard++) {
+      if (repeat === 'daily') cursor.setDate(cursor.getDate() + 1);
+      else if (repeat === 'weekly') cursor.setDate(cursor.getDate() + 7);
+      else cursor.setMonth(cursor.getMonth() + 1);
+      if (cursor > limit) break;
+      dates.push(this.api.localIsoDate(cursor));
+    }
+    const next = (index: number) => {
+      if (index >= dates.length) { this.savingEvent = false; this.showEventForm = false; this.editingEvent = null; this.load(); return; }
+      this.api.createEvent({
+        title: base.title, description: base.description ?? '', eventDate: dates[index],
+        startTime: base.startTime, endTime: base.endTime, icon: base.icon ?? '📌',
+        urgency: base.urgency ?? this.eventForm.urgency, completed: false
+      }).subscribe({
+        next: () => next(index + 1),
+        error: err => { console.error(err); this.savingEvent = false; this.error = 'O primeiro compromisso foi salvo, mas não foi possível concluir todas as repetições.'; this.cdr.detectChanges(); }
+      });
+    };
+    next(0);
   }
 
   deleteEvent() {
