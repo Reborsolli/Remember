@@ -14,6 +14,7 @@ type NotificationType = 'browser' | 'whatsapp' | 'call' | 'whatsapp-call';
 })
 export class Medications {
   private api = inject(ApiService);
+  private notificationTimers: number[] = [];
   items: MedicationDay[] = [];
   loading = true;
   error = '';
@@ -43,7 +44,7 @@ export class Medications {
   load() {
     this.loading = true; this.error = '';
     this.api.today(this.api.isoToday()).subscribe({
-      next: dashboard => { this.items = dashboard.medications ?? []; this.loading = false; },
+      next: dashboard => { this.items = dashboard.medications ?? []; this.loading = false; this.scheduleBrowserNotifications(); },
       error: error => { console.error(error); this.error = 'Não foi possível carregar seus medicamentos.'; this.loading = false; }
     });
   }
@@ -144,6 +145,37 @@ export class Medications {
 
     const qty = clean.match(/\b(\d+)\s*(?:comprimido(?:s)?|cápsula(?:s)?|gotas?)\b/i);
     if (qty) this.form.quantity = qty[1] + ' ' + qty[0].split(' ').slice(1).join(' ');
+  }
+
+  private scheduleBrowserNotifications() {
+    if (typeof window === 'undefined' || typeof Notification === 'undefined') return;
+    this.notificationTimers.forEach(timer => window.clearTimeout(timer));
+    this.notificationTimers = [];
+    if (Notification.permission !== 'granted') return;
+
+    const now = new Date();
+    for (const item of this.items) {
+      if (!item.active || (item.notificationType && item.notificationType !== 'browser')) continue;
+      const [hours, minutes] = String(item.time || '').slice(0, 5).split(':').map(Number);
+      if (!Number.isFinite(hours) || !Number.isFinite(minutes)) continue;
+
+      const dose = new Date(now);
+      dose.setHours(hours, minutes, 0, 0);
+      if (dose.getTime() <= now.getTime()) dose.setDate(dose.getDate() + 1);
+
+      const delay = dose.getTime() - now.getTime();
+      const timer = window.setTimeout(() => {
+        try {
+          new Notification('💊 Hora do medicamento', {
+            body: item.quantity ? `${item.name} — ${item.quantity}${item.dosage ? ' (' + item.dosage + ')' : ''}` : item.name,
+            tag: 'medication-' + item.id,
+            requireInteraction: true
+          });
+        } catch {}
+        this.scheduleBrowserNotifications();
+      }, delay);
+      this.notificationTimers.push(timer);
+    }
   }
 
   formatTime(value: string) { return value?.slice(0, 5) || '--:--'; }
