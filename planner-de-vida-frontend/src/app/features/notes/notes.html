@@ -2,50 +2,10 @@
   <header class="heading">
     <div>
       <span>ORGANIZAÇÃO</span>
-      <h1>Notas</h1>
-      <p>Organize suas ideias em pastas e, dentro de cada pasta, comece suas notas.</p>
-      @if (modal) {
-    <div class="modal-backdrop" (click)="closeModal()">
-      <section class="note-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-        <button type="button" class="modal-close" (click)="closeModal()" aria-label="Fechar">×</button>
-
-        <div class="modal-icon">{{ modal === 'folder' ? '📁' : '📝' }}</div>
-
-        <span class="modal-kicker">{{ modal === 'folder' ? 'NOVA PASTA' : 'NOVA NOTA' }}</span>
-        <h2>{{ modal === 'folder' ? 'Criar uma pasta' : 'Começar uma nota' }}</h2>
-        <p>{{ modal === 'folder' ? 'Dê um nome para organizar suas notas.' : 'Coloque suas ideias no papel e organize tudo dentro desta pasta.' }}</p>
-
-        <label class="modal-label" for="note-title">{{ modal === 'folder' ? 'Nome da pasta' : 'Título da nota' }}</label>
-        <input
-          id="note-title"
-          class="modal-input"
-          type="text"
-          [(ngModel)]="modalTitle"
-          (keyup.enter)="saveModal()"
-          [placeholder]="modal === 'folder' ? 'Ex.: Estudos, Trabalho, Pessoal...' : 'Ex.: Ideias para o projeto'"
-          autofocus
-        />
-
-        @if (modal === 'note') {
-          <label class="modal-label" for="note-content">Sua nota</label>
-          <textarea
-            id="note-content"
-            class="modal-textarea"
-            [(ngModel)]="modalContent"
-            placeholder="Escreva aqui o que você está pensando..."
-          ></textarea>
-        }
-
-        <div class="modal-actions">
-          <button type="button" class="modal-cancel" (click)="closeModal()">Cancelar</button>
-          <button type="button" class="modal-save" [disabled]="!modalTitle.trim()" (click)="saveModal()">
-            {{ modal === 'folder' ? 'Criar pasta' : 'Salvar nota' }}
-          </button>
-        </div>
-      </section>
+      <h1>Bloco de Notas</h1>
+      <p>Organize suas anotações em pastas do seu jeito.</p>
     </div>
-  }
-</div>    <div class="heading-actions">
+    <div class="heading-actions">
       @if (selectedFolderId) {
         <button type="button" class="secondary-button" (click)="backToFolders()">← Pastas</button>
         <button type="button" (click)="add()">+ Nova nota</button>
@@ -58,58 +18,69 @@
   @if (!selectedFolderId) {
     <section class="folders-section">
       <div class="section-title">
-        <div>
-          <span>SEUS ESPAÇOS</span>
-          <h2>Pastas</h2>
-        </div>
-        @if (uncategorizedCount > 0) {
-          <small>{{ uncategorizedCount }} nota(s) sem pasta</small>
-        }
+        <div><span>SEUS ESPAÇOS</span><h2>Pastas</h2></div>
+        @if (uncategorizedCount > 0) { <small>{{ uncategorizedCount }} nota(s) sem pasta</small> }
       </div>
-
       <div class="folder-grid">
         @for (folder of folders; track trackFolder(folder)) {
-          <button type="button" class="folder-card" (click)="selectFolder(folder.id)">
-            <div class="folder-icon">📁</div>
-            <div class="folder-info">
-              <strong>{{ folder.name }}</strong>
-              <span>{{ folderCount(folder.id) }} {{ folderCount(folder.id) === 1 ? 'nota' : 'notas' }}</span>
-            </div>
-            <span class="folder-arrow">›</span>
-          </button>
+          <div class="folder-card-wrap">
+            <button type="button" class="folder-card" (click)="selectFolder(folder.id)">
+              <div class="folder-icon">📁</div>
+              <div class="folder-info">
+                <strong>{{ folder.name }}</strong>
+                <span>{{ folderCount(folder.id) }} {{ folderCount(folder.id) === 1 ? 'nota' : 'notas' }}</span>
+              </div>
+              <span class="folder-arrow">›</span>
+            </button>
+            @if (!folder.fixed) {
+              <button type="button" class="delete-folder" title="Apagar pasta" aria-label="Apagar pasta" (click)="deleteFolder(folder, $event)">🗑</button>
+            }
+          </div>
         }
       </div>
+      <div class="fixed-hint"><span>🔒</span><span><strong>Diário, Compras e Médico</strong> são pastas fixas. Você pode criar e apagar outras pastas quando quiser.</span></div>
     </section>
   } @else {
     <section class="folder-view">
       <div class="section-title">
-        <div>
-          <span>PASTA</span>
-          <h2>📁 {{ selectedFolder?.name }}</h2>
-          <p>Comece uma nova nota ou abra uma das notas desta pasta.</p>
+        <div><span>PASTA</span><h2>📁 {{ selectedFolder?.name }}</h2><p>Comece uma nova nota ou abra uma das notas desta pasta.</p></div>
+        <div class="folder-view-actions">
+          @if (selectedFolder && !selectedFolder.fixed) { <button type="button" class="delete-folder-view" (click)="deleteFolder(selectedFolder, $event)">🗑 Apagar pasta</button> }
+          <button type="button" class="new-note-big" (click)="add()">＋ Começar uma nota</button>
         </div>
-        <button type="button" class="new-note-big" (click)="add()">＋ Começar uma nota</button>
       </div>
-
       <div class="notes-grid">
         @for (note of folderNotes; track trackNote(note)) {
           <article class="note-card">
-            <div class="note-top">
-              <span class="note-icon">📝</span>
-              <button type="button" class="move-button" (click)="moveNote(note)" title="Mover nota">Mover</button>
-            </div>
-            <h3>{{ note.title }}</h3>
-            <p>{{ note.content || 'Nota vazia — clique em mover para organizar em outra pasta.' }}</p>
+            <div class="note-top"><span class="note-icon">📝</span><button type="button" class="move-button" (click)="moveNote(note)">Mover</button></div>
+            <h3>{{ note.title }}</h3><p>{{ note.content || 'Nota vazia.' }}</p>
           </article>
         } @empty {
-          <article class="empty-note">
-            <div>📝</div>
-            <strong>Esta pasta está vazia</strong>
-            <span>Comece sua primeira nota aqui.</span>
-            <button type="button" (click)="add()">＋ Começar uma nota</button>
-          </article>
+          <article class="empty-note"><div>📝</div><strong>Esta pasta está vazia</strong><span>Comece sua primeira nota aqui.</span><button type="button" (click)="add()">＋ Começar uma nota</button></article>
         }
       </div>
     </section>
+  }
+
+  @if (modal) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <section class="note-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <button type="button" class="modal-close" (click)="closeModal()" aria-label="Fechar">×</button>
+        <div class="modal-icon">{{ modal === 'folder' ? '📁' : '📝' }}</div>
+        <span class="modal-kicker">{{ modal === 'folder' ? 'NOVA PASTA' : 'NOVA NOTA' }}</span>
+        <h2>{{ modal === 'folder' ? 'Criar uma pasta' : 'Começar uma nota' }}</h2>
+        <p>{{ modal === 'folder' ? 'Dê um nome para organizar suas notas.' : 'Coloque suas ideias no papel e organize tudo dentro desta pasta.' }}</p>
+        <label class="modal-label" for="note-title">{{ modal === 'folder' ? 'Nome da pasta' : 'Título da nota' }}</label>
+        <input id="note-title" class="modal-input" type="text" [(ngModel)]="modalTitle" (keyup.enter)="saveModal()" [placeholder]="modal === 'folder' ? 'Ex.: Estudos, Trabalho, Pessoal...' : 'Ex.: Ideias para o projeto'" autofocus />
+        @if (modal === 'note') {
+          <label class="modal-label" for="note-content">Sua nota</label>
+          <textarea id="note-content" class="modal-textarea" [(ngModel)]="modalContent" placeholder="Escreva aqui o que você está pensando..."></textarea>
+        }
+        <div class="modal-actions">
+          <button type="button" class="modal-cancel" (click)="closeModal()">Cancelar</button>
+          <button type="button" class="modal-save" [disabled]="!modalTitle.trim()" (click)="saveModal()">{{ modal === 'folder' ? 'Criar pasta' : 'Salvar nota' }}</button>
+        </div>
+      </section>
+    </div>
   }
 </div>
