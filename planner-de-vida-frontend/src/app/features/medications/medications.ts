@@ -1,4 +1,4 @@
-import { Component, afterNextRender, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService, Medication, MedicationDay } from '../../core/api.service';
@@ -27,16 +27,20 @@ export class Medications {
   ocrMessage = '';
   notificationPermission = typeof Notification !== 'undefined' ? Notification.permission : 'default';
 
-  form: Medication = this.emptyForm();
+  form: Medication = {
+    id: 0, name: '', time: '08:00', dosage: '', quantity: '1 comprimido',
+    frequency: '1 vez ao dia', startDate: '', endDate: '',
+    notes: '', notificationType: 'browser', active: true
+  };
 
   constructor() {
-    // Angular 22: espera a primeira renderização terminar antes de iniciar
-    // HTTP e notificações. Assim nenhum estado da tela é alterado durante
-    // a fase interna de criação da view.
-    afterNextRender(() => {
+    // Não inicializamos a tela durante a criação da view do Angular.
+    // O próximo ciclo do navegador acontece totalmente fora do render.
+    setTimeout(() => {
+      this.form.startDate = this.api.isoToday();
       this.load();
       void this.requestNotificationPermission();
-    });
+    }, 0);
   }
 
   private emptyForm(): Medication {
