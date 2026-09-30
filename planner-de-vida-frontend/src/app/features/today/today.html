@@ -1,3 +1,17 @@
+@if (medicationAlarmVisible) {
+  <div class="medication-alarm" role="alert">
+    <div class="medication-alarm-icon">💊</div>
+    <div class="medication-alarm-copy">
+      <strong>Hora do medicamento</strong>
+      <span>{{ medicationAlarmMessage }}</span>
+    </div>
+    <div class="medication-alarm-actions">
+      <button type="button" class="medication-alarm-take" (click)="takeMedicationFromAlarm()">Marcar como tomado</button>
+      <button type="button" class="medication-alarm-close" (click)="dismissMedicationAlarm()" aria-label="Fechar">×</button>
+    </div>
+  </div>
+}
+
 @if (loading) {
   <div class="loading">Carregando seu dia...</div>
 } @else if (error) {
