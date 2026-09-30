@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService, Medication, MedicationDay } from '../../core/api.service';
+import { timeout } from 'rxjs/operators';
 
 type NotificationType = 'browser' | 'whatsapp' | 'call' | 'whatsapp-call';
 
@@ -84,9 +85,11 @@ export class Medications {
       notificationType: this.form.notificationType ?? 'browser', active: true
     };
     const request = this.form.id ? this.api.updateMedication(this.form.id, payload) : this.api.createMedication(payload);
-    request.subscribe({
+    request.pipe(timeout(10000)).subscribe({
       next: () => { this.closeModal(); this.load(); },
-      error: e => { console.error(e); this.error = 'Não foi possível salvar o medicamento.'; this.saving = false; }
+      error: e => { console.error(e); this.error = e?.name === 'TimeoutError'
+        ? 'O servidor demorou mais de 10 segundos para responder. Verifique se o backend está aberto e tente novamente.'
+        : 'Não foi possível salvar o medicamento. Verifique se o backend está aberto e tente novamente.'; this.saving = false; }
     });
   }
 
