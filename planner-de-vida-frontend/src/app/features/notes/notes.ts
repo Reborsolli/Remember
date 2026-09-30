@@ -178,7 +178,11 @@ export class Notes {
   }
 
   toggleVoiceNote() {
-    if (!this.speechSupported || !this.recognition) return;
+    if (!this.speechSupported || !this.recognition) {
+      this.voiceStatus = 'Transcrição por voz indisponível';
+      this.voiceError = 'Este navegador não disponibilizou o reconhecimento de voz. No Chrome, verifique também a permissão do microfone para localhost.';
+      return;
+    }
 
     if (this.isRecording) {
       this.keepVoiceListening = false;
