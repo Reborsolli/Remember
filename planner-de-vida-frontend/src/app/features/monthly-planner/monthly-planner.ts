@@ -240,7 +240,7 @@ export class MonthlyPlanner {
     this.editingEvent = null;
     this.eventForm = {
       title: '', description: '', eventDate: date ?? this.api.isoToday(),
-      startTime: '', endTime: '', icon: '📌', urgency: 'good'
+      startTime: '', endTime: '', icon: '📌', urgency: 'good', repeat: 'none', repeatUntil: ''
     };
     this.showEventForm = true;
   }
@@ -255,7 +255,7 @@ export class MonthlyPlanner {
       startTime: event.startTime?.slice(0, 5) ?? '',
       endTime: event.endTime?.slice(0, 5) ?? '',
       icon: event.icon ?? '📌',
-      urgency: event.urgency ?? 'good'
+      urgency: event.urgency ?? 'good', repeat: 'none', repeatUntil: ''
     };
     this.showEventForm = true;
   }
