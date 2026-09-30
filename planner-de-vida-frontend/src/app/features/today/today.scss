@@ -6344,3 +6344,213 @@
     font-size: 24px !important;
   }
 }
+
+
+/* =========================================================
+   CABEÇALHO — VISUAL DA REFERÊNCIA
+   ========================================================= */
+
+.welcome {
+  min-height: 235px !important;
+  margin: 0 !important;
+  padding: 18px 24px 22px !important;
+  background: #eef8f6 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.welcome > .welcome-identity {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+
+.welcome > .welcome-identity .welcome-info {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  text-align: center !important;
+}
+
+.welcome .greeting-text {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.welcome .greeting-brain {
+  display: block !important;
+  width: 104px !important;
+  height: 78px !important;
+  min-width: 104px !important;
+  flex: 0 0 104px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.welcome .greeting-brain::after {
+  display: none !important;
+  content: none !important;
+}
+
+.welcome .greeting-copy {
+  display: block !important;
+  color: #143f39 !important;
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+  font-size: clamp(48px, 5.2vw, 68px) !important;
+  font-weight: 800 !important;
+  line-height: .96 !important;
+  letter-spacing: -0.065em !important;
+  white-space: nowrap !important;
+}
+
+.welcome .date {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  margin: 12px 0 0 !important;
+  color: #748b86 !important;
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  letter-spacing: .005em !important;
+  text-transform: none !important;
+}
+
+.welcome .date mat-icon {
+  width: 21px !important;
+  height: 21px !important;
+  font-size: 21px !important;
+  line-height: 21px !important;
+  color: #328b78 !important;
+}
+
+.welcome .mood-check {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  margin: 22px 0 0 !important;
+}
+
+.welcome .mood-check > span {
+  position: relative !important;
+  margin: 0 10px 0 0 !important;
+  color: #294f48 !important;
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+  font-size: clamp(19px, 1.8vw, 24px) !important;
+  font-weight: 800 !important;
+  line-height: 54px !important;
+  letter-spacing: -0.035em !important;
+  white-space: nowrap !important;
+}
+
+.welcome .mood-check > span::before,
+.welcome .mood-check > span::after {
+  content: "" !important;
+  position: absolute !important;
+  width: 19px !important;
+  height: 3px !important;
+  border-radius: 3px !important;
+  background: #55b89e !important;
+}
+
+.welcome .mood-check > span::before {
+  left: -32px !important;
+  top: 17px !important;
+  transform: rotate(55deg) !important;
+}
+
+.welcome .mood-check > span::after {
+  left: -36px !important;
+  bottom: 13px !important;
+  transform: rotate(-20deg) !important;
+}
+
+.welcome .mood-check button {
+  width: 54px !important;
+  height: 54px !important;
+  min-width: 54px !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 1px solid #dce9e5 !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  box-shadow: 0 7px 17px rgba(39, 78, 68, .10) !important;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+  font-size: 29px !important;
+  line-height: 1 !important;
+}
+
+.welcome .mood-check button.selected {
+  border-color: #a5dfc9 !important;
+  background: #effaf5 !important;
+  box-shadow:
+    0 0 0 5px rgba(112, 210, 172, .12),
+    0 7px 18px rgba(39, 78, 68, .10) !important;
+  transform: none !important;
+}
+
+.welcome .mood-check button:hover {
+  transform: translateY(-2px) !important;
+}
+
+@media (max-width: 700px) {
+  .welcome {
+    min-height: 210px !important;
+    padding: 18px 12px 20px !important;
+  }
+
+  .welcome .greeting-text {
+    gap: 6px !important;
+  }
+
+  .welcome .greeting-brain {
+    width: 70px !important;
+    height: 58px !important;
+    min-width: 70px !important;
+    flex-basis: 70px !important;
+  }
+
+  .welcome .greeting-copy {
+    font-size: clamp(36px, 10vw, 48px) !important;
+  }
+
+  .welcome .date {
+    font-size: 12px !important;
+  }
+
+  .welcome .mood-check {
+    gap: 7px !important;
+    margin-top: 18px !important;
+  }
+
+  .welcome .mood-check > span {
+    font-size: 16px !important;
+    line-height: 46px !important;
+    margin-right: 4px !important;
+  }
+
+  .welcome .mood-check button {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    font-size: 24px !important;
+  }
+}
