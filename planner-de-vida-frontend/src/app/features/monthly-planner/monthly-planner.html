@@ -7,13 +7,16 @@
     </div>
 
     <div class="monthly-actions">
-      <button type="button" class="add-event-button" (click)="openAddEvent()">+ Acrescentar compromisso</button>
       <button type="button" (click)="previousMonth()" aria-label="Mês anterior">‹</button>
       <button type="button" class="today-button" (click)="goToToday()">Hoje</button>
       <strong>{{ monthLabel }}</strong>
       <button type="button" (click)="nextMonth()" aria-label="Próximo mês">›</button>
     </div>
   </header>
+
+  <div class="monthly-add-row">
+    <button type="button" class="add-event-button" (click)="openAddEvent()">＋ Acrescentar compromisso</button>
+  </div>
 
   @if (error) {
     <div class="monthly-error">{{ error }}</div>
