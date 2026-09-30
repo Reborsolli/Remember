@@ -5235,3 +5235,27 @@
     column-gap: 8px !important;
   }
 }
+
+
+/* CORREÇÃO FINAL — planner semanal e agenda nunca ocupam a mesma linha */
+@media (min-width: 701px) {
+  .dashboard.board-first .home-weekly-planner {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+  }
+
+  .dashboard.board-first .main-layout {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+  }
+
+  .dashboard.weekly-first .main-layout {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+  }
+
+  .dashboard.weekly-first .home-weekly-planner {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+  }
+}
