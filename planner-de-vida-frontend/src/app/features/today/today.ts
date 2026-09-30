@@ -291,6 +291,19 @@ export class Today {
       .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
   }
 
+  dragAgendaEvent(eventItem: PlannerEvent, event: DragEvent) {
+    const boardItem = this.boardItems.find(x => x.eventId === eventItem.id);
+    if (boardItem) {
+      this.dragBoard(boardItem, event);
+      return;
+    }
+
+    this.draggedBoardId = null;
+    this.draggedRecurringId = null;
+    event.dataTransfer?.setData('text/plain', 'event:' + eventItem.id);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+  }
+
   dragBoard(item: BoardItem, event: DragEvent) {
     this.draggedBoardId = item.id;
     this.draggedRecurringId = null;
@@ -1215,5 +1228,18 @@ export class Today {
   private addHour(time: string) {
     const [hour, minute] = time.split(':').map(Number);
     return `${String((hour + 1) % 24).padStart(2, '0')}:${String(minute || 0).padStart(2, '0')}`;
+  }
+
+  private timeDifferenceMinutes(start?: string, end?: string) {
+    if (!start || !end) return 0;
+    const [sh, sm] = start.slice(0, 5).split(':').map(Number);
+    const [eh, em] = end.slice(0, 5).split(':').map(Number);
+    return Math.max(0, (eh * 60 + em) - (sh * 60 + sm));
+  }
+
+  private addMinutes(time: string, minutes: number) {
+    const [h, m] = time.slice(0, 5).split(':').map(Number);
+    const total = h * 60 + m + minutes;
+    return String(Math.floor(total / 60) % 24).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
   }
 }
