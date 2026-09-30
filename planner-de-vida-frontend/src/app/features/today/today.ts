@@ -78,7 +78,7 @@ export class Today {
 
   agendaHours = Array.from({ length: 15 }, (_, i) => i + 7);
   agendaDate = this.api.isoToday();
-  dayMood: 'good' | 'neutral' | 'heavy' | '' = '';
+  dayMood: 'good' | 'neutral' | 'heavy' | 'tired' | '' = '';
   undoMessage = '';
   private lastDeletedEvent: { event: PlannerEvent; urgency: Urgency; unscheduled: boolean } | null = null;
   showEventModal = false;
@@ -171,7 +171,7 @@ export class Today {
     this.showRecurringMagnets = !this.showRecurringMagnets;
   }
 
-  setDayMood(mood: 'good' | 'neutral' | 'heavy') {
+  setDayMood(mood: 'good' | 'neutral' | 'heavy' | 'tired') {
     this.dayMood = mood;
     if (typeof window !== 'undefined') {
       window.localStorage.setItem(`planner-day-mood-${this.agendaDate}`, mood);
@@ -184,7 +184,7 @@ export class Today {
       return;
     }
     const value = window.localStorage.getItem(`planner-day-mood-${date}`);
-    this.dayMood = value === 'good' || value === 'neutral' || value === 'heavy' ? value : '';
+    this.dayMood = value === 'good' || value === 'neutral' || value === 'heavy' || value === 'tired' ? value : '';
   }
 
   @HostListener('window:planner-events-changed')
