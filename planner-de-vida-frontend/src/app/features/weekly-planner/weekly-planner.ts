@@ -236,12 +236,34 @@ export class WeeklyPlanner {
     this.cdr.detectChanges();
 
     this.api.updateEvent(item.eventId, {
-      title: original.title, description: original.description ?? '', eventDate: date,
-      startTime: original.startTime, endTime: original.endTime,
-      icon: original.icon ?? '📌', completed: original.completed
+      title: original.title,
+      description: original.description ?? '',
+      eventDate: date,
+      startTime: original.startTime,
+      endTime: original.endTime,
+      icon: original.icon ?? '📌',
+      urgency: original.urgency ?? item.urgency,
+      completed: original.completed
     }).subscribe({
-      next: () => { this.endBoardDrag(); this.load(); },
-      error: e => { console.error(e); item.date = previousDate; this.error = 'Não foi possível mover o ímã.'; this.endBoardDrag(); this.cdr.detectChanges(); }
+      next: updated => {
+        // Atualiza somente o ímã que foi movido. Não recarrega a semana inteira.
+        // Assim o arraste fica contínuo e a página não pisca nem volta para "Carregando".
+        const index = this.events.findIndex(x => x.id === updated.id);
+        if (index >= 0) {
+          this.events[index] = updated;
+        }
+        this.buildBoardItems(this.events);
+        this.endBoardDrag();
+        this.cdr.detectChanges();
+      },
+      error: e => {
+        console.error(e);
+        item.date = previousDate;
+        this.buildBoardItems(this.events);
+        this.error = 'Não foi possível mover o ímã.';
+        this.endBoardDrag();
+        this.cdr.detectChanges();
+      }
     });
   }
 
