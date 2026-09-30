@@ -86,6 +86,7 @@
         </div>
 
         <div class="safety-note">⚠️ Confira os dados com a receita original antes de confirmar. A leitura da foto pode conter erros.</div>
+        @if (error) { <div class="modal-error"><mat-icon>error_outline</mat-icon><span>{{ error }}</span></div> }
         <div class="modal-actions">
           <button type="button" class="modal-cancel" (click)="closeModal()">Cancelar</button>
           <button type="button" class="modal-save" [disabled]="!form.name.trim() || !form.time || saving" (click)="save()">{{ saving ? 'Salvando…' : 'Confirmar medicamento' }}</button>
