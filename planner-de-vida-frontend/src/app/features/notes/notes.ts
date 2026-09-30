@@ -13,6 +13,7 @@ export class Notes {
   modal: 'folder' | 'note' | null = null;
   modalTitle = '';
   modalContent = '';
+  confirmDeleteFolder: NoteFolder | null = null;
   private readonly foldersKey = 'remember-note-folders';
   private readonly noteFoldersKey = 'remember-note-folder-map';
 
