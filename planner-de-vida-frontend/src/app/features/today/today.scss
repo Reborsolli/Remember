@@ -6097,3 +6097,250 @@
     font-size: 24px !important;
   }
 }
+
+
+/* =========================================================
+   CABEÇALHO FINAL — UMA ÚNICA PALETA
+   ========================================================= */
+
+:host {
+  display: block;
+  background: #eef8f6 !important;
+}
+
+.dashboard {
+  background: #eef8f6 !important;
+  color: #173f39 !important;
+}
+
+.welcome {
+  width: 100% !important;
+  min-height: 225px !important;
+  margin: 0 0 24px !important;
+  padding: 28px 24px 24px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #eef8f6 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.welcome::before,
+.welcome::after {
+  display: none !important;
+  content: none !important;
+}
+
+.welcome > .welcome-identity {
+  width: 100% !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.welcome > .welcome-identity .welcome-info {
+  width: 100% !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.welcome .greeting-text {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  margin: 0 !important;
+  width: auto !important;
+}
+
+.welcome .greeting-brain {
+  display: block !important;
+  position: static !important;
+  width: 78px !important;
+  height: 78px !important;
+  min-width: 78px !important;
+  flex: 0 0 78px !important;
+  object-fit: contain !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  font-size: 0 !important;
+}
+
+.welcome .greeting-brain::after {
+  display: none !important;
+  content: none !important;
+}
+
+.welcome .greeting-copy {
+  display: block !important;
+  color: #173f39 !important;
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+  font-size: clamp(42px, 5vw, 60px) !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.055em !important;
+  white-space: nowrap !important;
+}
+
+.welcome .date {
+  margin: 10px 0 0 !important;
+  color: #718680 !important;
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+.welcome .mood-check {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  margin: 22px 0 0 !important;
+  width: auto !important;
+}
+
+.welcome .mood-check > span {
+  position: relative !important;
+  margin: 0 8px 0 0 !important;
+  color: #2b514a !important;
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+  font-size: 21px !important;
+  font-weight: 750 !important;
+  line-height: 52px !important;
+  letter-spacing: -0.025em !important;
+  white-space: nowrap !important;
+}
+
+.welcome .mood-check > span::before,
+.welcome .mood-check > span::after {
+  content: "" !important;
+  position: absolute !important;
+  width: 17px !important;
+  height: 3px !important;
+  border-radius: 3px !important;
+  background: #69bca5 !important;
+}
+
+.welcome .mood-check > span::before {
+  left: -29px !important;
+  top: 17px !important;
+  transform: rotate(55deg) !important;
+}
+
+.welcome .mood-check > span::after {
+  left: -33px !important;
+  bottom: 14px !important;
+  transform: rotate(-22deg) !important;
+}
+
+.welcome .mood-check button {
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 52px !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  border: 1px solid #d8e8e3 !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  box-shadow: 0 5px 14px rgba(31, 69, 60, .08) !important;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+  font-size: 27px !important;
+  line-height: 1 !important;
+}
+
+.welcome .mood-check button:hover {
+  transform: translateY(-2px) !important;
+  border-color: #b8d8cf !important;
+  background: #ffffff !important;
+}
+
+.welcome .mood-check button.selected {
+  transform: translateY(-1px) scale(1.05) !important;
+  border-color: #75c2aa !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 4px rgba(105,188,165,.13), 0 6px 16px rgba(31,69,60,.09) !important;
+}
+
+/* O conteúdo inteiro começa no mesmo fundo do cabeçalho. */
+.main-layout {
+  background: #eef8f6 !important;
+}
+
+.main-layout > *,
+.dashboard-grid > * {
+  box-sizing: border-box;
+}
+
+/* Cartões brancos neutros: sem segundo tom de verde. */
+.agenda-panel,
+.dashboard-grid > section,
+.medications-panel,
+.habits-panel {
+  background: #ffffff !important;
+}
+
+/* Remove gradientes verdes antigos dos elementos principais. */
+.agenda-panel *,
+.dashboard-grid > * {
+  --green-panel: #eef8f6;
+}
+
+@media (max-width: 700px) {
+  .welcome {
+    min-height: 205px !important;
+    padding: 22px 14px 20px !important;
+  }
+
+  .welcome .greeting-text {
+    gap: 9px !important;
+  }
+
+  .welcome .greeting-brain {
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+    flex-basis: 58px !important;
+  }
+
+  .welcome .greeting-copy {
+    font-size: clamp(31px, 9vw, 44px) !important;
+  }
+
+  .welcome .date {
+    font-size: 12px !important;
+  }
+
+  .welcome .mood-check {
+    gap: 7px !important;
+    margin-top: 17px !important;
+  }
+
+  .welcome .mood-check > span {
+    font-size: 16px !important;
+    line-height: 46px !important;
+  }
+
+  .welcome .mood-check button {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    font-size: 24px !important;
+  }
+}
