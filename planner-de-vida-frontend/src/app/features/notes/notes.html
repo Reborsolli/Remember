@@ -90,7 +90,25 @@
         <input id="note-title" class="modal-input" type="text" [(ngModel)]="modalTitle" (keyup.enter)="saveModal()" [placeholder]="modal === 'folder' ? 'Ex.: Estudos, Trabalho, Pessoal...' : 'Ex.: Ideias para o projeto'" autofocus />
         @if (modal === 'note') {
           <label class="modal-label" for="note-content">Sua nota</label>
-          <textarea id="note-content" class="modal-textarea" [(ngModel)]="modalContent" placeholder="Escreva aqui o que você está pensando..."></textarea>
+          <div class="voice-note-tools">
+            <button
+              type="button"
+              class="voice-button"
+              [class.recording]="isRecording"
+              [disabled]="!speechSupported"
+              (click)="toggleVoiceNote()"
+            >
+              <span class="voice-button-icon">{{ isRecording ? '⏹' : '🎙️' }}</span>
+              <span>
+                <strong>{{ isRecording ? 'Parar gravação' : 'Adicionar por voz' }}</strong>
+                <small>{{ isRecording ? 'Estou ouvindo… fale normalmente' : (speechSupported ? 'Toque e fale; sua voz vira texto' : 'Seu navegador não oferece transcrição por voz') }}</small>
+              </span>
+            </button>
+            @if (isRecording) {
+              <span class="recording-dot" aria-label="Gravando"></span>
+            }
+          </div>
+          <textarea id="note-content" class="modal-textarea" [(ngModel)]="modalContent" placeholder="Escreva aqui o que você está pensando ou use o microfone..."></textarea>
         }
         <div class="modal-actions">
           <button type="button" class="modal-cancel" (click)="closeModal()">Cancelar</button>
