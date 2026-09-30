@@ -9,7 +9,14 @@ import org.springframework.web.bind.annotation.CrossOrigin; import java.time.Loc
 public class MedicationController {
  private final MedicationRepository repo; private final MedicationTakenRepository taken; private final UserService users;
  public MedicationController(MedicationRepository repo,MedicationTakenRepository taken,UserService users){this.repo=repo;this.taken=taken;this.users=users;}
- @GetMapping public List<Medication> all(){return repo.findByUserIdAndActiveTrueOrderByTimeAsc(users.defaultUser().getId());}
+ @GetMapping public List<Medication> all(){
+  System.out.println("[MEDICATION] GET /api/medications recebido");
+  Long userId = users.defaultUser().getId();
+  System.out.println("[MEDICATION] buscando medicamentos do userId=" + userId);
+  List<Medication> result = repo.findByUserIdAndActiveTrueOrderByTimeAsc(userId);
+  System.out.println("[MEDICATION] GET concluído: " + result.size() + " medicamento(s)");
+  return result;
+}
  @GetMapping("/taken") public List<MedicationTaken> day(@RequestParam LocalDate date){return taken.findByMedicationUserIdAndTakenDate(users.defaultUser().getId(),date);}
  @PostMapping public Medication create(@RequestBody Medication x){
   System.out.println("[MEDICATION] POST /api/medications recebido: " + x.getName() + " @ " + x.getTime());
