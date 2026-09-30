@@ -164,6 +164,7 @@ export class Today {
       startTime: preset.startTime || '00:00',
       endTime: preset.endTime || '00:00',
       icon: preset.icon,
+      urgency: preset.urgency,
       completed: false
     }).subscribe({
       next: (created: PlannerEvent) => {
@@ -370,6 +371,7 @@ export class Today {
         startTime,
         endTime,
         icon: original.icon ?? '📌',
+        urgency: original.urgency ?? 'good',
         completed: original.completed
       }).subscribe({
         next: updated => {
@@ -441,6 +443,7 @@ export class Today {
         startTime: preset.startTime || '00:00',
         endTime: preset.endTime || '00:00',
         icon: preset.icon,
+        urgency: preset.urgency,
         completed: false
       }).subscribe({
         next: (created: PlannerEvent) => {
@@ -1204,6 +1207,13 @@ export class Today {
   }
 
   private getUrgency(id: string): Urgency {
+    const match = id.match(/^event-(\d+)$/);
+    if (match) {
+      const event = this.data?.events.find(x => x.id === Number(match[1]));
+      if (event?.urgency === 'good' || event?.urgency === 'attention' || event?.urgency === 'no-delay') {
+        return event.urgency;
+      }
+    }
     if (typeof window === 'undefined') return 'good';
     const value = window.localStorage.getItem(`planner-urgency-${id}`);
     return value === 'attention' || value === 'no-delay' ? value : 'good';
