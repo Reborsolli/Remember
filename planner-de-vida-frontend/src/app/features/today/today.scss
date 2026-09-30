@@ -4,7 +4,7 @@
 
 .dashboard {
   width: 100%;
-  max-width: 1450px;
+  max-width: 1750px;
   margin: 0 auto;
 
   display: grid;
@@ -6659,4 +6659,19 @@
   letter-spacing: -0.045em !important;
   line-height: 1 !important;
   text-rendering: optimizeLegibility !important;
+}
+
+
+/* =========================================================
+   PLANNER SEMANAL — largura ajustada conforme o Inspector
+   ========================================================= */
+
+@media (min-width: 901px) {
+  .home-weekly-planner .weekly-page {
+    width: 100% !important;
+    max-width: 1750px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
 }
