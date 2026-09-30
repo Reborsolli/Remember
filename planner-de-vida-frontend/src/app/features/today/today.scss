@@ -6675,3 +6675,22 @@
     box-sizing: border-box !important;
   }
 }
+
+
+.medication-alarm{position:fixed;top:22px;right:22px;z-index:10050;display:flex;align-items:center;gap:12px;width:min(430px,calc(100vw - 32px));padding:14px 15px;border:1px solid #b8dfcf;border-radius:18px;background:#ffffff;box-shadow:0 18px 48px rgba(32,75,59,.22);animation:plannerMedicationAlarmIn .28s ease-out}
+.medication-alarm-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 auto;border-radius:13px;background:#e9f7f0;font-size:21px}
+.medication-alarm-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
+.medication-alarm-copy strong{color:#285c48;font-size:12px;font-weight:850}
+.medication-alarm-copy span{color:#536a60;font-size:11px;line-height:1.35}
+.medication-alarm-actions{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.medication-alarm-take{border:0;border-radius:10px;padding:9px 11px;background:#2f8b68;color:#fff;cursor:pointer;font-size:10px;font-weight:800}
+.medication-alarm-close{width:29px;height:29px;border:1px solid #dce9e4;border-radius:9px;background:#f8fbfa;color:#688078;cursor:pointer;font-size:18px;line-height:1}
+.medication-alarm-take:hover{filter:brightness(.96)}
+.medication-alarm-close:hover{background:#eef6f2}
+@keyframes plannerMedicationAlarmIn{from{transform:translateY(-10px);opacity:0}to{transform:translateY(0);opacity:1}}
+:host-context(.dark-mode) .medication-alarm{border-color:#53685f;background:#343b37;box-shadow:0 18px 48px rgba(0,0,0,.35)}
+:host-context(.dark-mode) .medication-alarm-copy strong{color:#b9ead2}
+:host-context(.dark-mode) .medication-alarm-copy span{color:#c4d0ca}
+:host-context(.dark-mode) .medication-alarm-icon{background:#29483a}
+:host-context(.dark-mode) .medication-alarm-close{border-color:#53625b;background:#3d4541;color:#d5e0da}
+@media(max-width:700px){.medication-alarm{top:12px;right:12px;width:calc(100vw - 24px);box-sizing:border-box}.medication-alarm-actions{flex-direction:column}.medication-alarm-take{width:100%}}
