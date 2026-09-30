@@ -1,5 +1,7 @@
 import { Component, HostListener, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ChangeDetectorRef } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { ApiService, PlannerEvent } from '../../core/api.service';
 
 interface CalendarDay {
@@ -18,6 +20,7 @@ interface CalendarDay {
 })
 export class MonthlyPlanner {
   api = inject(ApiService);
+  private cdr = inject(ChangeDetectorRef);
 
   items: PlannerEvent[] = [];
   calendarDays: CalendarDay[] = [];
@@ -54,14 +57,52 @@ export class MonthlyPlanner {
 
     this.api.eventRange(start, end).subscribe({
       next: events => {
-        this.items = events ?? [];
-        this.loading = false;
+        const rangeEvents = events ?? [];
+
+        // A agenda diária e o planner semanal usam a mesma API.
+        // Se o endpoint de intervalo retornar vazio, fazemos uma segunda
+        // leitura por dia para garantir que o mensal nunca fique dessincronizado.
+        if (rangeEvents.length > 0) {
+          this.items = rangeEvents;
+          this.loading = false;
+          this.cdr.detectChanges();
+          return;
+        }
+
+        const year = this.cursor.getFullYear();
+        const month = this.cursor.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const requests = Array.from({ length: daysInMonth }, (_, index) => {
+          const date = this.api.localIsoDate(new Date(year, month, index + 1));
+          return this.api.events(date);
+        });
+
+        forkJoin(requests).subscribe({
+          next: dailyResults => {
+            this.items = dailyResults
+              .flat()
+              .sort((a, b) =>
+                a.eventDate.localeCompare(b.eventDate) ||
+                (a.startTime ?? '99:99').localeCompare(b.startTime ?? '99:99')
+              );
+            this.loading = false;
+            this.cdr.detectChanges();
+          },
+          error: err => {
+            console.error('Erro ao sincronizar dias do calendário mensal:', err);
+            this.items = [];
+            this.loading = false;
+            this.error = 'Não foi possível sincronizar os compromissos deste mês.';
+            this.cdr.detectChanges();
+          }
+        });
       },
       error: err => {
         console.error('Erro ao carregar calendário mensal:', err);
         this.items = [];
         this.loading = false;
         this.error = 'Não foi possível carregar os compromissos deste mês.';
+        this.cdr.detectChanges();
       }
     });
   }
