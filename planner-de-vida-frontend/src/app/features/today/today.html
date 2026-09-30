@@ -10,7 +10,7 @@
         <div class="welcome-info">
           <div class="greeting-text">
             <span class="greeting-brain" aria-hidden="true">🧠</span>
-            <span class="greeting-copy">BOM DIA Ana</span>
+            <span class="greeting-copy">Bom dia</span>
           </div>
           <div class="date">{{ formatDateHeader(data.date) }}</div>
           <div class="mood-check">
@@ -18,6 +18,7 @@
         <button type="button" [class.selected]="dayMood === 'good'" (click)="setDayMood('good')" aria-label="Estou bem">😊</button>
         <button type="button" [class.selected]="dayMood === 'neutral'" (click)="setDayMood('neutral')" aria-label="Estou mais ou menos">😐</button>
         <button type="button" [class.selected]="dayMood === 'heavy'" (click)="setDayMood('heavy')" aria-label="Meu dia está pesado">😮‍💨</button>
+        <button type="button" [class.selected]="dayMood === 'tired'" (click)="setDayMood('tired')" aria-label="Estou cansada">😴</button>
       </div>
           </div>
         </div>
