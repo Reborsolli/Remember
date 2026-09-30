@@ -1081,3 +1081,67 @@
     margin-top: 8px !important;
   }
 }
+
+
+/* BOTÃO DO MENU NO TOPO — celular */
+.mobile-top-menu-button {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .topbar {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  .mobile-top-menu-button {
+    display: inline-grid !important;
+    place-items: center !important;
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    border: 1px solid #dfe9e4 !important;
+    border-radius: 10px !important;
+    background: #35a477 !important;
+    color: #fff !important;
+    cursor: pointer !important;
+    box-shadow: 0 4px 12px rgba(53,164,119,.16) !important;
+  }
+
+  .mobile-top-menu-button mat-icon {
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 20px !important;
+  }
+
+  .mobile-top-menu-button.open {
+    background: #2e936b !important;
+  }
+
+  .topbar .search-wrap {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .topbar .top-actions {
+    flex: 0 0 auto !important;
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0) !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .mobile-top-menu-button {
+    flex-basis: 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .topbar .search {
+    padding: 0 9px !important;
+  }
+}
