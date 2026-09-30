@@ -5497,3 +5497,171 @@
     font-size: 18px !important;
   }
 }
+
+
+/* =========================================================
+   HEADER MODERNO — cérebro ao lado do Bom dia
+   ========================================================= */
+.welcome > .welcome-identity {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 auto !important;
+  display: block !important;
+  position: relative !important;
+}
+
+.welcome > .welcome-identity .greeting-logo {
+  display: none !important;
+}
+
+.welcome > .welcome-identity .welcome-info {
+  width: min(720px, 100%) !important;
+  min-height: 158px !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.welcome .welcome-info .greeting-text {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 13px !important;
+  width: auto !important;
+  margin: 0 !important;
+  color: #24352f !important;
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif !important;
+  font-size: clamp(29px, 3vw, 38px) !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.055em !important;
+}
+
+.welcome .welcome-info .greeting-copy {
+  display: inline-block !important;
+}
+
+.welcome .welcome-info .greeting-brain {
+  display: inline-grid !important;
+  place-items: center !important;
+  width: 48px !important;
+  height: 48px !important;
+  flex: 0 0 48px !important;
+  border-radius: 16px !important;
+  background: linear-gradient(145deg, #dff8ed, #bfe9da) !important;
+  border: 1px solid rgba(75, 166, 132, .20) !important;
+  box-shadow: 0 8px 20px rgba(47, 127, 99, .12) !important;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+  font-size: 31px !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  transform: rotate(-2deg) !important;
+}
+
+.welcome .welcome-info .greeting-brain::after {
+  content: "" !important;
+  position: absolute !important;
+  width: 7px !important;
+  height: 7px !important;
+  margin: 31px 0 0 32px !important;
+  border-radius: 50% !important;
+  background: #7cc8a9 !important;
+  box-shadow: 8px 3px 0 #a6dfc6 !important;
+}
+
+.welcome .welcome-info .date {
+  margin-top: 9px !important;
+  color: #7b8983 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: .01em !important;
+}
+
+.welcome .welcome-info .mood-check {
+  margin-top: 14px !important;
+  gap: 10px !important;
+}
+
+.welcome .welcome-info .mood-check > span {
+  font-size: 11px !important;
+  font-weight: 650 !important;
+  color: #50615a !important;
+}
+
+.welcome .welcome-info .mood-check button {
+  width: 42px !important;
+  height: 42px !important;
+  border: 1px solid #dbe7e1 !important;
+  background: linear-gradient(145deg, #ffffff, #f3f8f5) !important;
+  box-shadow: 0 6px 16px rgba(42,73,59,.10) !important;
+  font-size: 22px !important;
+}
+
+@media (max-width: 700px) {
+  .welcome {
+    min-height: 150px !important;
+  }
+
+  .welcome > .welcome-identity .welcome-info {
+    min-height: 120px !important;
+  }
+
+  .welcome .welcome-info .greeting-text {
+    font-size: clamp(24px, 7vw, 31px) !important;
+    gap: 9px !important;
+  }
+
+  .welcome .welcome-info .greeting-brain {
+    width: 40px !important;
+    height: 40px !important;
+    flex-basis: 40px !important;
+    border-radius: 13px !important;
+    font-size: 26px !important;
+  }
+
+  .welcome .welcome-info .date {
+    font-size: 10px !important;
+  }
+
+  .welcome .welcome-info .mood-check {
+    margin-top: 11px !important;
+    gap: 8px !important;
+  }
+
+  .welcome .welcome-info .mood-check button {
+    width: 38px !important;
+    height: 38px !important;
+    font-size: 20px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .welcome {
+    min-height: 130px !important;
+  }
+
+  .welcome > .welcome-identity .welcome-info {
+    min-height: 105px !important;
+  }
+
+  .welcome .welcome-info .greeting-text {
+    font-size: 23px !important;
+  }
+
+  .welcome .welcome-info .greeting-brain {
+    width: 35px !important;
+    height: 35px !important;
+    flex-basis: 35px !important;
+    border-radius: 11px !important;
+    font-size: 23px !important;
+  }
+
+  .welcome .welcome-info .mood-check button {
+    width: 35px !important;
+    height: 35px !important;
+    font-size: 18px !important;
+  }
+}
