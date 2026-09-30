@@ -1104,16 +1104,7 @@ export class Today {
     this.api.createNote({ title: 'Nota rápida', content }).subscribe(() => {});
   }
 
-  daySummary() {
-    const events = (this.data?.events ?? []).filter(event => event.eventDate === this.data?.date);
-    const urgent = events.filter(event => this.getUrgency(`event-${event.id}`) === 'no-delay').length;
-    const done = events.filter(event => event.completed).length + (this.data?.habits.filter(h => h.completed).length ?? 0);
-    return {
-      total: events.length + (this.data?.habits.length ?? 0),
-      done,
-      urgent
-    };
-  }
+
 
   redActivitiesOfTheDay() {
     const today = this.data?.date;
