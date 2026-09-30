@@ -5122,3 +5122,44 @@
     min-height: 66px !important;
   }
 }
+
+
+/* MODO AGENDA LIMPA — sem medicamentos e hábitos, a agenda ocupa todo o painel */
+@media (min-width: 701px) {
+  .dashboard.compact-agenda .main-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .dashboard.compact-agenda .main-layout .agenda-column {
+    grid-column: 1 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .dashboard.compact-agenda .main-layout .dashboard-grid {
+    display: none !important;
+  }
+
+  .dashboard.compact-agenda .agenda-panel {
+    width: 100% !important;
+  }
+}
+
+/* Com funções extras ativas, mantém agenda à esquerda e funções à direita. */
+@media (min-width: 701px) {
+  .dashboard:not(.compact-agenda) .main-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.85fr) !important;
+  }
+
+  .dashboard:not(.compact-agenda) .main-layout .dashboard-grid {
+    display: flex !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard.compact-agenda .main-layout .dashboard-grid {
+    display: none !important;
+  }
+}
