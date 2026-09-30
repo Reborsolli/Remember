@@ -494,3 +494,6 @@
 :host-context(.dark-mode) .event-form input,:host-context(.dark-mode) .event-form textarea,:host-context(.dark-mode) .event-form select{background:#1d2421;border-color:#46514c;color:#e7efeb}
 :host-context(.dark-mode) .cancel-modal-button{background:#303734;color:#dce6e1}
 :host-context(.dark-mode) .delete-event-button{background:#3b2d2d;color:#f0aaa2;border-color:#82504d!important}
+
+
+.monthly-add-row{display:flex;justify-content:flex-end;align-items:center;margin:12px 0 10px}.monthly-add-row .add-event-button{height:36px!important;border-radius:10px!important;white-space:nowrap;box-shadow:0 3px 10px rgba(50,100,75,.06)}.calendar-day.drag-over{background:#e8f7ef!important;box-shadow:inset 0 0 0 2px #69b892}.month-event[draggable="true"]{cursor:grab}.month-event[draggable="true"]:active{cursor:grabbing}@media(max-width:700px){.monthly-add-row{justify-content:stretch}.monthly-add-row .add-event-button{width:100%!important}}
