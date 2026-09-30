@@ -335,12 +335,50 @@ export class Today {
       ? rawId.replace('recurring:', '')
       : this.draggedRecurringId;
 
-    if (!recurringId) return;
+    if (!recurringId) {
+      const rawId = event.dataTransfer?.getData('text/plain') || '';
+      const boardId = rawId.startsWith('board:') ? rawId.replace('board:', '') : this.draggedBoardId;
+      const item = this.boardItems.find(x => x.id === boardId);
+      if (!item?.eventId || !this.data) return;
+
+      const original = this.data.events.find(x => x.id === item.eventId);
+      if (!original) return;
+
+      const startTime = String(hour).padStart(2, '0') + ':00';
+      const durationMinutes = this.timeDifferenceMinutes(original.startTime, original.endTime);
+      const endTime = durationMinutes > 0 ? this.addMinutes(startTime, durationMinutes) : startTime;
+
+      this.api.updateEvent(item.eventId, {
+        title: original.title,
+        description: original.description ?? '',
+        eventDate: this.data.date,
+        startTime,
+        endTime,
+        icon: original.icon ?? '📌',
+        completed: original.completed
+      }).subscribe({
+        next: updated => {
+          const index = this.data!.events.findIndex(x => x.id === updated.id);
+          if (index >= 0) this.data!.events[index] = updated;
+          this.setUnscheduled(updated.id, false);
+          this.buildBoardItems(this.data!, this.data!.events);
+          this.endBoardDrag();
+          this.cdr.detectChanges();
+        },
+        error: error => {
+          console.error('Erro ao mover compromisso no horário:', error);
+          this.error = 'Não foi possível mover o compromisso para este horário.';
+          this.endBoardDrag();
+          this.cdr.detectChanges();
+        }
+      });
+      return;
+    }
 
     const preset = this.recurringMagnets.find(x => x.id === recurringId);
     if (!preset) return;
 
-    const startTime = `${String(hour).padStart(2, '0')}:00`;
+    const startTime = String(hour).padStart(2, '0') + ':00';
 
     this.api.createEvent({
       title: preset.title,
