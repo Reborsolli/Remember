@@ -14,18 +14,18 @@
             alt=""
             aria-hidden="true"
           >
-          <span class="greeting-copy">Bom dia, {{ data.user.name }}</span>
+          <span class="greeting-copy">Bom dia</span>
         </div>
 
-        <div class="date">{{ formatDateHeader(data.date) }}</div>
+        <div class="date"><mat-icon aria-hidden="true">calendar_month</mat-icon><span>{{ formatDateHeader(data.date) }}</span></div>
 
         <div class="mood-check">
           <span>Como você está hoje?</span>
 
           <button type="button" [class.selected]="dayMood === 'good'" (click)="setDayMood('good')" aria-label="Estou bem">😊</button>
           <button type="button" [class.selected]="dayMood === 'neutral'" (click)="setDayMood('neutral')" aria-label="Estou mais ou menos">😐</button>
-          <button type="button" [class.selected]="dayMood === 'heavy'" (click)="setDayMood('heavy')" aria-label="Meu dia está pesado">😮‍💨</button>
-          <button type="button" [class.selected]="dayMood === 'tired'" (click)="setDayMood('tired')" aria-label="Estou cansada">😴</button>
+          <button type="button" [class.selected]="dayMood === 'heavy'" (click)="setDayMood('heavy')" aria-label="Estou surpresa">😮</button>
+          <button type="button" [class.selected]="dayMood === 'tired'" (click)="setDayMood('tired')" aria-label="Estou sonolenta">😪</button>
         </div>
       </div>
     </div>
