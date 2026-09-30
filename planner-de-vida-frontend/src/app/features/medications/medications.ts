@@ -43,10 +43,24 @@ export class Medications {
   }
 
   load() {
-    this.loading = true; this.error = '';
-    this.api.today(this.api.isoToday()).subscribe({
-      next: dashboard => { this.items = dashboard.medications ?? []; this.loading = false; this.scheduleBrowserNotifications(); },
-      error: error => { console.error(error); this.error = 'Não foi possível carregar seus medicamentos.'; this.loading = false; }
+    this.loading = true;
+    this.error = '';
+    const date = this.api.isoToday();
+
+    // A tela de medicamentos usa o endpoint próprio. Assim, um problema em
+    // outra parte do dashboard não deixa esta página presa em "Carregando...".
+    this.api.medications().subscribe({
+      next: medications => {
+        this.items = (medications ?? []).map(item => ({ ...item, taken: false }));
+        this.loading = false;
+        this.scheduleBrowserNotifications();
+      },
+      error: error => {
+        console.error('[MEDICATION] Erro ao carregar medicamentos:', error);
+        this.items = [];
+        this.loading = false;
+        this.error = 'Não foi possível carregar seus medicamentos. Verifique se o backend está aberto.';
+      }
     });
   }
 
