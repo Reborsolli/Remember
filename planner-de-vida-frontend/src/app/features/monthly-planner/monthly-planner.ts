@@ -209,6 +209,7 @@ export class MonthlyPlanner {
       startTime: original.startTime,
       endTime: original.endTime,
       icon: original.icon ?? '📌',
+      urgency: original.urgency ?? 'good',
       completed: original.completed
     }).subscribe({
       next: () => {
@@ -254,7 +255,7 @@ export class MonthlyPlanner {
       startTime: event.startTime?.slice(0, 5) ?? '',
       endTime: event.endTime?.slice(0, 5) ?? '',
       icon: event.icon ?? '📌',
-      urgency: this.getUrgency(event.id)
+      urgency: event.urgency ?? 'good'
     };
     this.showEventForm = true;
   }
@@ -277,6 +278,7 @@ export class MonthlyPlanner {
       startTime: this.eventForm.startTime || '00:00',
       endTime: this.eventForm.endTime || '00:00',
       icon: this.eventForm.icon || '📌',
+      urgency: this.eventForm.urgency,
       completed: this.editingEvent?.completed ?? false
     };
 
@@ -286,7 +288,6 @@ export class MonthlyPlanner {
 
     request.subscribe({
       next: saved => {
-        this.setUrgency(saved.id, this.eventForm.urgency);
         this.savingEvent = false;
         this.showEventForm = false;
         this.editingEvent = null;
