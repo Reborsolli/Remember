@@ -31,6 +31,9 @@ export class MonthlyPlanner {
   loading = true;
   error = '';
   monthlyNotes = '';
+  showEventForm = false;
+  savingEvent = false;
+  eventForm = { title: '', description: '', eventDate: '', startTime: '', endTime: '', icon: '📌' };
   private notesKey = '';
 
   constructor() {
@@ -160,6 +163,45 @@ export class MonthlyPlanner {
     return this.items
       .filter(event => event.eventDate === date)
       .sort((a, b) => (a.startTime ?? '99:99').localeCompare(b.startTime ?? '99:99'));
+  }
+
+  openAddEvent(date?: string) {
+    this.eventForm = {
+      title: '', description: '', eventDate: date ?? this.api.isoToday(),
+      startTime: '', endTime: '', icon: '📌'
+    };
+    this.showEventForm = true;
+  }
+
+  closeAddEvent() {
+    if (!this.savingEvent) this.showEventForm = false;
+  }
+
+  saveNewEvent() {
+    if (!this.eventForm.title.trim() || !this.eventForm.eventDate || this.savingEvent) return;
+
+    this.savingEvent = true;
+    this.api.createEvent({
+      title: this.eventForm.title.trim(),
+      description: this.eventForm.description.trim(),
+      eventDate: this.eventForm.eventDate,
+      startTime: this.eventForm.startTime || '00:00',
+      endTime: this.eventForm.endTime || '00:00',
+      icon: this.eventForm.icon || '📌',
+      completed: false
+    }).subscribe({
+      next: () => {
+        this.savingEvent = false;
+        this.showEventForm = false;
+        this.load();
+      },
+      error: err => {
+        console.error('Erro ao criar compromisso mensal:', err);
+        this.savingEvent = false;
+        this.error = 'Não foi possível acrescentar o compromisso.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   previousMonth() {
