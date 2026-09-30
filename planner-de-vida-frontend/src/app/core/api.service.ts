@@ -90,7 +90,7 @@ export class ApiService {
   }
   toggleHabit(id:number,date=this.isoToday()){return this.http.post(`${this.base}/habits/${id}/completion`,null,{params:{date}});}
 
-  medications(){return this.http.get<Medication[]>(`${this.base}/medications`);}
+  medications(){return this.http.get<Medication[]>(`${this.base}/medications`, { cache: 'no-store', timeout: 5000 });}
   createMedication(v:Partial<Medication>){return this.http.post<Medication>(`${this.base}/medications`,v).pipe(timeout(10000));}
   updateMedication(id:number,v:Partial<Medication>){return this.http.put<Medication>(`${this.base}/medications/${id}`,v).pipe(timeout(10000));}
   deleteMedication(id:number){return this.http.delete<void>(`${this.base}/medications/${id}`);}
