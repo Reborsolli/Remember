@@ -38,7 +38,7 @@ export class MonthlyPlanner {
   editingEvent: PlannerEvent | null = null;
   eventForm = {
     title: '', description: '', eventDate: '', startTime: '', endTime: '',
-    icon: '📌', urgency: 'good', repeat: 'none' as 'none' | 'daily' | 'weekly' | 'monthly', repeatUntil: '' as 'good' | 'attention' | 'no-delay'
+    icon: '📌', urgency: 'good', repeat: 'none' as 'none' | 'daily' | 'weekly' | 'monthly', repeatUntil: ''
   };
   private notesKey = '';
 
