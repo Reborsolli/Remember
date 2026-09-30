@@ -17,6 +17,7 @@ export class Notes {
   isRecording = false;
   speechSupported = false;
   voiceError = '';
+  voiceStatus = 'Pronto para ouvir';
   private recognition: any = null;
   private voiceBaseContent = '';
   private keepVoiceListening = false;
@@ -107,12 +108,20 @@ export class Notes {
 
     this.recognition.onstart = () => {
       this.voiceError = '';
+      this.voiceStatus = 'Microfone ativo — fale agora';
       this.voiceBaseContent = this.modalContent.trim();
       this.isRecording = true;
+    };
+    this.recognition.onaudiostart = () => {
+      this.voiceStatus = 'Microfone captando áudio…';
+    };
+    this.recognition.onspeechstart = () => {
+      this.voiceStatus = 'Entendi sua voz…';
     };
     this.recognition.onend = () => {
       if (!this.keepVoiceListening) {
         this.isRecording = false;
+        this.voiceStatus = 'Gravação parada';
         return;
       }
 
@@ -132,16 +141,19 @@ export class Notes {
       if (error === 'not-allowed' || error === 'service-not-allowed') {
         this.keepVoiceListening = false;
         this.isRecording = false;
+        this.voiceStatus = 'Microfone bloqueado';
         this.voiceError = 'O Chrome bloqueou o microfone. Clique no cadeado ao lado do endereço e permita o microfone.';
         return;
       }
       if (error === 'audio-capture') {
         this.keepVoiceListening = false;
         this.isRecording = false;
+        this.voiceStatus = 'Microfone indisponível';
         this.voiceError = 'Não consegui acessar o microfone. Verifique se ele está conectado e se nenhum outro programa está usando-o.';
         return;
       }
       if (error !== 'no-speech') {
+        this.voiceStatus = 'Não ouvi uma frase';
         this.voiceError = 'Não consegui entender o áudio. Tente falar novamente mais perto do microfone.';
       }
     };
@@ -176,12 +188,14 @@ export class Notes {
     }
 
     this.voiceError = '';
+    this.voiceStatus = 'Iniciando microfone…';
     this.keepVoiceListening = true;
     try {
       this.recognition.start();
     } catch {
       this.keepVoiceListening = false;
       this.isRecording = false;
+      this.voiceStatus = 'Não foi possível iniciar';
       this.voiceError = 'Não consegui iniciar o microfone. Tente clicar novamente.';
     }
   }
