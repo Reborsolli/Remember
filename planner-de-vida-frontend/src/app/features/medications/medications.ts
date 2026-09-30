@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService, Medication, MedicationDay } from '../../core/api.service';
@@ -13,7 +13,7 @@ type NotificationType = 'browser' | 'whatsapp' | 'call' | 'whatsapp-call';
   templateUrl: './medications.html',
   styleUrl: './medications.scss'
 })
-export class Medications {
+export class Medications implements OnInit {
   private api = inject(ApiService);
   private notificationTimers: number[] = [];
   items: MedicationDay[] = [];
@@ -33,14 +33,10 @@ export class Medications {
     notes: '', notificationType: 'browser', active: true
   };
 
-  constructor() {
-    // Não inicializamos a tela durante a criação da view do Angular.
-    // O próximo ciclo do navegador acontece totalmente fora do render.
-    setTimeout(() => {
-      this.form.startDate = this.api.isoToday();
-      this.load();
-      void this.requestNotificationPermission();
-    }, 0);
+  ngOnInit(): void {
+    this.form.startDate = this.api.isoToday();
+    this.load();
+    void this.requestNotificationPermission();
   }
 
   private emptyForm(): Medication {
