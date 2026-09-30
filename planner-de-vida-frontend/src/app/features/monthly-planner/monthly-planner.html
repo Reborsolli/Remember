@@ -112,6 +112,22 @@
             <input [(ngModel)]="eventForm.title" maxlength="120" placeholder="Ex.: Estudar para a prova">
           </label>
 
+          <label>
+            <span>🔁 Repetir</span>
+            <select [(ngModel)]="eventForm.repeat">
+              <option value="none">Não repetir</option>
+              <option value="daily">Todos os dias</option>
+              <option value="weekly">Toda semana</option>
+              <option value="monthly">Todo mês</option>
+            </select>
+          </label>
+          @if (eventForm.repeat !== 'none') {
+            <label>
+              <span>Repetir até</span>
+              <input type="date" [(ngModel)]="eventForm.repeatUntil">
+            </label>
+          }
+
           <label class="full-field">
             <span>Descrição</span>
             <textarea [(ngModel)]="eventForm.description" rows="3"></textarea>
