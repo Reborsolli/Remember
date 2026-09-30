@@ -6554,3 +6554,65 @@
     font-size: 24px !important;
   }
 }
+
+
+/* =========================================================
+   AJUSTE FINAL DO CÉREBRO — igual ao Inspector
+   ========================================================= */
+
+.welcome .welcome-info .greeting-text .greeting-brain {
+  display: block !important;
+  width: 104px !important;
+  height: 82px !important;
+  min-width: 104px !important;
+  flex: 0 0 104px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+
+  /* IMPORTANTE: a imagem fica sozinha, sem moldura */
+  background: transparent !important;
+  border: 0 !important;
+  border-width: 0 !important;
+  border-style: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  transform: none !important;
+
+  font-size: 0 !important;
+  line-height: 0 !important;
+}
+
+.welcome .welcome-info .greeting-text .greeting-brain::before,
+.welcome .welcome-info .greeting-text .greeting-brain::after {
+  display: none !important;
+  content: none !important;
+}
+
+.welcome .welcome-info .greeting-text {
+  gap: 10px !important;
+  align-items: center !important;
+}
+
+.welcome .welcome-info .greeting-text .greeting-copy {
+  font-size: clamp(50px, 5.1vw, 68px) !important;
+  line-height: .96 !important;
+  letter-spacing: -0.065em !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 700px) {
+  .welcome .welcome-info .greeting-text .greeting-brain {
+    width: 72px !important;
+    height: 60px !important;
+    min-width: 72px !important;
+    flex-basis: 72px !important;
+  }
+
+  .welcome .welcome-info .greeting-text .greeting-copy {
+    font-size: 40px !important;
+  }
+}
