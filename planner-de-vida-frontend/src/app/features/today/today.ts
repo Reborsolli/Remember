@@ -123,6 +123,11 @@ export class Today {
     homeOrder: 'board' as 'board' | 'weekly'
   };
   showScreenPreferences = false;
+  medicationAlarmVisible = false;
+  medicationAlarmMessage = '';
+  medicationAlarmMedicationId: number | null = null;
+  private medicationAlarmTimer: number | null = null;
+  private medicationAlarmKey = '';
 
   habitMonthDays: HabitMonthDay[] = [];
   habitCompletionMap: Record<number, string[]> = {};
@@ -796,6 +801,64 @@ export class Today {
     this.loadScreenPreferences();
     this.loadDayMood(this.agendaDate);
     this.load();
+    this.startMedicationAlarmWatcher();
+  }
+
+  private startMedicationAlarmWatcher() {
+    if (typeof window === 'undefined') return;
+    this.checkMedicationAlarm();
+    this.medicationAlarmTimer = window.setInterval(() => this.checkMedicationAlarm(), 15000);
+  }
+
+  private checkMedicationAlarm() {
+    const medications = this.data?.medications ?? [];
+    if (!medications.length) return;
+
+    const now = new Date();
+    const today = this.api.isoToday();
+    const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const due = medications.find(m => !m.taken && String(m.time || '').slice(0, 5) === currentTime);
+    if (!due) return;
+
+    const key = `${today}-${due.id}-${currentTime}`;
+    if (this.medicationAlarmKey === key) return;
+    this.medicationAlarmKey = key;
+    this.medicationAlarmMedicationId = due.id;
+    this.medicationAlarmMessage = `Hora de tomar ${due.name}`;
+    this.medicationAlarmVisible = true;
+    this.cdr.detectChanges();
+
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try {
+        new Notification('💊 Hora do medicamento', {
+          body: due.name,
+          tag: `planner-medication-${due.id}-${today}-${currentTime}`,
+          requireInteraction: true
+        });
+      } catch {}
+    }
+  }
+
+  dismissMedicationAlarm() {
+    this.medicationAlarmVisible = false;
+    this.medicationAlarmMedicationId = null;
+    this.cdr.detectChanges();
+  }
+
+  takeMedicationFromAlarm() {
+    const id = this.medicationAlarmMedicationId;
+    if (!id) return;
+    this.api.toggleMedication(id, this.api.isoToday()).subscribe({
+      next: () => {
+        this.dismissMedicationAlarm();
+        this.load();
+      },
+      error: error => {
+        console.error('Erro ao marcar medicamento pelo alarme:', error);
+        this.error = 'Não foi possível marcar o medicamento como tomado.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   private buildHabitMonth() {
