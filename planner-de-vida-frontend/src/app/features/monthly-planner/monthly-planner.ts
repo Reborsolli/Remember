@@ -33,7 +33,11 @@ export class MonthlyPlanner {
   monthlyNotes = '';
   showEventForm = false;
   savingEvent = false;
-  eventForm = { title: '', description: '', eventDate: '', startTime: '', endTime: '', icon: '📌' };
+  editingEvent: PlannerEvent | null = null;
+  eventForm = {
+    title: '', description: '', eventDate: '', startTime: '', endTime: '',
+    icon: '📌', urgency: 'good' as 'good' | 'attention' | 'no-delay'
+  };
   private notesKey = '';
 
   constructor() {
@@ -166,42 +170,101 @@ export class MonthlyPlanner {
   }
 
   openAddEvent(date?: string) {
+    this.editingEvent = null;
     this.eventForm = {
       title: '', description: '', eventDate: date ?? this.api.isoToday(),
-      startTime: '', endTime: '', icon: '📌'
+      startTime: '', endTime: '', icon: '📌', urgency: 'good'
+    };
+    this.showEventForm = true;
+  }
+
+  openEditEvent(event: PlannerEvent, click?: MouseEvent) {
+    click?.stopPropagation();
+    this.editingEvent = event;
+    this.eventForm = {
+      title: event.title ?? '',
+      description: event.description ?? '',
+      eventDate: event.eventDate,
+      startTime: event.startTime?.slice(0, 5) ?? '',
+      endTime: event.endTime?.slice(0, 5) ?? '',
+      icon: event.icon ?? '📌',
+      urgency: this.getUrgency(event.id)
     };
     this.showEventForm = true;
   }
 
   closeAddEvent() {
-    if (!this.savingEvent) this.showEventForm = false;
+    if (!this.savingEvent) {
+      this.showEventForm = false;
+      this.editingEvent = null;
+    }
   }
 
   saveNewEvent() {
     if (!this.eventForm.title.trim() || !this.eventForm.eventDate || this.savingEvent) return;
 
     this.savingEvent = true;
-    this.api.createEvent({
+    const payload: Partial<PlannerEvent> = {
       title: this.eventForm.title.trim(),
       description: this.eventForm.description.trim(),
       eventDate: this.eventForm.eventDate,
       startTime: this.eventForm.startTime || '00:00',
       endTime: this.eventForm.endTime || '00:00',
       icon: this.eventForm.icon || '📌',
-      completed: false
-    }).subscribe({
-      next: () => {
+      completed: this.editingEvent?.completed ?? false
+    };
+
+    const request = this.editingEvent
+      ? this.api.updateEvent(this.editingEvent.id, payload)
+      : this.api.createEvent(payload);
+
+    request.subscribe({
+      next: saved => {
+        this.setUrgency(saved.id, this.eventForm.urgency);
         this.savingEvent = false;
         this.showEventForm = false;
+        this.editingEvent = null;
         this.load();
       },
       error: err => {
-        console.error('Erro ao criar compromisso mensal:', err);
+        console.error('Erro ao salvar compromisso mensal:', err);
         this.savingEvent = false;
-        this.error = 'Não foi possível acrescentar o compromisso.';
+        this.error = 'Não foi possível salvar o compromisso.';
         this.cdr.detectChanges();
       }
     });
+  }
+
+  deleteEvent() {
+    if (!this.editingEvent || this.savingEvent) return;
+
+    this.savingEvent = true;
+    this.api.deleteEvent(this.editingEvent.id).subscribe({
+      next: () => {
+        this.savingEvent = false;
+        this.showEventForm = false;
+        this.editingEvent = null;
+        this.load();
+      },
+      error: err => {
+        console.error('Erro ao excluir compromisso mensal:', err);
+        this.savingEvent = false;
+        this.error = 'Não foi possível excluir o compromisso.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  private getUrgency(id: number): 'good' | 'attention' | 'no-delay' {
+    if (typeof window === 'undefined') return 'good';
+    const value = window.localStorage.getItem(`planner-urgency-event-${id}`);
+    return value === 'attention' || value === 'no-delay' ? value : 'good';
+  }
+
+  private setUrgency(id: number, value: 'good' | 'attention' | 'no-delay') {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(`planner-urgency-event-${id}`, value);
+    }
   }
 
   previousMonth() {
