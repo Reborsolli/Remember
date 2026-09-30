@@ -335,6 +335,18 @@
 
       <div class="event-form">
         <label class="field full"><span>Título</span><input [(ngModel)]="eventForm.title" maxlength="120" placeholder="Ex.: Estudar para a prova" autofocus></label>
+        <label class="field full">
+          <span>🔁 Repetir compromisso</span>
+          <select [(ngModel)]="eventForm.repeat">
+            <option value="none">Não repetir</option>
+            <option value="daily">Todos os dias</option>
+            <option value="weekly">Toda semana</option>
+            <option value="monthly">Todo mês</option>
+          </select>
+        </label>
+        @if (eventForm.repeat !== 'none') {
+          <label class="field"><span>Repetir até</span><input type="date" [(ngModel)]="eventForm.repeatUntil"></label>
+        }
         <label class="field full"><span>Descrição</span><textarea [(ngModel)]="eventForm.description" rows="3" maxlength="500" placeholder="O que você precisa fazer nesse horário?"></textarea></label>
         <label class="field"><span>Dia</span><input type="date" [(ngModel)]="eventForm.eventDate"></label>
         <label class="field"><span>Horário de início (opcional)</span><input type="time" [(ngModel)]="eventForm.startTime"></label>
