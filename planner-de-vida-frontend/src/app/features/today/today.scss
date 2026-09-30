@@ -5259,3 +5259,91 @@
     grid-row: 3 !important;
   }
 }
+
+
+/* CABEÇALHO NO FORMATO DA REFERÊNCIA — introdução central + logo à direita */
+@media (min-width: 701px) {
+  .welcome {
+    min-height: 185px !important;
+  }
+
+  .welcome > .welcome-identity {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 220px !important;
+    column-gap: 0 !important;
+    align-items: center !important;
+  }
+
+  .welcome > .welcome-identity .welcome-info {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: min(620px, 100%) !important;
+    min-height: 158px !important;
+    justify-self: center !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  .welcome > .welcome-identity .greeting-logo {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 118px !important;
+    height: 118px !important;
+    max-width: 118px !important;
+    max-height: 118px !important;
+    justify-self: center !important;
+    align-self: center !important;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .welcome > .welcome-identity {
+    grid-template-columns: minmax(0, 1fr) 180px !important;
+  }
+
+  .welcome > .welcome-identity .greeting-logo {
+    width: 105px !important;
+    height: 105px !important;
+    max-width: 105px !important;
+    max-height: 105px !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .welcome > .welcome-identity {
+    width: 100% !important;
+    grid-template-columns: minmax(0, 1fr) 90px !important;
+    column-gap: 6px !important;
+  }
+
+  .welcome > .welcome-identity .welcome-info {
+    grid-column: 1 !important;
+    width: 100% !important;
+    min-height: 88px !important;
+  }
+
+  .welcome > .welcome-identity .greeting-logo {
+    grid-column: 2 !important;
+    width: 72px !important;
+    height: 72px !important;
+    max-width: 72px !important;
+    max-height: 72px !important;
+    justify-self: center !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .welcome > .welcome-identity {
+    grid-template-columns: minmax(0, 1fr) 72px !important;
+  }
+
+  .welcome > .welcome-identity .greeting-logo {
+    width: 58px !important;
+    height: 58px !important;
+    max-width: 58px !important;
+    max-height: 58px !important;
+  }
+}
