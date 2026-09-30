@@ -104,7 +104,7 @@ export class WeeklyPlanner {
   }
 
   private emptyEventForm(): EventForm {
-    return { title: '', description: '', eventDate: this.api.isoToday(), startTime: '', endTime: '', icon: '📌', urgency: 'good' };
+    return { title: '', description: '', eventDate: this.api.isoToday(), startTime: '', endTime: '', icon: '📌', urgency: 'good', repeat: 'none', repeatUntil: '' };
   }
 
   private startOfWeek(date: string) {
