@@ -32,6 +32,10 @@
           class="calendar-day"
           [class.other-month]="!day.currentMonth"
           [class.today]="day.today"
+          [class.drag-over]="dragOverDate === day.date"
+          (dragover)="allowDayDrop(day.date, $event)"
+          (dragleave)="leaveDayDrop(day.date)"
+          (drop)="dropEvent(day.date, $event)"
         >
           <div class="day-number">
             <span>{{ day.day }}</span>
@@ -46,6 +50,9 @@
                 class="month-event"
                 [class.urgent]="event.icon === '⚠️' || event.icon === '🚨'"
                 [title]="event.description || event.title"
+                draggable="true"
+                (dragstart)="dragEvent(event, $event)"
+                (dragend)="endDrag()"
                 (click)="openEditEvent(event, $event)"
                 role="button"
                 tabindex="0"
