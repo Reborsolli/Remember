@@ -95,7 +95,6 @@
               type="button"
               class="voice-button"
               [class.recording]="isRecording"
-              [disabled]="!speechSupported"
               (click)="toggleVoiceNote()"
             >
               <span class="voice-button-icon">{{ isRecording ? '⏹' : '🎙️' }}</span>
@@ -108,6 +107,7 @@
               <span class="recording-dot" aria-label="Gravando"></span>
             }
           </div>
+          <small class="voice-status">{{ voiceStatus }}</small>
           @if (voiceError) {
             <small class="voice-error">{{ voiceError }}</small>
           }
