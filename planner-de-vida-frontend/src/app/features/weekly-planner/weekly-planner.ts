@@ -349,6 +349,7 @@ export class WeeklyPlanner {
       startTime: item.startTime || '00:00',
       endTime: item.endTime || '00:00',
       icon: item.icon || '📌',
+      urgency: item.urgency || 'good',
       completed: false
     };
 
@@ -387,7 +388,7 @@ export class WeeklyPlanner {
         title: event.title ?? '', description: event.description ?? '', eventDate: event.eventDate,
         startTime: this.isUnscheduledEvent(event.id) ? '' : this.formatTime(event.startTime),
         endTime: this.isUnscheduledEvent(event.id) ? '' : this.formatTime(event.endTime),
-        icon: event.icon ?? '📌', urgency: this.getUrgency(`event-${event.id}`)
+        icon: event.icon ?? '📌', urgency: this.getUrgency(`event-${event.id}`), repeat: 'none', repeatUntil: ''
       };
       this.showEventModal = true;
     });
