@@ -19,7 +19,7 @@ export interface DailyGoal { id:number; title:string; goalDate:string; completed
 export interface Habit { id:number; name:string; description?:string; active:boolean; }
 export interface HabitDay extends Habit { completed:boolean; }
 export interface HabitCompletion { id:number; habit:Habit; completionDate:string; }
-export interface Medication { id:number; name:string; time:string; active:boolean; }
+export interface Medication { id:number; name:string; time:string; dosage?:string; quantity?:string; frequency?:string; startDate?:string; endDate?:string; notes?:string; notificationType?:'browser'|'whatsapp'|'call'|'whatsapp-call'; active:boolean; }
 export interface MedicationDay extends Medication { taken:boolean; }
 export interface Note { id:number; title:string; content:string; createdAt:string; updatedAt:string; }
 export interface MetricEntry { id:number; type:string; minutes:number; entryDate:string; }
