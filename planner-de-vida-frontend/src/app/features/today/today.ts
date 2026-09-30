@@ -335,7 +335,7 @@ export class Today {
     event.stopPropagation();
 
     if (event.dataTransfer) {
-      event.dataTransfer.dropEffect = this.draggedRecurringId ? 'copy' : 'none';
+      event.dataTransfer.dropEffect = this.draggedRecurringId ? 'copy' : 'move';
     }
   }
 
@@ -351,17 +351,19 @@ export class Today {
     if (!recurringId) {
       const rawId = event.dataTransfer?.getData('text/plain') || '';
       const boardId = rawId.startsWith('board:') ? rawId.replace('board:', '') : this.draggedBoardId;
-      const item = this.boardItems.find(x => x.id === boardId);
-      if (!item?.eventId || !this.data) return;
+      const directEventId = rawId.startsWith('event:') ? Number(rawId.replace('event:', '')) : null;
+      const item = boardId ? this.boardItems.find(x => x.id === boardId) : undefined;
+      const eventId = item?.eventId ?? (directEventId && Number.isFinite(directEventId) ? directEventId : null);
+      if (!eventId || !this.data) return;
 
-      const original = this.data.events.find(x => x.id === item.eventId);
+      const original = this.data.events.find(x => x.id === eventId);
       if (!original) return;
 
       const startTime = String(hour).padStart(2, '0') + ':00';
       const durationMinutes = this.timeDifferenceMinutes(original.startTime, original.endTime);
       const endTime = durationMinutes > 0 ? this.addMinutes(startTime, durationMinutes) : startTime;
 
-      this.api.updateEvent(item.eventId, {
+      this.api.updateEvent(eventId, {
         title: original.title,
         description: original.description ?? '',
         eventDate: this.data.date,
