@@ -45,6 +45,8 @@ interface EventForm {
   endTime: string;
   icon: string;
   urgency: Urgency;
+  repeat: 'none' | 'daily' | 'weekly' | 'monthly';
+  repeatUntil: string;
 }
 
 @Component({
@@ -255,7 +257,7 @@ export class WeeklyPlanner {
       startTime: '',
       endTime: '',
       icon: preset.icon,
-      urgency: 'no-delay'
+      urgency: 'no-delay', repeat: 'none', repeatUntil: ''
     };
     this.showEventModal = true;
   }
@@ -421,10 +423,39 @@ export class WeeklyPlanner {
       next: (created: PlannerEvent) => {
         this.setUrgency(`event-${created.id}`, this.eventForm.urgency);
         if (!this.eventForm.startTime) this.setUnscheduled(created.id, true);
+        if (!this.editingEvent && this.eventForm.repeat !== 'none' && this.eventForm.repeatUntil) {
+          this.createRepeatSeries(created, this.eventForm.repeat, this.eventForm.repeatUntil);
+          return;
+        }
         this.savingEvent = false; this.closeEventModal(); this.load();
       },
       error: e => { console.error(e); this.savingEvent = false; this.error = 'Não foi possível salvar o ímã.'; this.cdr.detectChanges(); }
     });
+  }
+
+  private createRepeatSeries(base: PlannerEvent, repeat: 'daily' | 'weekly' | 'monthly', until: string) {
+    const dates: string[] = [];
+    let cursor = new Date(base.eventDate + 'T12:00:00');
+    const limit = new Date(until + 'T12:00:00');
+    for (let guard = 0; guard < 366 && cursor < limit; guard++) {
+      if (repeat === 'daily') cursor.setDate(cursor.getDate() + 1);
+      else if (repeat === 'weekly') cursor.setDate(cursor.getDate() + 7);
+      else cursor.setMonth(cursor.getMonth() + 1);
+      if (cursor > limit) break;
+      dates.push(this.api.localIsoDate(cursor));
+    }
+    const next = (index: number) => {
+      if (index >= dates.length) { this.savingEvent = false; this.closeEventModal(); this.load(); return; }
+      this.api.createEvent({
+        title: base.title, description: base.description ?? '', eventDate: dates[index],
+        startTime: base.startTime, endTime: base.endTime, icon: base.icon ?? '📌',
+        urgency: base.urgency ?? this.eventForm.urgency, completed: false
+      }).subscribe({
+        next: created => { this.setUnscheduled(created.id, false); next(index + 1); },
+        error: e => { console.error(e); this.savingEvent = false; this.error = 'O primeiro compromisso foi salvo, mas não foi possível concluir todas as repetições.'; this.cdr.detectChanges(); }
+      });
+    };
+    next(0);
   }
 
   deleteEvent() {
