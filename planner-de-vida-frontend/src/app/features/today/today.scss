@@ -5054,3 +5054,71 @@
     flex-basis: 58px !important;
   }
 }
+
+
+/* AJUSTE FINAL DO CABEÇALHO — imagem acompanha toda a altura da introdução */
+.welcome {
+  min-height: 185px !important;
+  align-items: stretch !important;
+}
+
+.welcome > .welcome-identity {
+  grid-template-columns: minmax(190px, 30%) minmax(0, 70%) !important;
+  align-items: center !important;
+}
+
+.welcome > .welcome-identity .greeting-logo {
+  width: 158px !important;
+  height: 158px !important;
+  max-width: 158px !important;
+  max-height: 158px !important;
+  justify-self: center !important;
+  align-self: center !important;
+}
+
+.welcome > .welcome-identity .welcome-info {
+  min-height: 158px !important;
+  justify-content: center !important;
+}
+
+@media (max-width: 700px) {
+  .welcome {
+    min-height: 150px !important;
+  }
+
+  .welcome > .welcome-identity {
+    grid-template-columns: 105px minmax(0, 1fr) !important;
+  }
+
+  .welcome > .welcome-identity .greeting-logo {
+    width: 88px !important;
+    height: 88px !important;
+    max-width: 88px !important;
+    max-height: 88px !important;
+  }
+
+  .welcome > .welcome-identity .welcome-info {
+    min-height: 88px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .welcome {
+    min-height: 125px !important;
+  }
+
+  .welcome > .welcome-identity {
+    grid-template-columns: 78px minmax(0, 1fr) !important;
+  }
+
+  .welcome > .welcome-identity .greeting-logo {
+    width: 66px !important;
+    height: 66px !important;
+    max-width: 66px !important;
+    max-height: 66px !important;
+  }
+
+  .welcome > .welcome-identity .welcome-info {
+    min-height: 66px !important;
+  }
+}
