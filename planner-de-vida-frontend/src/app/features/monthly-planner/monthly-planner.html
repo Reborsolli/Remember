@@ -7,6 +7,7 @@
     </div>
 
     <div class="monthly-actions">
+      <button type="button" class="add-event-button" (click)="openAddEvent()">+ Acrescentar compromisso</button>
       <button type="button" (click)="previousMonth()" aria-label="Mês anterior">‹</button>
       <button type="button" class="today-button" (click)="goToToday()">Hoje</button>
       <strong>{{ monthLabel }}</strong>
@@ -64,6 +65,30 @@
       <div class="calendar-loading">Carregando compromissos...</div>
     }
   </section>
+
+  @if (showEventForm) {
+    <section class="monthly-event-form">
+      <div class="event-form-heading">
+        <div>
+          <span>NOVO COMPROMISSO</span>
+          <h2>Acrescentar compromisso</h2>
+        </div>
+        <button type="button" class="close-form-button" (click)="closeAddEvent()" aria-label="Fechar">×</button>
+      </div>
+      <div class="event-form-grid">
+        <label>Compromisso<input [(ngModel)]="eventForm.title" type="text" placeholder="Ex.: Exame, reunião..." /></label>
+        <label>Data<input [(ngModel)]="eventForm.eventDate" type="date" /></label>
+        <label>Horário inicial<input [(ngModel)]="eventForm.startTime" type="time" /></label>
+        <label>Horário final<input [(ngModel)]="eventForm.endTime" type="time" /></label>
+        <label>Ícone<input [(ngModel)]="eventForm.icon" type="text" maxlength="4" placeholder="📌" /></label>
+        <label class="description-field">Descrição<input [(ngModel)]="eventForm.description" type="text" placeholder="Detalhes do compromisso..." /></label>
+      </div>
+      <div class="event-form-actions">
+        <button type="button" class="cancel-event-button" (click)="closeAddEvent()">Cancelar</button>
+        <button type="button" class="save-event-button" [disabled]="!eventForm.title.trim() || !eventForm.eventDate || savingEvent" (click)="saveNewEvent()">{{ savingEvent ? 'Salvando...' : 'Adicionar compromisso' }}</button>
+      </div>
+    </section>
+  }
 
   <section class="monthly-notes">
     <div class="notes-heading">
