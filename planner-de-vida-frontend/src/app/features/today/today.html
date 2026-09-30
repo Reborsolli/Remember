@@ -3,7 +3,7 @@
 } @else if (error) {
   <div class="error">{{ error }}</div>
 } @else if (data) {
-<div class="dashboard" [class.board-first]="screenPreferences.homeOrder === 'board'" [class.weekly-first]="screenPreferences.homeOrder === 'weekly'" [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId">
+<div class="dashboard" [class.board-first]="screenPreferences.homeOrder === 'board'" [class.weekly-first]="screenPreferences.homeOrder === 'weekly'" [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId" [class.compact-agenda]="!screenPreferences.medications && !screenPreferences.habits">
   <section class="welcome">
       <div class="welcome-identity">
         <img class="greeting-logo" src="assets/logo.png" alt="Ré•Member" aria-hidden="true">
