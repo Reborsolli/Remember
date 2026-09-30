@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService, Medication, MedicationDay } from '../../core/api.service';
-import { timeout } from 'rxjs/operators';
+import { timeout, finalize } from 'rxjs/operators';
 
 type NotificationType = 'browser' | 'whatsapp' | 'call' | 'whatsapp-call';
 
@@ -84,12 +84,23 @@ export class Medications {
       endDate: this.form.endDate || undefined, notes: this.form.notes?.trim(),
       notificationType: this.form.notificationType ?? 'browser', active: true
     };
+    console.log('[MEDICATION] Enviando cadastro para o backend:', payload);
     const request = this.form.id ? this.api.updateMedication(this.form.id, payload) : this.api.createMedication(payload);
-    request.pipe(timeout(10000)).subscribe({
-      next: () => { this.closeModal(); this.load(); },
-      error: e => { console.error(e); this.error = e?.name === 'TimeoutError'
-        ? 'O servidor demorou mais de 10 segundos para responder. Verifique se o backend está aberto e tente novamente.'
-        : 'Não foi possível salvar o medicamento. Verifique se o backend está aberto e tente novamente.'; this.saving = false; }
+    request.pipe(
+      timeout(8000),
+      finalize(() => { this.saving = false; })
+    ).subscribe({
+      next: saved => {
+        console.log('[MEDICATION] Cadastro concluído:', saved);
+        this.closeModal();
+        this.load();
+      },
+      error: e => {
+        console.error('[MEDICATION] Falha ao salvar:', e);
+        this.error = e?.name === 'TimeoutError'
+          ? 'O servidor não respondeu em 8 segundos. Veja a aba Network do navegador e o terminal do Spring.'
+          : 'Não foi possível salvar. Veja o erro no Console e no terminal do Spring.';
+      }
     });
   }
 
