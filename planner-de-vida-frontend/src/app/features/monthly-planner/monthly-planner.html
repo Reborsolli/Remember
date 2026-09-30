@@ -46,6 +46,9 @@
                 class="month-event"
                 [class.urgent]="event.icon === '⚠️' || event.icon === '🚨'"
                 [title]="event.description || event.title"
+                (click)="openEditEvent(event, $event)"
+                role="button"
+                tabindex="0"
               >
                 <span class="event-icon">{{ event.icon || '📌' }}</span>
                 <span class="event-info">
@@ -106,3 +109,80 @@
     ></textarea>
   </section>
 </div>
+
+
+@if (showEventForm) {
+  <div class="modal-backdrop" (click)="closeAddEvent()">
+    <section class="event-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker">{{ editingEvent ? 'EDITAR COMPROMISSO' : 'NOVO COMPROMISSO' }}</span>
+          <h2>{{ editingEvent ? 'Atualize seu planejamento' : 'Planeje este momento' }}</h2>
+        </div>
+        <button type="button" class="modal-close" (click)="closeAddEvent()" aria-label="Fechar">×</button>
+      </div>
+
+      <div class="event-form">
+        <label class="full-field">
+          <span>Título</span>
+          <input [(ngModel)]="eventForm.title" maxlength="120" placeholder="Ex.: Estudar para a prova">
+        </label>
+
+        <label class="full-field">
+          <span>Descrição</span>
+          <textarea [(ngModel)]="eventForm.description" rows="3"></textarea>
+        </label>
+
+        <label>
+          <span>Dia</span>
+          <input type="date" [(ngModel)]="eventForm.eventDate">
+        </label>
+
+        <label>
+          <span>Início</span>
+          <input type="time" [(ngModel)]="eventForm.startTime">
+        </label>
+
+        <label>
+          <span>Fim</span>
+          <input type="time" [(ngModel)]="eventForm.endTime">
+        </label>
+
+        <label>
+          <span>Urgência</span>
+          <select [(ngModel)]="eventForm.urgency">
+            <option value="good">🟢 De boa</option>
+            <option value="attention">🟡 Precisa de atenção</option>
+            <option value="no-delay">🔴 Não pode adiar</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Ícone</span>
+          <select [(ngModel)]="eventForm.icon">
+            <option>📌</option>
+            <option>📚</option>
+            <option>💼</option>
+            <option>🏃</option>
+            <option>❤️</option>
+            <option>🏥</option>
+            <option>☕</option>
+            <option>🧪</option>
+            <option>📅</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        @if (editingEvent) {
+          <button type="button" class="delete-event-button" (click)="deleteEvent()" [disabled]="savingEvent">Apagar</button>
+        }
+        <span class="footer-spacer"></span>
+        <button type="button" class="cancel-modal-button" (click)="closeAddEvent()">Cancelar</button>
+        <button type="button" class="save-modal-button" (click)="saveNewEvent()" [disabled]="savingEvent || !eventForm.title.trim() || !eventForm.eventDate">
+          {{ savingEvent ? 'Salvando...' : 'Salvar' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}
