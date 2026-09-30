@@ -62,6 +62,22 @@
     </section>
   }
 
+  @if (confirmDeleteFolder) {
+    <div class="modal-backdrop" (click)="cancelDeleteFolder()">
+      <section class="note-modal delete-confirm-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <button type="button" class="modal-close" (click)="cancelDeleteFolder()" aria-label="Fechar">×</button>
+        <div class="modal-icon delete-modal-icon">🗑️</div>
+        <span class="modal-kicker delete-kicker">EXCLUIR PASTA</span>
+        <h2>Apagar esta pasta?</h2>
+        <p>Você está prestes a apagar a pasta <strong>“{{ confirmDeleteFolder.name }}”</strong>. As notas dela não serão apagadas, apenas ficarão sem pasta.</p>
+        <div class="modal-actions">
+          <button type="button" class="modal-cancel" (click)="cancelDeleteFolder()">Cancelar</button>
+          <button type="button" class="modal-delete" (click)="confirmDelete()">Apagar pasta</button>
+        </div>
+      </section>
+    </div>
+  }
+
   @if (modal) {
     <div class="modal-backdrop" (click)="closeModal()">
       <section class="note-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
