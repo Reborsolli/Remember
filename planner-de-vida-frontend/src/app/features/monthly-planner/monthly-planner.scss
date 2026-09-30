@@ -458,3 +458,39 @@
 
 
 .add-event-button{width:auto!important;padding:0 14px!important;border-color:#b9dccb!important;background:#eef9f3!important;color:#31815f!important;font-size:11px!important;font-weight:800!important}.add-event-button:hover{background:#e1f3ea!important;border-color:#78b899!important}.monthly-event-form{margin-top:16px;padding:18px 20px 20px;border:1px solid #dce9e2;border-radius:18px;background:#fbfdfc;box-shadow:0 10px 28px rgba(42,65,54,.06)}.event-form-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.event-form-heading span{color:#3d9a72;font-size:9px;font-weight:800;letter-spacing:.15em}.event-form-heading h2{margin:4px 0 0;color:#33443c;font-size:18px}.close-form-button{width:32px!important;height:32px!important;border:1px solid #dbe5e0!important;border-radius:9px!important;background:#fff!important;color:#66756e!important;font-size:20px!important;cursor:pointer}.event-form-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px}.event-form-grid label{display:flex;flex-direction:column;gap:6px;color:#65736d;font-size:10px;font-weight:800}.event-form-grid .description-field{grid-column:span 3}.event-form-grid input{box-sizing:border-box;width:100%;height:38px;padding:0 10px;border:1px solid #dce7e1;border-radius:9px;outline:none;background:#fff;color:#405048;font:inherit;font-size:11px}.event-form-grid input:focus{border-color:#78b899;box-shadow:0 0 0 3px rgba(63,156,115,.10)}.event-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.event-form-actions button{min-height:36px;padding:0 14px;border-radius:9px;cursor:pointer;font-size:11px;font-weight:800}.cancel-event-button{border:1px solid #dbe5e0;background:#fff;color:#64726c}.save-event-button{border:1px solid #3f9c73;background:#3f9c73;color:#fff}.save-event-button:disabled{cursor:not-allowed;opacity:.5}@media(max-width:700px){.monthly-actions{flex-wrap:wrap;justify-content:center}.add-event-button{order:-1;width:100%!important}.event-form-grid{grid-template-columns:1fr}.event-form-grid .description-field{grid-column:auto}}:host-context(.dark-mode) .add-event-button{background:#294437!important;border-color:#456b59!important;color:#a6e2c3!important}:host-context(.dark-mode) .monthly-event-form{background:#242c29;border-color:#3c4843}:host-context(.dark-mode) .event-form-heading h2{color:#e8f0ec}:host-context(.dark-mode) .event-form-grid label{color:#aebbb5}:host-context(.dark-mode) .event-form-grid input{background:#1c2321;border-color:#414d48;color:#e6efeb}:host-context(.dark-mode) .cancel-event-button,:host-context(.dark-mode) .close-form-button{background:#29322f!important;border-color:#43504a!important;color:#dce8e2!important}
+
+
+/* Modal de compromisso — mesmo padrão do Planner Semanal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,30,25,.45);display:grid;place-items:center;padding:20px;z-index:1000}
+.event-modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.2);box-sizing:border-box}
+.modal-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}
+.modal-kicker{font-size:10px;letter-spacing:.12em;font-weight:800;color:#4c9a77}
+.modal-head h2{margin:5px 0 0;color:#26352e;font-size:24px;letter-spacing:-.03em}
+.modal-close{border:0!important;background:#eef2ef!important;border-radius:9px!important;width:32px!important;height:32px!important;font-size:20px!important;cursor:pointer!important;color:#26352e!important}
+.event-form{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.event-form label{display:flex;flex-direction:column;gap:5px}
+.event-form label.full-field{grid-column:1/-1}
+.event-form span{font-size:10px;font-weight:800;color:#5d6c65}
+.event-form input,.event-form textarea,.event-form select{box-sizing:border-box;width:100%;border:1px solid #dbe5df;border-radius:9px;padding:9px;font:inherit;background:#fff;color:#3f4f48;outline:none}
+.event-form input,.event-form select{height:36px}
+.event-form textarea{min-height:68px;resize:vertical}
+.event-form input:focus,.event-form textarea:focus,.event-form select:focus{border-color:#78b899;box-shadow:0 0 0 3px rgba(63,156,115,.10)}
+.modal-footer{display:flex;align-items:center;gap:8px;margin-top:16px}
+.footer-spacer{flex:1}
+.modal-footer button{border:0;border-radius:9px;padding:9px 14px;cursor:pointer;font:inherit;font-size:12px}
+.cancel-modal-button{background:#eef0ef;color:#3e4944}
+.save-modal-button{background:#4c9a77;color:#fff}
+.delete-event-button{background:#fff0ee;color:#b2544b;border:1px solid #f0c4be!important}
+.delete-event-button:hover{background:#ffe7e3}
+.modal-footer button:disabled{opacity:.55;cursor:not-allowed}
+.month-event{cursor:pointer}
+.month-event:hover{border-color:#9bcbb3;transform:translateY(-1px);box-shadow:0 5px 12px rgba(30,50,40,.08)}
+@media(max-width:600px){.event-modal{padding:16px}.event-form{grid-template-columns:1fr}.event-form label.full-field{grid-column:auto}.modal-head h2{font-size:21px}}
+:host-context(.dark-mode) .event-modal{background:#252b29;border-color:#3d4843}
+:host-context(.dark-mode) .modal-head h2{color:#eef4f0}
+:host-context(.dark-mode) .modal-kicker{color:#69c39a}
+:host-context(.dark-mode) .modal-close{background:#303734!important;color:#eef4f0!important}
+:host-context(.dark-mode) .event-form span{color:#b9c5bf}
+:host-context(.dark-mode) .event-form input,:host-context(.dark-mode) .event-form textarea,:host-context(.dark-mode) .event-form select{background:#1d2421;border-color:#46514c;color:#e7efeb}
+:host-context(.dark-mode) .cancel-modal-button{background:#303734;color:#dce6e1}
+:host-context(.dark-mode) .delete-event-button{background:#3b2d2d;color:#f0aaa2;border-color:#82504d!important}
