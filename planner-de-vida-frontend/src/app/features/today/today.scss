@@ -5908,3 +5908,192 @@
     font-size: 24px !important;
   }
 }
+
+
+/* CABEÇALHO PRINCIPAL — versão limpa */
+.welcome {
+  min-height: 220px !important;
+  padding: 22px 24px 24px !important;
+  margin: 0 0 24px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255,255,255,.78), transparent 58%),
+    linear-gradient(180deg, #f3fcfb 0%, #e8f7f4 100%) !important;
+  border-radius: 0 0 24px 24px !important;
+}
+
+.welcome > .welcome-identity {
+  width: 100% !important;
+  margin: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+.welcome > .welcome-identity .welcome-info {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.welcome .greeting-text {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  margin: 0 !important;
+  color: #173f39 !important;
+}
+
+.welcome .greeting-brain {
+  display: block !important;
+  width: 72px !important;
+  height: 72px !important;
+  flex: 0 0 72px !important;
+  object-fit: contain !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.welcome .greeting-copy {
+  display: block !important;
+  color: #153e38 !important;
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+  font-size: clamp(42px, 5vw, 60px) !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.055em !important;
+}
+
+.welcome .date {
+  margin: 12px 0 0 !important;
+  color: #758c87 !important;
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+  font-size: clamp(13px, 1.4vw, 17px) !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+
+.welcome .mood-check {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  margin-top: 22px !important;
+}
+
+.welcome .mood-check > span {
+  margin-right: 8px !important;
+  color: #2d514a !important;
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+  font-size: clamp(17px, 1.7vw, 22px) !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.025em !important;
+  white-space: nowrap !important;
+}
+
+.welcome .mood-check > span::before,
+.welcome .mood-check > span::after {
+  content: "" !important;
+  position: absolute !important;
+  width: 18px !important;
+  height: 3px !important;
+  border-radius: 3px !important;
+  background: #55b494 !important;
+}
+
+.welcome .mood-check > span {
+  position: relative !important;
+}
+
+.welcome .mood-check > span::before {
+  left: -30px !important;
+  top: 2px !important;
+  transform: rotate(55deg) !important;
+}
+
+.welcome .mood-check > span::after {
+  left: -34px !important;
+  bottom: 0 !important;
+  transform: rotate(-22deg) !important;
+}
+
+.welcome .mood-check button {
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 52px !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 1px solid #d7e7e2 !important;
+  border-radius: 50% !important;
+  background: #fdfefe !important;
+  box-shadow: 0 7px 18px rgba(36, 72, 61, .10) !important;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+  font-size: 27px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease !important;
+}
+
+.welcome .mood-check button:hover {
+  transform: translateY(-2px) !important;
+  border-color: #a8d5c5 !important;
+  box-shadow: 0 10px 20px rgba(36, 72, 61, .14) !important;
+}
+
+.welcome .mood-check button.selected {
+  transform: translateY(-1px) scale(1.05) !important;
+  border-color: #83c9ae !important;
+  background: #effaf5 !important;
+  box-shadow: 0 0 0 4px rgba(80, 177, 139, .10), 0 8px 18px rgba(36, 72, 61, .12) !important;
+}
+
+@media (max-width: 700px) {
+  .welcome {
+    min-height: 200px !important;
+    padding: 20px 14px !important;
+  }
+
+  .welcome .greeting-brain {
+    width: 52px !important;
+    height: 52px !important;
+    flex-basis: 52px !important;
+  }
+
+  .welcome .greeting-copy {
+    font-size: clamp(34px, 10vw, 46px) !important;
+  }
+
+  .welcome .mood-check {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin-top: 18px !important;
+  }
+
+  .welcome .mood-check > span {
+    width: 100% !important;
+    margin: 0 0 4px !important;
+    font-size: 16px !important;
+  }
+
+  .welcome .mood-check > span::before,
+  .welcome .mood-check > span::after {
+    display: none !important;
+  }
+
+  .welcome .mood-check button {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    font-size: 24px !important;
+  }
+}
