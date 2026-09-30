@@ -5163,3 +5163,38 @@
     display: none !important;
   }
 }
+
+
+/* CABEÇALHO MAIS JUNTINHO — mantém a introdução centralizada no espaço útil */
+.welcome > .welcome-identity {
+  width: min(1080px, 100%) !important;
+  margin: 0 auto !important;
+  grid-template-columns: 220px minmax(0, 1fr) !important;
+}
+
+.welcome > .welcome-identity .greeting-logo {
+  justify-self: center !important;
+}
+
+.welcome > .welcome-identity .welcome-info {
+  justify-self: center !important;
+  width: min(100%, 620px) !important;
+}
+
+@media (max-width: 1100px) {
+  .welcome > .welcome-identity {
+    width: min(960px, 100%) !important;
+    grid-template-columns: 190px minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .welcome > .welcome-identity {
+    width: 100% !important;
+    grid-template-columns: 105px minmax(0, 1fr) !important;
+  }
+
+  .welcome > .welcome-identity .welcome-info {
+    width: 100% !important;
+  }
+}
