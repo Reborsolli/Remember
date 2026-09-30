@@ -1290,7 +1290,9 @@ export class Today {
       startTime: '08:00',
       endTime: '09:00',
       icon: '📌',
-      urgency: 'good'
+      urgency: 'good',
+      repeat: 'none',
+      repeatUntil: ''
     };
   }
 
