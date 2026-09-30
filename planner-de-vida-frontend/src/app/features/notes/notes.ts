@@ -14,10 +14,17 @@ export class Notes {
   modalTitle = '';
   modalContent = '';
   confirmDeleteFolder: NoteFolder | null = null;
+  isRecording = false;
+  speechSupported = false;
+  private recognition: any = null;
   private readonly foldersKey = 'remember-note-folders';
   private readonly noteFoldersKey = 'remember-note-folder-map';
 
-  constructor() { this.loadFolders(); this.load(); }
+  constructor() {
+    this.loadFolders();
+    this.load();
+    this.setupSpeechRecognition();
+  }
   get selectedFolder(): NoteFolder | null { return this.folders.find(folder => folder.id === this.selectedFolderId) ?? null; }
   get folderNotes(): Note[] { if (!this.selectedFolderId) return []; return this.items.filter(note => this.folderIdFor(note.id) === this.selectedFolderId); }
   get uncategorizedCount(): number { return this.items.filter(note => !this.folderIdFor(note.id)).length; }
@@ -75,7 +82,51 @@ export class Notes {
     if (this.selectedFolderId === folder.id) this.selectedFolderId = null;
     this.confirmDeleteFolder = null;
   }
-  add() { if (!this.selectedFolderId) return; this.modal = 'note'; this.modalTitle = ''; this.modalContent = ''; }
+  add() {
+    if (!this.selectedFolderId) return;
+    this.modal = 'note';
+    this.modalTitle = '';
+    this.modalContent = '';
+  }
+
+  private setupSpeechRecognition() {
+    if (typeof window === 'undefined') return;
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+
+    this.speechSupported = true;
+    this.recognition = new SpeechRecognition();
+    this.recognition.lang = 'pt-BR';
+    this.recognition.continuous = true;
+    this.recognition.interimResults = true;
+
+    this.recognition.onstart = () => this.isRecording = true;
+    this.recognition.onend = () => this.isRecording = false;
+    this.recognition.onerror = () => this.isRecording = false;
+    this.recognition.onresult = (event: any) => {
+      let finalText = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        finalText += event.results[i][0].transcript;
+      }
+      const text = finalText.trim();
+      if (text) {
+        this.modalContent = (this.modalContent ? this.modalContent.trimEnd() + ' ' : '') + text;
+      }
+    };
+  }
+
+  toggleVoiceNote() {
+    if (!this.speechSupported || !this.recognition) return;
+    if (this.isRecording) {
+      this.recognition.stop();
+      return;
+    }
+    try {
+      this.recognition.start();
+    } catch {
+      this.isRecording = false;
+    }
+  }
   closeModal() { this.modal = null; this.modalTitle = ''; this.modalContent = ''; }
   saveModal() {
     const title = this.modalTitle.trim();
