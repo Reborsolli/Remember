@@ -83,7 +83,7 @@ export class App {
     {
       title: 'CUIDAR',
       items: [
-        { label: 'Notas', icon: 'edit_note', route: '/notes' },
+        { label: 'Bloco de Notas', icon: 'edit_note', route: '/notes' },
         { label: 'Hábitos', icon: 'check_circle', route: '/habits' },
         { label: 'Medicamentos', icon: 'medication', route: '/medications' }
       ]
