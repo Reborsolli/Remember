@@ -5,28 +5,31 @@
 } @else if (data) {
 <div class="dashboard" [class.board-first]="screenPreferences.homeOrder === 'board'" [class.weekly-first]="screenPreferences.homeOrder === 'weekly'" [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId" [class.compact-agenda]="!screenPreferences.medications && !screenPreferences.habits">
   <section class="welcome">
-      <div class="welcome-identity">
-        <img class="greeting-logo" src="assets/logo.png" alt="Ré•Member" aria-hidden="true">
-        <div class="welcome-info">
-<<<<<<< HEAD
-          <div class="greeting-text"><span>BOM DIA Ana ❤️</span></div>
-=======
-          <div class="greeting-text">
-            <span class="greeting-brain" aria-hidden="true">🧠</span>
-            <span class="greeting-copy">Bom dia</span>
-          </div>
->>>>>>> 0ca4130356b68dd39bd1f41508d77829091de4d7
-          <div class="date">{{ formatDateHeader(data.date) }}</div>
-
-      <div class="mood-check">
-        <span>Como você está hoje?</span>
-        <button type="button" [class.selected]="dayMood === 'good'" (click)="setDayMood('good')" aria-label="Estou bem">😊</button>
-        <button type="button" [class.selected]="dayMood === 'neutral'" (click)="setDayMood('neutral')" aria-label="Estou mais ou menos">😐</button>
-        <button type="button" [class.selected]="dayMood === 'heavy'" (click)="setDayMood('heavy')" aria-label="Meu dia está pesado">😮‍💨</button>
-        <button type="button" [class.selected]="dayMood === 'tired'" (click)="setDayMood('tired')" aria-label="Estou cansada">😴</button>
-      </div>
-          </div>
+    <div class="welcome-identity">
+      <div class="welcome-info">
+        <div class="greeting-text">
+          <img
+            class="greeting-brain"
+            src="assets/cerebro.png"
+            alt=""
+            aria-hidden="true"
+          >
+          <span class="greeting-copy">Bom dia</span>
         </div>
+
+        <div class="date">{{ formatDateHeader(data.date) }}</div>
+
+        <div class="mood-check">
+          <span>Como você está hoje?</span>
+
+          <button type="button" [class.selected]="dayMood === 'good'" (click)="setDayMood('good')" aria-label="Estou bem">😊</button>
+          <button type="button" [class.selected]="dayMood === 'neutral'" (click)="setDayMood('neutral')" aria-label="Estou mais ou menos">😐</button>
+          <button type="button" [class.selected]="dayMood === 'heavy'" (click)="setDayMood('heavy')" aria-label="Meu dia está pesado">😮‍💨</button>
+          <button type="button" [class.selected]="dayMood === 'tired'" (click)="setDayMood('tired')" aria-label="Estou cansada">😴</button>
+        </div>
+      </div>
+    </div>
+
     <div class="welcome-spacer" aria-hidden="true"></div>
   </section>
 
