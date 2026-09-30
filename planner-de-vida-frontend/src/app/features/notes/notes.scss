@@ -38,3 +38,5 @@
 @keyframes modalFade{from{opacity:0}to{opacity:1}}@keyframes modalUp{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:800px){.page{padding:0 12px 30px}.heading{align-items:flex-start;flex-direction:column}.folder-grid,.notes-grid{grid-template-columns:1fr}.folders-section,.folder-view{padding:16px}.section-title{align-items:flex-start;flex-direction:column}.folder-view-actions{width:100%;justify-content:flex-start}}
 @media(max-width:600px){.modal-backdrop{padding:14px}.note-modal{padding:24px 20px;border-radius:20px}}
+
+.delete-modal-icon{background:#fff2ef!important;box-shadow:inset 0 0 0 1px #f3d8d2!important}.delete-kicker{color:#b66b61!important}.delete-confirm-modal h2{font-size:26px}.delete-confirm-modal strong{color:#33484a}.modal-delete{min-width:120px;height:42px;padding:0 16px;border:0;border-radius:11px;background:#b8665b;color:#fff;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(184,102,91,.18)}.modal-delete:hover{background:#a9574d}
