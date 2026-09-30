@@ -16,8 +16,10 @@ export class Notes {
   confirmDeleteFolder: NoteFolder | null = null;
   isRecording = false;
   speechSupported = false;
+  voiceError = '';
   private recognition: any = null;
   private voiceBaseContent = '';
+  private keepVoiceListening = false;
   private readonly foldersKey = 'remember-note-folders';
   private readonly noteFoldersKey = 'remember-note-folder-map';
 
@@ -98,18 +100,50 @@ export class Notes {
     this.speechSupported = true;
     this.recognition = new SpeechRecognition();
     this.recognition.lang = 'pt-BR';
-    this.recognition.continuous = true;
-    this.recognition.interimResults = true;
+    // Uma frase por vez é mais confiável no Chrome. Quando o reconhecimento
+    // termina sozinho, reiniciamos automaticamente enquanto o usuário estiver gravando.
+    this.recognition.continuous = false;
+    this.recognition.interimResults = false;
 
     this.recognition.onstart = () => {
+      this.voiceError = '';
       this.voiceBaseContent = this.modalContent.trim();
       this.isRecording = true;
     };
     this.recognition.onend = () => {
-      this.isRecording = false;
+      if (!this.keepVoiceListening) {
+        this.isRecording = false;
+        return;
+      }
+
+      // Chrome pode encerrar o reconhecimento depois de alguns segundos.
+      // Reinicia para permitir ditado contínuo sem duplicar o texto.
+      window.setTimeout(() => {
+        if (!this.keepVoiceListening || !this.recognition) return;
+        try {
+          this.recognition.start();
+        } catch {
+          // Se já estiver iniciando, o próximo ciclo continuará normalmente.
+        }
+      }, 120);
     };
-    this.recognition.onerror = () => {
-      this.isRecording = false;
+    this.recognition.onerror = (event: any) => {
+      const error = String(event?.error ?? '');
+      if (error === 'not-allowed' || error === 'service-not-allowed') {
+        this.keepVoiceListening = false;
+        this.isRecording = false;
+        this.voiceError = 'O Chrome bloqueou o microfone. Clique no cadeado ao lado do endereço e permita o microfone.';
+        return;
+      }
+      if (error === 'audio-capture') {
+        this.keepVoiceListening = false;
+        this.isRecording = false;
+        this.voiceError = 'Não consegui acessar o microfone. Verifique se ele está conectado e se nenhum outro programa está usando-o.';
+        return;
+      }
+      if (error !== 'no-speech') {
+        this.voiceError = 'Não consegui entender o áudio. Tente falar novamente mais perto do microfone.';
+      }
     };
     this.recognition.onresult = (event: any) => {
       const finalParts: string[] = [];
@@ -133,17 +167,31 @@ export class Notes {
 
   toggleVoiceNote() {
     if (!this.speechSupported || !this.recognition) return;
+
     if (this.isRecording) {
-      this.recognition.stop();
+      this.keepVoiceListening = false;
+      this.isRecording = false;
+      try { this.recognition.stop(); } catch {}
       return;
     }
+
+    this.voiceError = '';
+    this.keepVoiceListening = true;
     try {
       this.recognition.start();
     } catch {
+      this.keepVoiceListening = false;
       this.isRecording = false;
+      this.voiceError = 'Não consegui iniciar o microfone. Tente clicar novamente.';
     }
   }
-  closeModal() { this.modal = null; this.modalTitle = ''; this.modalContent = ''; }
+  closeModal() {
+    this.keepVoiceListening = false;
+    if (this.recognition && this.isRecording) {
+      try { this.recognition.stop(); } catch {}
+    }
+    this.isRecording = false;
+ this.modal = null; this.modalTitle = ''; this.modalContent = ''; }
   saveModal() {
     const title = this.modalTitle.trim();
     if (!title) return;
