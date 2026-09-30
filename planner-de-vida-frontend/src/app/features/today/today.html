@@ -14,7 +14,7 @@
             alt=""
             aria-hidden="true"
           >
-          <span class="greeting-copy">Bom dia, {{ data.user.name }}</span>
+          <span class="greeting-copy">{{ greeting }}, {{ data.user.name }}</span>
         </div>
 
         <div class="date"><mat-icon aria-hidden="true">calendar_month</mat-icon><span>{{ formatDateHeader(data.date) }}</span></div>
