@@ -44,6 +44,9 @@
     </aside>
     <main class="main-area">
       <header class="topbar">
+        <button type="button" class="mobile-top-menu-button" (click)="toggleMobileMenu()" [class.open]="mobileMenuOpen" aria-label="Abrir menu">
+          <mat-icon>{{ mobileMenuOpen ? 'close' : 'menu' }}</mat-icon>
+        </button>
         <div class="search-wrap">
           <div class="search"><mat-icon>search</mat-icon><input [(ngModel)]="searchText" (keyup.enter)="performSearch()" placeholder="Buscar tarefas, metas, notas..."></div>
           @if(searchResults.length){
