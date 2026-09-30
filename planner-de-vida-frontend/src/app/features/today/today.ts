@@ -128,6 +128,7 @@ export class Today {
   medicationAlarmMedicationId: number | null = null;
   private medicationAlarmTimer: number | null = null;
   private medicationAlarmKey = '';
+  private lastMedicationAlarmRefresh = 0;
 
   habitMonthDays: HabitMonthDay[] = [];
   habitCompletionMap: Record<number, string[]> = {};
@@ -806,22 +807,52 @@ export class Today {
 
   private startMedicationAlarmWatcher() {
     if (typeof window === 'undefined') return;
-    this.checkMedicationAlarm();
+    this.checkMedicationAlarm(true);
     this.medicationAlarmTimer = window.setInterval(() => this.checkMedicationAlarm(), 15000);
   }
 
-  private checkMedicationAlarm() {
+  private checkMedicationAlarm(forceRefresh = false) {
+    const now = new Date();
+    const today = this.api.isoToday();
+
+    // Atualiza os medicamentos do Planner periodicamente. Isso também cobre
+    // o caso em que um medicamento foi criado em outra aba/tela.
+    if (forceRefresh || now.getTime() - this.lastMedicationAlarmRefresh >= 15000) {
+      this.lastMedicationAlarmRefresh = now.getTime();
+      this.api.today(today).subscribe({
+        next: dashboard => {
+          this.data = this.data ? { ...this.data, medications: dashboard.medications } : dashboard;
+          this.checkMedicationAlarm(false);
+        },
+        error: error => console.error('Erro ao atualizar medicamentos do alarme:', error)
+      });
+      return;
+    }
+
     const medications = this.data?.medications ?? [];
     if (!medications.length) return;
 
-    const now = new Date();
-    const today = this.api.isoToday();
-    const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const due = medications.find(m => !m.taken && String(m.time || '').slice(0, 5) === currentTime);
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+    const due = medications.find(m => {
+      if (m.taken) return false;
+
+      const raw = String(m.time || '').slice(0, 5);
+      const match = /^(\\d{2}):(\\d{2})$/.exec(raw);
+      if (!match) return false;
+
+      const medicationMinutes = Number(match[1]) * 60 + Number(match[2]);
+      // Janela de 2 minutos evita perder o alarme se o navegador atrasar
+      // o intervalo ou a página estiver ocupada no minuto exato.
+      return medicationMinutes <= nowMinutes && medicationMinutes >= nowMinutes - 2;
+    });
+
     if (!due) return;
 
-    const key = `${today}-${due.id}-${currentTime}`;
+    const scheduledTime = String(due.time || '').slice(0, 5);
+    const key = `${today}-${due.id}-${scheduledTime}`;
     if (this.medicationAlarmKey === key) return;
+
     this.medicationAlarmKey = key;
     this.medicationAlarmMedicationId = due.id;
     this.medicationAlarmMessage = `Hora de tomar ${due.name}`;
@@ -832,7 +863,7 @@ export class Today {
       try {
         new Notification('💊 Hora do medicamento', {
           body: due.name,
-          tag: `planner-medication-${due.id}-${today}-${currentTime}`,
+          tag: `planner-medication-${due.id}-${today}-${scheduledTime}`,
           requireInteraction: true
         });
       } catch {}
