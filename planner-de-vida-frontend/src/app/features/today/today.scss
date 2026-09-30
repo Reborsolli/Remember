@@ -5347,3 +5347,153 @@
     max-height: 58px !important;
   }
 }
+
+
+/* =========================================================
+   CABEÇALHO — tipografia e emojis mais modernos
+   ========================================================= */
+.welcome .welcome-info {
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif !important;
+  letter-spacing: -0.015em;
+}
+
+.welcome .welcome-info .greeting-text {
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif !important;
+  font-size: clamp(27px, 2.2vw, 32px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.045em !important;
+  line-height: 1.05 !important;
+  color: #24352f !important;
+}
+
+.welcome .welcome-info .greeting-text span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.welcome .welcome-info .date {
+  margin-top: 7px !important;
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+  color: #7b8983 !important;
+}
+
+.welcome .welcome-info .day-summary {
+  gap: 8px !important;
+  margin-top: 10px !important;
+}
+
+.welcome .welcome-info .day-summary span {
+  min-height: 25px;
+  padding: 4px 10px !important;
+  border-color: #e1ebe6 !important;
+  background: rgba(255,255,255,.82) !important;
+  color: #687770 !important;
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 500 !important;
+  box-shadow: 0 2px 8px rgba(38,67,54,.035) !important;
+}
+
+.welcome .welcome-info .day-summary b {
+  font-weight: 750 !important;
+}
+
+.welcome .welcome-info .mood-check {
+  gap: 10px !important;
+  margin-top: 13px !important;
+  font-family: Inter, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif !important;
+}
+
+.welcome .welcome-info .mood-check > span {
+  margin-right: 3px !important;
+  color: #50615a !important;
+  font-size: 11px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.01em !important;
+}
+
+.welcome .welcome-info .mood-check button {
+  position: relative;
+  width: 40px !important;
+  height: 40px !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  border: 1px solid #dbe7e1 !important;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg, #ffffff, #f4f9f6) !important;
+  box-shadow: 0 5px 14px rgba(42,73,59,.09) !important;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+  font-size: 21px !important;
+  line-height: 1 !important;
+  filter: none !important;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease !important;
+}
+
+.welcome .welcome-info .mood-check button:hover {
+  transform: translateY(-2px) scale(1.04) !important;
+  border-color: #afd5c2 !important;
+  background: #f7fcf9 !important;
+  box-shadow: 0 8px 18px rgba(42,73,59,.13) !important;
+}
+
+.welcome .welcome-info .mood-check button.selected {
+  transform: translateY(-1px) scale(1.07) !important;
+  border-color: #62aa8b !important;
+  background: #e9f7ef !important;
+  box-shadow: 0 0 0 3px rgba(62,156,115,.10), 0 7px 16px rgba(42,73,59,.11) !important;
+}
+
+@media (max-width: 700px) {
+  .welcome .welcome-info .greeting-text {
+    font-size: clamp(22px, 7vw, 28px) !important;
+  }
+
+  .welcome .welcome-info .date {
+    font-size: 10px !important;
+  }
+
+  .welcome .welcome-info .mood-check {
+    gap: 8px !important;
+    margin-top: 11px !important;
+  }
+
+  .welcome .welcome-info .mood-check > span {
+    font-size: 10px !important;
+  }
+
+  .welcome .welcome-info .mood-check button {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 19px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .welcome .welcome-info .greeting-text {
+    font-size: 21px !important;
+  }
+
+  .welcome .welcome-info .day-summary {
+    gap: 5px !important;
+  }
+
+  .welcome .welcome-info .day-summary span {
+    padding: 4px 7px !important;
+    font-size: 8px !important;
+  }
+
+  .welcome .welcome-info .mood-check > span {
+    font-size: 9px !important;
+  }
+
+  .welcome .welcome-info .mood-check button {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 18px !important;
+  }
+}
