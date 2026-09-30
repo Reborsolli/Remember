@@ -92,6 +92,8 @@ export class ApiService {
 
   medications(){return this.http.get<Medication[]>(`${this.base}/medications`);}
   createMedication(v:Partial<Medication>){return this.http.post<Medication>(`${this.base}/medications`,v);}
+  updateMedication(id:number,v:Partial<Medication>){return this.http.put<Medication>(`${this.base}/medications/${id}`,v);}
+  deleteMedication(id:number){return this.http.delete<void>(`${this.base}/medications/${id}`);}
   toggleMedication(id:number,date=this.isoToday()){return this.http.post(`${this.base}/medications/${id}/taken`,null,{params:{date}});}
 
   notes(){return this.http.get<Note[]>(`${this.base}/notes`);}
