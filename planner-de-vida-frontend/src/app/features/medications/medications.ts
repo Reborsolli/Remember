@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService, Medication, MedicationDay } from '../../core/api.service';
@@ -13,7 +13,7 @@ type NotificationType = 'browser' | 'whatsapp' | 'call' | 'whatsapp-call';
   templateUrl: './medications.html',
   styleUrl: './medications.scss'
 })
-export class Medications {
+export class Medications implements OnInit {
   private api = inject(ApiService);
   private notificationTimers: number[] = [];
   items: MedicationDay[] = [];
@@ -29,9 +29,12 @@ export class Medications {
 
   form: Medication = this.emptyForm();
 
-  constructor() {
+  ngOnInit() {
+    // Não faça chamadas HTTP no constructor: em Angular isso pode ocorrer
+    // durante a fase de criação da view e provocar o ASSERTION ERROR
+    // "Should be run in update mode".
     this.load();
-    this.requestNotificationPermission();
+    void this.requestNotificationPermission();
   }
 
   private emptyForm(): Medication {
