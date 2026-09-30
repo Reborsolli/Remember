@@ -322,17 +322,7 @@ export class MonthlyPlanner {
     });
   }
 
-  private getUrgency(id: number): 'good' | 'attention' | 'no-delay' {
-    if (typeof window === 'undefined') return 'good';
-    const value = window.localStorage.getItem(`planner-urgency-event-${id}`);
-    return value === 'attention' || value === 'no-delay' ? value : 'good';
-  }
 
-  private setUrgency(id: number, value: 'good' | 'attention' | 'no-delay') {
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(`planner-urgency-event-${id}`, value);
-    }
-  }
 
   previousMonth() {
     this.cursor = new Date(this.cursor.getFullYear(), this.cursor.getMonth() - 1, 1);
