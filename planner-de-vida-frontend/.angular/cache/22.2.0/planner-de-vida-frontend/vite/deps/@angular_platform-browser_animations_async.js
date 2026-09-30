@@ -1,7 +1,7 @@
 import { n as _defineProperty } from "./objectSpread2-weooBxVk.js";
-import { Bc as NgZone, Ei as performanceMarkFeature, Fn as Injectable, Jc as RuntimeError, Mc as Injector, Ml as ɵɵdefineInjectable, Wi as setClassMetadata, Zo as ɵɵinvalidFactory, ar as RendererFactory2, jc as InjectionToken, mc as ANIMATION_MODULE_TYPE, pl as inject, vc as ChangeDetectionScheduler, yc as DOCUMENT, yl as makeEnvironmentProviders } from "./core-scueWNMV.js";
-import "./common-DNKxjKub.js";
-import { r as DomRendererFactory2 } from "./_dom_renderer-chunk-CIebqDpw.js";
+import { Bc as NgZone, Ei as performanceMarkFeature, Fn as Injectable, Jc as RuntimeError, Mc as Injector, Ml as ɵɵdefineInjectable, Wi as setClassMetadata, Zo as ɵɵinvalidFactory, ar as RendererFactory2, jc as InjectionToken, mc as ANIMATION_MODULE_TYPE, pl as inject, vc as ChangeDetectionScheduler, yc as DOCUMENT, yl as makeEnvironmentProviders } from "./core-aVJqpbtS.js";
+import "./common-BItKMJzC.js";
+import { r as DomRendererFactory2 } from "./_dom_renderer-chunk-BL-tNo5F.js";
 //#region node_modules/@angular/platform-browser/fesm2022/animations-async.mjs
 /**
 * @license Angular v22.2.0
@@ -35,7 +35,7 @@ var AsyncAnimationRendererFactory = class {
 	loadImpl() {
 		const loadFn = () => {
 			var _this$moduleImpl;
-			return (_this$moduleImpl = this.moduleImpl) !== null && _this$moduleImpl !== void 0 ? _this$moduleImpl : import("./browser-Duat5X0G.js").then((m) => m);
+			return (_this$moduleImpl = this.moduleImpl) !== null && _this$moduleImpl !== void 0 ? _this$moduleImpl : import("./browser-BudSU3vG.js").then((m) => m);
 		};
 		let moduleImplPromise;
 		if (this.loadingSchedulerFn) moduleImplPromise = this.loadingSchedulerFn(loadFn);
