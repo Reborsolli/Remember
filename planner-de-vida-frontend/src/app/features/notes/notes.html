@@ -8,7 +8,7 @@
     <div class="heading-actions">
       @if (selectedFolderId) {
         <button type="button" class="secondary-button" (click)="backToFolders()">← Pastas</button>
-        <button type="button" (click)="add()">+ Nova nota</button>
+        <!-- A criação de notas acontece somente dentro da área de notas abaixo. -->
       } @else {
         <button type="button" (click)="addFolder()">+ Nova pasta</button>
       }
