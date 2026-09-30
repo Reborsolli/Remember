@@ -1,8 +1,11 @@
 package com.plannerdavida.plannerdavida.controller;
 import com.plannerdavida.plannerdavida.entity.*; import com.plannerdavida.plannerdavida.repository.*; import com.plannerdavida.plannerdavida.service.UserService;
-import org.springframework.web.bind.annotation.*; import java.time.LocalDate; import java.util.*;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin; import java.time.LocalDate; import java.util.*;
 
-@RestController @RequestMapping("/api/medications")
+@RestController
+@CrossOrigin(origins = {"http://localhost:4200", "http://127.0.0.1:4200"})
+@RequestMapping("/api/medications")
 public class MedicationController {
  private final MedicationRepository repo; private final MedicationTakenRepository taken; private final UserService users;
  public MedicationController(MedicationRepository repo,MedicationTakenRepository taken,UserService users){this.repo=repo;this.taken=taken;this.users=users;}
