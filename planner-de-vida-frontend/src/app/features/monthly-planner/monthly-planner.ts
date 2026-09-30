@@ -11,6 +11,18 @@ interface CalendarDay {
   today: boolean;
 }
 
+interface EventForm {
+  title: string;
+  description: string;
+  eventDate: string;
+  startTime: string;
+  endTime: string;
+  icon: string;
+  urgency: 'good' | 'attention' | 'no-delay';
+  repeat: 'none' | 'daily' | 'weekly' | 'monthly';
+  repeatUntil: string;
+}
+
 @Component({
   selector: 'app-monthly-planner',
   standalone: true,
@@ -36,9 +48,9 @@ export class MonthlyPlanner {
   showEventForm = false;
   savingEvent = false;
   editingEvent: PlannerEvent | null = null;
-  eventForm = {
+  eventForm: EventForm = {
     title: '', description: '', eventDate: '', startTime: '', endTime: '',
-    icon: '📌', urgency: 'good', repeat: 'none' as 'none' | 'daily' | 'weekly' | 'monthly', repeatUntil: ''
+    icon: '📌', urgency: 'good', repeat: 'none', repeatUntil: ''
   };
   private notesKey = '';
 
