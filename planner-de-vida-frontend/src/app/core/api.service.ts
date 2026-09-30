@@ -94,12 +94,12 @@ export class ApiService {
     // Usa fetch apenas para a listagem de medicamentos. Isso isola esta tela
     // do ciclo interno do HttpClient enquanto diagnosticamos a asserção do Angular.
     return from(
-      fetch(\`${this.base}/medications\`, {
+      fetch(`${this.base}/medications`, {
         method: 'GET',
         headers: { Accept: 'application/json' }
       }).then(async response => {
         if (!response.ok) {
-          throw new Error(\`HTTP \${response.status} ao carregar medicamentos\`);
+          throw new Error(`HTTP ${response.status} ao carregar medicamentos`);
         }
         return await response.json() as Medication[];
       })
