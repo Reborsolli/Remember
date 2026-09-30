@@ -52,13 +52,28 @@ export class Notes {
   deleteFolder(folder: NoteFolder, event: Event) {
     event.stopPropagation();
     if (folder.fixed) return;
-    if (!window.confirm('Apagar a pasta "' + folder.name + '"? As notas dela não serão apagadas, apenas ficarão sem pasta.')) return;
+    this.confirmDeleteFolder = folder;
+  }
+
+  cancelDeleteFolder() {
+    this.confirmDeleteFolder = null;
+  }
+
+  confirmDelete() {
+    const folder = this.confirmDeleteFolder;
+    if (!folder || folder.fixed) return;
+
     const map = this.noteFolderMap();
-    for (const note of this.items) if (map[String(note.id)] === folder.id) delete map[String(note.id)];
+    for (const note of this.items) {
+      if (map[String(note.id)] === folder.id) delete map[String(note.id)];
+    }
+
     this.saveNoteFolderMap(map);
     this.folders = this.folders.filter(item => item.id !== folder.id);
     this.saveFolders();
+
     if (this.selectedFolderId === folder.id) this.selectedFolderId = null;
+    this.confirmDeleteFolder = null;
   }
   add() { if (!this.selectedFolderId) return; this.modal = 'note'; this.modalTitle = ''; this.modalContent = ''; }
   closeModal() { this.modal = null; this.modalTitle = ''; this.modalContent = ''; }
