@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, afterNextRender, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService, Medication, MedicationDay } from '../../core/api.service';
@@ -13,7 +13,7 @@ type NotificationType = 'browser' | 'whatsapp' | 'call' | 'whatsapp-call';
   templateUrl: './medications.html',
   styleUrl: './medications.scss'
 })
-export class Medications implements OnInit {
+export class Medications {
   private api = inject(ApiService);
   private notificationTimers: number[] = [];
   items: MedicationDay[] = [];
@@ -29,11 +29,11 @@ export class Medications implements OnInit {
 
   form: Medication = this.emptyForm();
 
-  ngOnInit() {
-    // Deixa a criação da view terminar antes de iniciar HTTP/notificações.
-    // Isso evita que a página entre em uma fase interna de criação do Angular
-    // enquanto o componente ainda está sendo instanciado.
-    queueMicrotask(() => {
+  constructor() {
+    // Angular 22: espera a primeira renderização terminar antes de iniciar
+    // HTTP e notificações. Assim nenhum estado da tela é alterado durante
+    // a fase interna de criação da view.
+    afterNextRender(() => {
       this.load();
       void this.requestNotificationPermission();
     });
