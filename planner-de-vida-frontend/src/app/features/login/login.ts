@@ -40,6 +40,16 @@ export class Login {
     ).subscribe({
       next: result => {
         this.loading = false;
+
+        if (!result.authenticated) {
+          const message = result.message === 'USER_NOT_FOUND'
+            ? 'Usuário não existe.'
+            : 'Senha incorreta.';
+          const type = result.message === 'USER_NOT_FOUND' ? 'user' : 'password';
+          this.showPopup(message, type);
+          return;
+        }
+
         if (typeof window !== 'undefined') {
           window.localStorage.setItem('remember-auth', 'true');
           window.localStorage.setItem('remember-auth-token', result.token);
