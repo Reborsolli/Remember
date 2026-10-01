@@ -39,8 +39,29 @@ export class ApiService {
   }
 
   login(email: string, password: string) {
-    return this.http.post<{authenticated:boolean; token:string; user:{id:number; name:string; email:string}}>(
-      `${this.base}/auth/login`, { email, password }
+    return this.http.post<{
+      authenticated: boolean;
+      token?: string;
+      user?: { id: number; name: string; email: string };
+      message?: string;
+    }>(`${this.base}/auth/login`, { email, password }).pipe(
+      catchError(error => {
+        if (error?.status === 401) {
+          return new Observable<{
+            authenticated: boolean;
+            token?: string;
+            user?: { id: number; name: string; email: string };
+            message?: string;
+          }>(subscriber => {
+            subscriber.next({
+              authenticated: false,
+              message: error?.error?.message || 'INVALID_PASSWORD'
+            });
+            subscriber.complete();
+          });
+        }
+        return throwError(() => error);
+      })
     );
   }
 
