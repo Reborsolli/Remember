@@ -11,6 +11,8 @@ export class Notes {
   folders: NoteFolder[] = [];
   selectedFolderId: string | null = null;
   modal: 'folder' | 'note' | null = null;
+  editingNote: Note | null = null;
+  confirmDeleteNote: Note | null = null;
   modalTitle = '';
   modalContent = '';
   confirmDeleteFolder: NoteFolder | null = null;
@@ -88,9 +90,45 @@ export class Notes {
   }
   add() {
     if (!this.selectedFolderId) return;
+    this.editingNote = null;
     this.modal = 'note';
     this.modalTitle = '';
     this.modalContent = '';
+  }
+
+  openNote(note: Note) {
+    this.editingNote = note;
+    this.modal = 'note';
+    this.modalTitle = note.title ?? '';
+    this.modalContent = note.content ?? '';
+  }
+
+  requestDeleteNote(note: Note, event?: Event) {
+    event?.stopPropagation();
+    this.confirmDeleteNote = note;
+  }
+
+  cancelDeleteNote() {
+    this.confirmDeleteNote = null;
+  }
+
+  confirmDeleteNoteAction() {
+    const note = this.confirmDeleteNote;
+    if (!note) return;
+
+    this.api.deleteNote(note.id).subscribe({
+      next: () => {
+        const map = this.noteFolderMap();
+        delete map[String(note.id)];
+        this.saveNoteFolderMap(map);
+        this.items = this.items.filter(item => item.id !== note.id);
+        if (this.editingNote?.id === note.id) this.closeModal();
+        this.confirmDeleteNote = null;
+      },
+      error: error => {
+        console.error('Erro ao excluir nota:', error);
+      }
+    });
   }
 
   private setupSpeechRecognition() {
@@ -209,7 +247,7 @@ export class Notes {
       try { this.recognition.stop(); } catch {}
     }
     this.isRecording = false;
- this.modal = null; this.modalTitle = ''; this.modalContent = ''; }
+ this.modal = null; this.modalTitle = ''; this.modalContent = ''; this.editingNote = null; }
   saveModal() {
     const title = this.modalTitle.trim();
     if (!title) return;
@@ -218,7 +256,22 @@ export class Notes {
       this.folders = [...this.folders, folder]; this.saveFolders(); this.selectedFolderId = folder.id; this.closeModal(); return;
     }
     if (this.modal === 'note' && this.selectedFolderId) {
-      this.api.createNote({ title, content: this.modalContent.trim() }).subscribe({ next: note => { const map = this.noteFolderMap(); map[String(note.id)] = this.selectedFolderId!; this.saveNoteFolderMap(map); this.load(); this.closeModal(); } });
+      const request = this.editingNote
+        ? this.api.updateNote(this.editingNote.id, { title, content: this.modalContent.trim() })
+        : this.api.createNote({ title, content: this.modalContent.trim() });
+
+      request.subscribe({
+        next: note => {
+          const map = this.noteFolderMap();
+          if (!this.editingNote) {
+            map[String(note.id)] = this.selectedFolderId!;
+            this.saveNoteFolderMap(map);
+          }
+          this.load();
+          this.closeModal();
+        },
+        error: error => console.error('Erro ao salvar nota:', error)
+      });
     }
   }
   moveNote(note: Note) {
