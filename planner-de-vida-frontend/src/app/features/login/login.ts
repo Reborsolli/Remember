@@ -23,6 +23,8 @@ export class Login {
   popupType: 'user' | 'password' | 'connection' = 'user';
 
   submit() {
+    if (this.loading) return;
+
     this.error = '';
 
     if (!this.email.trim() || !this.password.trim()) {
@@ -46,8 +48,14 @@ export class Login {
       error: error => {
         console.error('[LOGIN] Falha na autenticação:', error);
         this.loading = false;
-        const message = error?.status === 401 ? 'Senha incorreta.' : 'Não foi possível conectar ao servidor. Confira se o Spring Boot está aberto.';
-        this.showPopup(message, error?.status === 401 ? 'password' : 'connection');
+        const code = error?.error?.message;
+        const message = error?.status === 401
+          ? (code === 'USER_NOT_FOUND' ? 'Usuário não existe.' : 'Senha incorreta.')
+          : 'Não foi possível conectar ao servidor. Confira se o Spring Boot está aberto.';
+        const type = error?.status === 401
+          ? (code === 'USER_NOT_FOUND' ? 'user' : 'password')
+          : 'connection';
+        this.showPopup(message, type);
       }
     });
   }
