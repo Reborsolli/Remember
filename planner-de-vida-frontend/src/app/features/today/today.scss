@@ -8378,3 +8378,36 @@
     display: grid !important;
   }
 }
+
+/* =========================================================
+   PRIORIDADES — não cortar o campo "Nova prioridade"
+   ========================================================= */
+.agenda-top-cards .agenda-note.priorities-note {
+  height: auto !important;
+  min-height: 92px !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.agenda-top-cards .priorities-note .priority-lines {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.agenda-top-cards .priority-add {
+  width: 100% !important;
+  min-height: 30px !important;
+  align-items: center !important;
+}
+
+.agenda-top-cards .priority-add input {
+  height: 30px !important;
+}
+
+@media (max-width: 700px) {
+  .agenda-top-cards .agenda-note.priorities-note {
+    min-height: 92px !important;
+    height: auto !important;
+  }
+}
