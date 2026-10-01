@@ -93,6 +93,7 @@ export class ApiService {
   priorities(date=this.isoToday()){return this.http.get<Priority[]>(`${this.base}/priorities`,{params:{date}});}
   createPriority(v:Partial<Priority>){return this.http.post<Priority>(`${this.base}/priorities`,v);}
   updatePriority(id:number,v:Partial<Priority>){return this.http.put<Priority>(`${this.base}/priorities/${id}`,v);}
+  deletePriority(id:number){return this.http.delete<void>(`${this.base}/priorities/${id}`);}
 
   dailyGoals(date=this.isoToday()){return this.http.get<DailyGoal[]>(`${this.base}/daily-goals`,{params:{date}});}
   createDailyGoal(v:Partial<DailyGoal>){return this.http.post<DailyGoal>(`${this.base}/daily-goals`,v);}
