@@ -544,3 +544,30 @@
     max-height: calc(100vh - 20px) !important;
   }
 }
+
+/* =========================================================
+   QA — PLANNER MENSAL E MODAL RESPONSIVOS
+   ========================================================= */
+.monthly-title h1,
+.monthly-title p,
+.monthly-actions strong,
+.week-header > div,
+.notes-heading h2,
+.notes-heading small {
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
+}
+.monthly-title p { white-space:normal; line-height:1.4; }
+@media (max-width:900px) {
+  .monthly-title h1 { font-size:clamp(24px,6vw,32px); line-height:1.15; }
+  .monthly-title p { font-size:11px; }
+}
+@media (max-width:700px) {
+  .monthly-page { overflow:hidden; }
+  .monthly-heading { min-width:0; }
+  .monthly-title { min-width:0; }
+  .monthly-title p { max-width:100%; }
+  .modal-backdrop { align-items:flex-start!important; overflow-y:auto!important; padding:10px!important; box-sizing:border-box!important; }
+  .event-modal { width:min(620px,100%)!important; max-height:calc(100dvh - 20px)!important; margin:auto 0!important; overflow-y:auto!important; box-sizing:border-box!important; }
+}
