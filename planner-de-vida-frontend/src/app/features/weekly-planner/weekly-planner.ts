@@ -159,11 +159,11 @@ export class WeeklyPlanner {
       icon: event.icon || '📌',
       urgency: this.getUrgency(`event-${event.id}`),
       date: event.eventDate,
-      time: this.isUnscheduledEvent(event.id) ? undefined : this.formatTime(event.startTime),
+      time: event.startTime ? this.formatTime(event.startTime) : undefined,
       eventId: event.id,
       description: event.description ?? '',
-      startTime: event.startTime ?? '00:00',
-      endTime: event.endTime ?? '00:00',
+      startTime: event.startTime ?? undefined,
+      endTime: event.endTime ?? undefined,
       unscheduled: this.isUnscheduledEvent(event.id)
     }));
   }
@@ -217,7 +217,7 @@ export class WeeklyPlanner {
 
       this.api.createEvent({
         title: preset.title, description: preset.description, eventDate: date,
-        startTime: preset.startTime || '00:00', endTime: preset.endTime || '00:00',
+        startTime: preset.startTime || null, endTime: preset.endTime || null,
         icon: preset.icon, completed: false
       }).subscribe({
         next: created => { this.setUrgency(`event-${created.id}`, preset.urgency); this.setUnscheduled(created.id, true); this.endBoardDrag(); this.load(); },
@@ -368,8 +368,8 @@ export class WeeklyPlanner {
       title: item.title,
       description: item.description,
       eventDate: item.date,
-      startTime: item.startTime || '00:00',
-      endTime: item.endTime || '00:00',
+      startTime: item.startTime || null,
+      endTime: item.endTime || null,
       icon: item.icon || '📌',
       urgency: item.urgency || 'good',
       completed: false
@@ -437,8 +437,8 @@ export class WeeklyPlanner {
     this.savingEvent = true;
     const payload: Partial<PlannerEvent> = {
       title: this.eventForm.title.trim(), description: this.eventForm.description.trim(),
-      eventDate: this.eventForm.eventDate, startTime: this.eventForm.startTime || '00:00',
-      endTime: this.eventForm.endTime || '00:00', icon: this.eventForm.icon || '📌',
+      eventDate: this.eventForm.eventDate, startTime: this.eventForm.startTime || null,
+      endTime: this.eventForm.endTime || null, icon: this.eventForm.icon || '📌',
       completed: this.editingEvent?.completed ?? false
     };
     const request = this.editingEvent ? this.api.updateEvent(this.editingEvent.id, payload) : this.api.createEvent(payload);
@@ -490,7 +490,7 @@ export class WeeklyPlanner {
     });
   }
 
-  formatTime(value?: string) { return value?.slice(0, 5) ?? ''; }
+  formatTime(value?: string | null) { return value?.slice(0, 5) ?? ''; }
 
   urgencyLabel(value: Urgency) {
     return value === 'good' ? 'De boa' : value === 'attention' ? 'Precisa de atenção' : 'Não pode adiar';
