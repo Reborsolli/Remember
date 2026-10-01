@@ -300,3 +300,65 @@
   background: #4a302c !important;
   box-shadow: inset 0 0 0 1px #694640 !important;
 }
+/* =========================================================
+   MODO NOITE — NOTAS: acabamento igual ao restante do app
+   ========================================================= */
+:host-context(.dark-mode) .page {
+  background: transparent !important;
+}
+
+:host-context(.dark-mode) .folders-section,
+:host-context(.dark-mode) .folder-view {
+  background: #2d3431 !important;
+  border-color: #4b5751 !important;
+  color: #eef3f0 !important;
+}
+
+:host-context(.dark-mode) .folder-card,
+:host-context(.dark-mode) .note-card,
+:host-context(.dark-mode) .empty-note {
+  background: #343b38 !important;
+  border-color: #4d5953 !important;
+  color: #eef3f0 !important;
+  box-shadow: none !important;
+}
+
+:host-context(.dark-mode) .folder-card:hover,
+:host-context(.dark-mode) .note-card:hover {
+  background: #39423e !important;
+  border-color: #68aa8c !important;
+}
+
+:host-context(.dark-mode) .folder-info strong,
+:host-context(.dark-mode) .note-card h3,
+:host-context(.dark-mode) .empty-note strong,
+:host-context(.dark-mode) .section-title h2 {
+  color: #f0f4f2 !important;
+}
+
+:host-context(.dark-mode) .folder-info span,
+:host-context(.dark-mode) .note-card p,
+:host-context(.dark-mode) .heading p,
+:host-context(.dark-mode) .section-title small,
+:host-context(.dark-mode) .fixed-hint {
+  color: #aebbb5 !important;
+}
+
+:host-context(.dark-mode) .fixed-hint {
+  background: #303733 !important;
+  border-color: #46524d !important;
+}
+
+:host-context(.dark-mode) .folder-icon,
+:host-context(.dark-mode) .note-icon {
+  background: #e8f4ee !important;
+}
+
+:host-context(.dark-mode) .heading .secondary-button,
+:host-context(.dark-mode) .move-button,
+:host-context(.dark-mode) .delete-folder-view,
+:host-context(.dark-mode) .note-action {
+  background: #3b423f !important;
+  border-color: #59655f !important;
+  color: #dce6e1 !important;
+}
