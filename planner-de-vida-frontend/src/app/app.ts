@@ -21,6 +21,7 @@ export class App {
   mobileMenuOpen = false;
   sidebarCollapsed = false;
   isLoginPage = false;
+  showBackButton = false;
   dailyPhrase = '';
   private readonly dailyPhrases = [
     'Grandes sonhos começam com pequenos passos.',
@@ -39,9 +40,11 @@ export class App {
 
   constructor() {
     this.isLoginPage = this.router.url === '/login';
+    this.updateBackButton();
     this.dailyPhrase = this.getDailyPhrase();
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
       this.isLoginPage = this.router.url === '/login';
+      this.updateBackButton();
       if (!this.isLoginPage) this.preloadCareData();
     });
 
@@ -56,6 +59,18 @@ export class App {
       this.darkMode = window.localStorage.getItem('remember-dark-mode') === 'true';
       document.documentElement.classList.toggle('dark-mode', this.darkMode);
     }
+  }
+
+  private updateBackButton() {
+    this.showBackButton = !this.isLoginPage && this.router.url !== '/today';
+  }
+
+  goBack() {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+    this.router.navigateByUrl('/today');
   }
 
   private getDailyPhrase(): string {
