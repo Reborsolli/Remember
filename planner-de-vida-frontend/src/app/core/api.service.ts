@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, timeout, shareReplay } from 'rxjs';
+import { Observable, tap, timeout, shareReplay, catchError, throwError } from 'rxjs';
 
 export interface Dashboard {
   date: string;
@@ -96,6 +96,10 @@ export class ApiService {
     if (!this.medicationsCache$) {
       this.medicationsCache$ = this.http.get<Medication[]>(`${this.base}/medications`).pipe(
         timeout(10000),
+        catchError(error => {
+          this.medicationsCache$ = undefined;
+          return throwError(() => error);
+        }),
         shareReplay({ bufferSize: 1, refCount: true })
       );
     }
@@ -111,6 +115,10 @@ export class ApiService {
     if (!this.notesCache$) {
       this.notesCache$ = this.http.get<Note[]>(`${this.base}/notes`).pipe(
         timeout(10000),
+        catchError(error => {
+          this.notesCache$ = undefined;
+          return throwError(() => error);
+        }),
         shareReplay({ bufferSize: 1, refCount: true })
       );
     }
