@@ -6905,3 +6905,113 @@
     display: flex !important;
   }
 }
+
+
+/* =========================================================
+   CORREÇÃO DEFINITIVA — MEIA TELA / NOTEBOOK COM JANELA REDUZIDA
+   ========================================================= */
+@media (max-width: 1400px) {
+  .dashboard > .main-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 18px !important;
+  }
+
+  .dashboard > .main-layout > .agenda-column {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .dashboard > .main-layout > .dashboard-grid {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  .dashboard > .main-layout > .dashboard-grid > .column.middle,
+  .dashboard > .main-layout > .dashboard-grid > .column.right {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .dashboard > .main-layout > .dashboard-grid > .column.right {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  .dashboard > .main-layout > .dashboard-grid > .column.right > .habits {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .agenda-header {
+    align-items: flex-start !important;
+    flex-wrap: wrap !important;
+  }
+
+  .agenda-title-wrap {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .agenda-day-info {
+    flex: 1 1 180px !important;
+    min-width: 0 !important;
+  }
+
+  .agenda-header .add-event {
+    margin-left: auto !important;
+  }
+
+  .agenda-notes {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Quando o espaço disponível fica realmente estreito,
+   a cabeçalho da agenda também vira vertical para nunca sobrepor. */
+@media (max-width: 900px) {
+  .agenda-header {
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .agenda-title-wrap {
+    width: 100% !important;
+  }
+
+  .agenda-header .add-event {
+    align-self: stretch !important;
+    justify-content: center !important;
+    margin-left: 0 !important;
+  }
+
+  .agenda-calendar {
+    flex: 0 0 56px !important;
+    width: 56px !important;
+    height: 64px !important;
+  }
+
+  .agenda-header h1 {
+    font-size: 17px !important;
+    line-height: 1.15 !important;
+  }
+
+  .agenda-header p {
+    font-size: 10px !important;
+  }
+}
