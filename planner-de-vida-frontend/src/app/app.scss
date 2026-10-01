@@ -1835,3 +1835,93 @@ body {
     gap: 10px !important;
   }
 }
+
+
+/* =========================================================
+   QA FINAL — MENU RESPONSIVO
+   Fechado = ícones. Aberto = nomes completos.
+   O menu aberto sobrepõe o conteúdo em vez de esmagá-lo.
+   ========================================================= */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .sidebar {
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+    padding: 14px 7px !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+
+  .sidebar.mobile-open {
+    width: min(230px, 78vw) !important;
+    min-width: min(230px, 78vw) !important;
+    max-width: min(230px, 78vw) !important;
+    padding: 14px 10px !important;
+    overflow-x: hidden !important;
+    z-index: 1000 !important;
+    box-shadow: 12px 0 30px rgba(30,45,38,.16) !important;
+  }
+
+  .sidebar:not(.mobile-open) .brand-copy,
+  .sidebar:not(.mobile-open) .section-title,
+  .sidebar:not(.mobile-open) .nav-item span,
+  .sidebar:not(.mobile-open) .sidebar-action span,
+  .sidebar:not(.mobile-open) .sidebar-motivation-card {
+    display: none !important;
+  }
+
+  .sidebar.mobile-open .brand-copy {
+    display: flex !important;
+  }
+
+  .sidebar.mobile-open .section-title,
+  .sidebar.mobile-open .nav-item span,
+  .sidebar.mobile-open .sidebar-action span,
+  .sidebar.mobile-open .sidebar-motivation-card {
+    display: block !important;
+  }
+
+  .sidebar.mobile-open .nav-item,
+  .sidebar.mobile-open .sidebar-action {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    padding: 0 10px !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  .sidebar.mobile-open .nav-item span,
+  .sidebar.mobile-open .sidebar-action span {
+    white-space: nowrap !important;
+  }
+
+  .sidebar.mobile-open .sidebar-menu-button {
+    margin-left: auto !important;
+    margin-right: 0 !important;
+  }
+
+  /* O conteúdo permanece com a largura normal; o menu aberto fica por cima. */
+  .main-area,
+  .sidebar.mobile-open ~ .main-area,
+  .sidebar.sidebar-collapsed ~ .main-area {
+    margin-left: 72px !important;
+    width: calc(100% - 72px) !important;
+    max-width: calc(100% - 72px) !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .mobile-menu-overlay {
+    z-index: 900 !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .sidebar.mobile-open {
+    z-index: 1000 !important;
+  }
+
+  .mobile-menu-overlay {
+    z-index: 900 !important;
+  }
+}
