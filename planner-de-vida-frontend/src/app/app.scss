@@ -2007,3 +2007,75 @@ body {
     box-sizing: border-box !important;
   }
 }
+
+/* =========================================================
+   RESPONSIVIDADE GLOBAL — TODAS AS TELAS
+   Regras finais para evitar conteúdo espremido, overflow
+   horizontal acidental e cabeçalhos quebrados.
+   ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.app-shell,
+.main-area,
+.page-content {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.page-content {
+  width: 100% !important;
+  overflow-x: hidden;
+}
+
+@media (max-width: 1200px) {
+  .page-content {
+    padding-left: clamp(12px, 2vw, 24px) !important;
+    padding-right: clamp(12px, 2vw, 24px) !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .page-content {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  .topbar {
+    min-width: 0 !important;
+  }
+
+  .topbar .search-box,
+  .topbar input {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+/* Menu: nunca deixa o conteúdo da página ser esmagado. */
+@media (min-width: 701px) and (max-width: 1200px) {
+  .app-shell > .main-area {
+    margin-left: 72px !important;
+    width: calc(100% - 72px) !important;
+    max-width: calc(100% - 72px) !important;
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .app-shell > .main-area {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
