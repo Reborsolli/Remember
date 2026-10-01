@@ -102,7 +102,15 @@
         <label><span>Início</span><input type="time" [(ngModel)]="eventForm.startTime"></label>
         <label><span>Fim</span><input type="time" [(ngModel)]="eventForm.endTime"></label>
         <label><span>Importância do compromisso</span><select [(ngModel)]="eventForm.urgency"><option value="good">🟢 De boa</option><option value="attention">🟡 Precisa de atenção</option><option value="no-delay">🔴 Não pode adiar</option></select></label>
-        <label><span>Ícone</span><select [(ngModel)]="eventForm.icon"><option>📌</option><option>📚</option><option>💼</option><option>🏃</option><option>❤️</option><option>🏥</option><option>☕</option></select></label>
+        <label><span>Ícone</span><select [(ngModel)]="eventForm.icon">
+  <option value="📌">📌 Geral</option>
+  <option value="📚">📚 Estudos</option>
+  <option value="💼">💼 Trabalho</option>
+  <option value="🏃">🏃 Exercício</option>
+  <option value="❤️">❤️ Pessoal</option>
+  <option value="🏥">🏥 Saúde</option>
+  <option value="☕">☕ Pausa</option>
+</select></label>
       </div>
       <div class="modal-footer"><button type="button" (click)="closeEventModal()">Cancelar</button><button type="button" (click)="saveEvent()" [disabled]="savingEvent || !eventForm.title.trim() || !eventForm.eventDate">Salvar</button></div>
     </section>
