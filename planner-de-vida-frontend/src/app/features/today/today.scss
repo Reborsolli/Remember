@@ -8534,3 +8534,101 @@
 :host-context(.dark-mode) .preference-icon {
   background: #34433c;
 }
+/* =========================================================
+   MODO NOITE — HOME INTEIRA
+   ========================================================= */
+:host-context(.dark-mode) .dashboard {
+  color: #e7efeb !important;
+}
+
+:host-context(.dark-mode) .welcome {
+  background: #151b19 !important;
+  border-color: #303936 !important;
+  color: #e7efeb !important;
+}
+
+:host-context(.dark-mode) .greeting,
+:host-context(.dark-mode) .greeting-text,
+:host-context(.dark-mode) .welcome h1,
+:host-context(.dark-mode) .welcome h2 {
+  color: #eef5f1 !important;
+}
+
+:host-context(.dark-mode) .date,
+:host-context(.dark-mode) .quote,
+:host-context(.dark-mode) .welcome .day-summary {
+  color: #aebcb5 !important;
+}
+
+:host-context(.dark-mode) .panel,
+:host-context(.dark-mode) .agenda-panel,
+:host-context(.dark-mode) .agenda-top-cards,
+:host-context(.dark-mode) .weekly-board {
+  background: #222a27 !important;
+  border-color: #3c4842 !important;
+  color: #e7efeb !important;
+}
+
+:host-context(.dark-mode) .agenda-header {
+  background: #29322f !important;
+  border-color: #414d47 !important;
+}
+
+:host-context(.dark-mode) .agenda-header h1,
+:host-context(.dark-mode) .agenda-header p,
+:host-context(.dark-mode) .agenda-day-info,
+:host-context(.dark-mode) .agenda-eyebrow {
+  color: #eef5f1 !important;
+}
+
+:host-context(.dark-mode) .agenda-header p {
+  color: #aebcb5 !important;
+}
+
+:host-context(.dark-mode) .agenda-nav {
+  background: #343e39 !important;
+  border-color: #536059 !important;
+  color: #e5eee9 !important;
+}
+
+:host-context(.dark-mode) .add-event {
+  color: #fff !important;
+}
+
+:host-context(.dark-mode) .priorities-note,
+:host-context(.dark-mode) .recurring-agenda {
+  background: #29322f !important;
+  border-color: #46534c !important;
+}
+
+:host-context(.dark-mode) .priorities-note *,
+:host-context(.dark-mode) .recurring-agenda * {
+  color: #dce7e1;
+}
+
+:host-context(.dark-mode) .priority-add input {
+  background: #222a27 !important;
+  border-color: #59655f !important;
+  color: #eef3f0 !important;
+}
+
+:host-context(.dark-mode) .timeline {
+  color: #b7c4be !important;
+}
+
+:host-context(.dark-mode) .timeline .time-label,
+:host-context(.dark-mode) .timeline .hour-label {
+  color: #aebcb5 !important;
+}
+
+:host-context(.dark-mode) .timeline .event-card {
+  background: #29322f !important;
+  border-color: #4d5a53 !important;
+  color: #eef3f0 !important;
+}
+
+:host-context(.dark-mode) .weekly-head h2,
+:host-context(.dark-mode) .weekly-head p,
+:host-context(.dark-mode) .board-kicker {
+  color: #e7efeb !important;
+}
