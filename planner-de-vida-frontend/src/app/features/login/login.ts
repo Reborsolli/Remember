@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { finalize, timeout } from 'rxjs/operators';
 
 @Component({
   selector: 'app-login',
@@ -34,7 +35,12 @@ export class Login {
 
     this.loading = true;
 
-    this.api.login(this.email.trim(), this.password).subscribe({
+    this.api.login(this.email.trim(), this.password).pipe(
+      timeout(8000),
+      finalize(() => {
+        this.loading = false;
+      })
+    ).subscribe({
       next: result => {
         if (typeof window !== 'undefined') {
           window.localStorage.setItem('remember-auth', 'true');
@@ -42,12 +48,10 @@ export class Login {
           window.localStorage.setItem('remember-user-email', result.user.email);
           window.localStorage.setItem('remember-user-name', result.user.name);
         }
-        this.loading = false;
         this.router.navigateByUrl('/today');
       },
       error: error => {
         console.error('[LOGIN] Falha na autenticação:', error);
-        this.loading = false;
         const code = error?.error?.message;
         const message = error?.status === 401
           ? (code === 'USER_NOT_FOUND' ? 'Usuário não existe.' : 'Senha incorreta.')
