@@ -19,8 +19,9 @@ public class AuthService {
     public AuthService(UserService users) { this.users = users; }
 
     public LoginResult login(String email, String password) {
-        User user = users.authenticate(email, password);
-        if (user == null) return null;
+        UserService.AuthenticationResult result = users.authenticate(email, password);
+        if (result != UserService.AuthenticationResult.SUCCESS) return null;
+        User user = users.findByEmail(email);
         String token = UUID.randomUUID().toString();
         sessions.put(token, new Session(user.getId(), Instant.now().plus(TOKEN_TTL)));
         return new LoginResult(token, user.getId(), user.getName(), user.getEmail());
