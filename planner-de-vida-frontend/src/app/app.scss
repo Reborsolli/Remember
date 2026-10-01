@@ -1573,3 +1573,46 @@ body {
     max-width: 190px !important;
   }
 }
+
+
+/* =========================================================
+   MENU MOBILE — ÍCONES FECHADO / ÍCONES + NOMES ABERTO
+   O @max900px esconde os textos por especificidade. Quando o
+   painel mobile estiver aberto, todos os nomes devem reaparecer.
+   ========================================================= */
+@media (max-width: 700px) {
+  .sidebar.mobile-open .brand-copy,
+  .sidebar.mobile-open .section-title,
+  .sidebar.mobile-open .nav-item span,
+  .sidebar.mobile-open .settings-link span,
+  .sidebar.mobile-open .sidebar-action span,
+  .sidebar.mobile-open .sidebar-motivation-card {
+    display: block !important;
+  }
+
+  .sidebar.mobile-open .brand-copy {
+    display: flex !important;
+  }
+
+  .sidebar.mobile-open .section-title {
+    display: block !important;
+  }
+
+  .sidebar.mobile-open .nav-item,
+  .sidebar.mobile-open .sidebar-action {
+    justify-content: flex-start !important;
+    padding-left: 9px !important;
+    padding-right: 9px !important;
+    gap: 10px !important;
+  }
+
+  .sidebar.mobile-open .nav-item span,
+  .sidebar.mobile-open .sidebar-action span {
+    white-space: nowrap !important;
+  }
+
+  .sidebar.mobile-open .nav-item mat-icon,
+  .sidebar.mobile-open .sidebar-action mat-icon {
+    flex: 0 0 18px !important;
+  }
+}
