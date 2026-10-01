@@ -696,3 +696,151 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
     line-height: 1.35 !important;
   }
 }
+
+/* =========================================================
+   RESPONSIVIDADE FINAL — PLANNER SEMANAL
+   ========================================================= */
+.weekly-page {
+  width: 100% !important;
+  max-width: 1500px !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+}
+
+.weekly-heading,
+.weekly-heading > div,
+.week-actions,
+.weekly-board,
+.week-scroll-top,
+.week-board,
+.day-column,
+.magnet-card,
+.board-tools-row,
+.recurring-box {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.weekly-heading {
+  gap: 16px !important;
+}
+
+.week-board {
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.day-column {
+  min-width: 140px !important;
+}
+
+.magnet-card {
+  overflow: hidden !important;
+}
+
+.magnet-card strong,
+.magnet-card small,
+.recurring-magnet strong,
+.recurring-magnet small {
+  overflow-wrap: anywhere !important;
+}
+
+@media (max-width: 900px) {
+  .weekly-heading {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .week-actions {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+
+  .board-tools-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .recurring-head {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .recurring-head button {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .weekly-page {
+    padding-inline: 2px !important;
+  }
+
+  .weekly-heading h1 {
+    font-size: clamp(25px, 8vw, 34px) !important;
+  }
+
+  .weekly-heading p {
+    font-size: 11px !important;
+    line-height: 1.5 !important;
+  }
+
+  .week-actions {
+    display: grid !important;
+    grid-template-columns: 42px minmax(0, 1fr) 42px !important;
+    gap: 7px !important;
+  }
+
+  .week-actions span {
+    min-width: 0 !important;
+    text-align: center !important;
+    white-space: normal !important;
+  }
+
+  .week-board {
+    width: 100% !important;
+    overflow-x: auto !important;
+  }
+
+  .day-column {
+    min-width: 145px !important;
+  }
+
+  .board-tools-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .board-tool {
+    width: 100% !important;
+  }
+
+  .recurring-box {
+    padding: 14px !important;
+  }
+
+  .recurring-list {
+    grid-template-columns: 1fr !important;
+  }
+
+  .event-modal {
+    width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    overflow-y: auto !important;
+  }
+
+  .event-form {
+    grid-template-columns: 1fr !important;
+  }
+
+  .event-form label {
+    grid-column: auto !important;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap !important;
+  }
+
+  .modal-footer > * {
+    min-width: 0 !important;
+  }
+}
