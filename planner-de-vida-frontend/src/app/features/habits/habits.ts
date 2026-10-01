@@ -25,6 +25,7 @@ export class Habits {
   monthDays: MonthDay[] = [];
   todayDate = '';
   completionMap: Record<number, string[]> = {};
+  confirmDeleteHabit: HabitDay | null = null;
 
   @ViewChild('boardScroll') private boardScroll?: ElementRef<HTMLDivElement>;
 
@@ -197,24 +198,26 @@ export class Habits {
   }
 
   deleteHabit(habit: HabitDay) {
-    const confirmed = window.confirm(
-      `Excluir o hábito "${habit.name}"? As marcações desse hábito também serão excluídas.`
-    );
+    this.confirmDeleteHabit = habit;
+  }
 
-    if (!confirmed) return;
+  cancelDeleteHabit() {
+    this.confirmDeleteHabit = null;
+  }
+
+  confirmDeleteHabitItem() {
+    const habit = this.confirmDeleteHabit;
+    if (!habit) return;
 
     this.api.deleteHabit(habit.id).subscribe({
       next: () => {
-        this.items = this.items.filter(item => item.id !== habit.id);
-
-        const nextMap = { ...this.completionMap };
-        delete nextMap[habit.id];
-        this.completionMap = nextMap;
-
-        this.cdr.detectChanges();
+        this.confirmDeleteHabit = null;
+        /* Recarrega do backend para impedir qualquer "hábito fantasma" na grade. */
+        this.load();
       },
       error: error => {
         console.error('Erro ao excluir hábito:', error);
+        this.confirmDeleteHabit = null;
         this.error = 'Não foi possível excluir o hábito.';
       }
     });
