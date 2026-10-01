@@ -89,7 +89,10 @@
           <span class="note-label">♡ PRIORIDADES ♡</span>
           <div class="priority-lines">
             @for (p of data.priorities.slice(0, 3); track p.id) {
-              <span [class.completed]="p.completed">{{ p.title }}</span>
+              <div class="priority-item" [class.completed]="p.completed">
+                <span>{{ p.title }}</span>
+                <button type="button" class="priority-delete" (click)="deletePriority(p)" aria-label="Excluir prioridade">×</button>
+              </div>
             }
             @for (item of redActivitiesOfTheDay(); track item.id) {
               <button type="button" class="red-priority-line" (click)="item.eventId && openBoardItem(item)">
@@ -103,7 +106,7 @@
             @if (data.priorities.length < 3) {
               <div class="priority-add">
                 <input [(ngModel)]="newPriorityTitle" maxlength="80" placeholder="Nova prioridade..." (keyup.enter)="addPriority()">
-                <button type="button" (click)="addPriority()" [disabled]="!newPriorityTitle.trim()">Adicionar</button>
+                <button type="button" (click)="addPriority()" [disabled]="!newPriorityTitle.trim() || savingPriority">{{ savingPriority ? 'Salvando...' : 'Adicionar' }}</button>
               </div>
             }
           </div>
