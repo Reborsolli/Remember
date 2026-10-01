@@ -33,6 +33,7 @@ export class App {
 
     if (typeof window !== 'undefined'
       && window.localStorage.getItem('remember-auth') === 'true'
+      && !!window.localStorage.getItem('remember-auth-token')
       && !this.isLoginPage) {
       this.preloadCareData();
     }
