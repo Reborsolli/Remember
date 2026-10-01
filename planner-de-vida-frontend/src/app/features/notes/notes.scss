@@ -42,3 +42,17 @@
 .delete-modal-icon{background:#fff2ef!important;box-shadow:inset 0 0 0 1px #f3d8d2!important}.delete-kicker{color:#b66b61!important}.delete-confirm-modal h2{font-size:26px}.delete-confirm-modal strong{color:#33484a}.modal-delete{min-width:120px;height:42px;padding:0 16px;border:0;border-radius:11px;background:#b8665b;color:#fff;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(184,102,91,.18)}.modal-delete:hover{background:#a9574d}
 
 .voice-note-tools{display:flex;align-items:center;gap:8px;margin:12px 0 8px}.voice-button{width:100%;display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid #dce9e6;border-radius:13px;background:#f7fbfa;color:#38565a;text-align:left;cursor:pointer;transition:.18s ease}.voice-button:hover:not(:disabled){border-color:#78b89f;background:#f2faf6;transform:translateY(-1px)}.voice-button:disabled{opacity:.55;cursor:not-allowed}.voice-button.recording{border-color:#e2aaa2;background:#fff6f4}.voice-button-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#e8f7f1;font-size:17px}.voice-button.recording .voice-button-icon{background:#fde8e5}.voice-button strong,.voice-button small{display:block}.voice-button strong{font-size:11px}.voice-button small{margin-top:3px;color:#849592;font-size:9px}.recording-dot{width:8px;height:8px;border-radius:50%;background:#c8665b;box-shadow:0 0 0 5px rgba(200,102,91,.1);animation:voicePulse 1s infinite}@keyframes voicePulse{50%{transform:scale(.65);opacity:.55}}
+
+
+/* QA FINAL — notas clicáveis, edição/exclusão e leitura completa */
+.note-card { cursor:pointer; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.note-card:hover { transform:translateY(-2px); border-color:#a9d2c0; box-shadow:0 12px 26px rgba(55,113,94,.09); }
+.note-actions { display:flex; align-items:center; gap:5px; }
+.note-action { width:30px; height:30px; border:1px solid #dce9e5; border-radius:8px; background:#fff; color:#5b8174; cursor:pointer; font-size:14px; }
+.note-action.delete { color:#b8665b; border-color:#efdada; }
+.note-open-hint { display:block; margin-top:12px; color:#7b928b; font-size:9px; }
+@media (max-width:600px) {
+  .note-modal { width:100%; max-height:calc(100dvh - 28px); padding:22px 18px; }
+  .note-actions { flex-wrap:wrap; justify-content:flex-end; }
+  .note-card { min-width:0; }
+}
