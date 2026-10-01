@@ -102,6 +102,7 @@ export class Today {
   editingEvent: PlannerEvent | null = null;
   creatingRecurringMagnet = false;
   showUrgencyField = false;
+  newPriorityTitle = '';
   eventForm: EventForm = this.emptyEventForm();
 
   boardItems: BoardItem[] = [];
@@ -1041,7 +1042,7 @@ export class Today {
 
   openNewEvent(hour?: number) {
     this.creatingRecurringMagnet = false;
-    this.showUrgencyField = false;
+    this.showUrgencyField = true;
     const date = this.data?.date ?? this.api.isoToday();
     const start = `${String(hour ?? new Date().getHours()).padStart(2, '0')}:00`;
     this.editingEvent = null;
@@ -1059,7 +1060,7 @@ export class Today {
 
   openEvent(event: PlannerEvent, fromBoard = false) {
     this.creatingRecurringMagnet = false;
-    this.showUrgencyField = fromBoard;
+    this.showUrgencyField = true;
     this.editingEvent = event;
     this.eventForm = {
       title: event.title ?? '',
@@ -1234,6 +1235,31 @@ export class Today {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  addPriority() {
+    const title = this.newPriorityTitle.trim();
+    const date = this.data?.date ?? this.api.isoToday();
+    if (!title || (this.data?.priorities?.length ?? 0) >= 3) return;
+    this.api.createPriority({ title, priorityDate: date, completed: false }).subscribe({
+      next: priority => {
+        this.data = this.data ? { ...this.data, priorities: [...this.data.priorities, priority] } : this.data;
+        this.newPriorityTitle = '';
+        this.cdr.detectChanges();
+      },
+      error: error => {
+        console.error('Erro ao criar prioridade:', error);
+        this.error = 'Não foi possível adicionar a prioridade.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  eventMinuteOffset(event: PlannerEvent) {
+    const time = this.formatTime(event.startTime);
+    if (!time.includes(':')) return 0;
+    const minutes = Number(time.split(':')[1]) || 0;
+    return Math.round((minutes / 60) * 40);
   }
 
   eventsAtHour(hour: number) {
