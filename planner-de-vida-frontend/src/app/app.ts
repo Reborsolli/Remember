@@ -60,7 +60,13 @@ export class App {
   }
 
   logout() {
-    if (typeof window !== 'undefined') window.localStorage.removeItem('remember-auth');
+    this.api.logout().subscribe({ error: () => {} });
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem('remember-auth');
+      window.localStorage.removeItem('remember-auth-token');
+      window.localStorage.removeItem('remember-user-email');
+      window.localStorage.removeItem('remember-user-name');
+    }
     this.router.navigateByUrl('/login');
   }
 
