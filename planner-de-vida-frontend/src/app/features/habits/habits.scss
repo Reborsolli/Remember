@@ -971,3 +971,95 @@
   flex: 0 0 28px;
   margin: 0;
 }
+
+/* =========================================================
+   RESPONSIVIDADE FINAL — HÁBITOS
+   ========================================================= */
+.habits-page {
+  width: 100% !important;
+  max-width: 1180px !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+}
+
+.habits-hero {
+  min-width: 0 !important;
+}
+
+.habit-summary {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.habit-board {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.habit-tracker-shell {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.habit-tracker-scroll {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 900px) {
+  .habits-hero {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .habits-hero .primary-action {
+    width: 100% !important;
+  }
+
+  .habit-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .habits-page {
+    padding-inline: 2px !important;
+  }
+
+  .habit-summary {
+    grid-template-columns: 1fr !important;
+  }
+
+  .board-head {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  .habit-tracker-shell {
+    overflow: hidden !important;
+  }
+
+  .habit-labels {
+    min-width: 145px !important;
+  }
+
+  .habit-tracker-scroll {
+    overflow-x: auto !important;
+  }
+
+  .habit-tip {
+    text-align: center !important;
+    line-height: 1.5 !important;
+  }
+
+  .habit-form-modal {
+    width: min(100%, 520px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    overflow-y: auto !important;
+  }
+}
