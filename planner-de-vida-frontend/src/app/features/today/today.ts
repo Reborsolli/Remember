@@ -1254,7 +1254,7 @@ export class Today {
     return this.eventsAtHour(hour).length > 0;
   }
 
-  formatTime(t?: string) {
+  formatTime(t?: string | null) {
     return t?.slice(0, 5) ?? '';
   }
 
