@@ -21,11 +21,25 @@ export class App {
   mobileMenuOpen = false;
   sidebarCollapsed = false;
   isLoginPage = false;
+  dailyPhrase = '';
+  private readonly dailyPhrases = [
+    'Grandes sonhos começam com pequenos passos.',
+    'Um passo de cada vez também é progresso.',
+    'Você não precisa fazer tudo hoje.',
+    'Organizar o dia é abrir espaço para o que importa.',
+    'Feito é melhor que perfeito.',
+    'Pequenos avanços constroem grandes mudanças.',
+    'Seu ritmo também conta.',
+    'Hoje é um bom dia para recomeçar.',
+    'Respire, escolha uma coisa e comece.',
+    'Cuidar de você também faz parte da agenda.'
+  ];
 
   private router = inject(Router);
 
   constructor() {
     this.isLoginPage = this.router.url === '/login';
+    this.dailyPhrase = this.getDailyPhrase();
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
       this.isLoginPage = this.router.url === '/login';
       if (!this.isLoginPage) this.preloadCareData();
@@ -42,6 +56,12 @@ export class App {
       this.darkMode = window.localStorage.getItem('remember-dark-mode') === 'true';
       document.documentElement.classList.toggle('dark-mode', this.darkMode);
     }
+  }
+
+  private getDailyPhrase(): string {
+    const date = new Date();
+    const key = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+    return this.dailyPhrases[key % this.dailyPhrases.length];
   }
 
   private preloadCareData() {
