@@ -571,3 +571,13 @@
   .modal-backdrop { align-items:flex-start!important; overflow-y:auto!important; padding:10px!important; box-sizing:border-box!important; }
   .event-modal { width:min(620px,100%)!important; max-height:calc(100dvh - 20px)!important; margin:auto 0!important; overflow-y:auto!important; box-sizing:border-box!important; }
 }
+
+/* FINAL — cabeçalho mensal */
+@media (max-width:1100px){
+ .monthly-heading{min-height:0!important;padding:0 8px 10px!important;margin-bottom:12px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+ .monthly-title{width:100%!important;min-width:0!important}
+ .monthly-title h1{max-width:100%!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.15!important}
+ .monthly-title p{width:100%!important;max-width:720px!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.4!important}
+ .monthly-actions{position:static!important;right:auto!important;bottom:auto!important;transform:none!important;width:100%!important;justify-content:center!important;flex-wrap:nowrap!important;margin-top:10px!important;box-sizing:border-box!important}
+ .monthly-actions strong{min-width:0!important;white-space:nowrap!important}
+}
