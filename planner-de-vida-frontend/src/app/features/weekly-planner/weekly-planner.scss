@@ -505,3 +505,34 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
     min-width: 118px !important;
   }
 }
+
+/* =========================================================
+   QA — PLANNER SEMANAL E MODAL RESPONSIVOS
+   ========================================================= */
+.weekly-heading h1,
+.weekly-heading p,
+.week-actions span,
+.kicker,
+.weekly-page .day-header span,
+.weekly-page .day-header strong,
+.weekly-page .board-tool b,
+.weekly-page .board-tool small {
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
+}
+.weekly-heading p { max-width:100%; white-space:normal; }
+.weekly-page { min-width:0; overflow:hidden; }
+@media (max-width:900px) {
+  .weekly-heading h1 { font-size:clamp(24px,6vw,32px); line-height:1.15; }
+  .weekly-heading p { font-size:12px; line-height:1.4; }
+}
+@media (max-width:700px) {
+  .weekly-page { width:100%; padding-left:8px; padding-right:8px; box-sizing:border-box; }
+  .weekly-heading { min-width:0; }
+  .weekly-heading p { max-width:100%; }
+  .modal-backdrop { align-items:flex-start!important; overflow-y:auto!important; padding:10px!important; box-sizing:border-box!important; }
+  .event-modal { width:min(620px,100%)!important; max-height:calc(100dvh - 20px)!important; margin:auto 0!important; overflow-y:auto!important; box-sizing:border-box!important; }
+  .event-form { grid-template-columns:1fr!important; }
+  .event-form label:nth-child(1), .event-form label:nth-child(2) { grid-column:1!important; }
+}
