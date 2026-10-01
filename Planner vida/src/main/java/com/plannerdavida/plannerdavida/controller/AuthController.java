@@ -47,5 +47,9 @@ public class AuthController {
     public record LoginRequest(String email, String password) {}
 
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
-    private static class InvalidLoginException extends RuntimeException {}
+    private static class InvalidLoginException extends RuntimeException {
+        InvalidLoginException(String code) {
+            super(code);
+        }
+    }
 }
