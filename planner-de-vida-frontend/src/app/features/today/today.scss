@@ -7015,3 +7015,264 @@
     font-size: 10px !important;
   }
 }
+
+
+
+/* =========================================================
+   RESPONSIVIDADE GLOBAL DA AGENDA
+   ========================================================= */
+
+.dashboard,
+.main-layout,
+.agenda-column,
+.dashboard-grid,
+.column,
+.panel,
+.agenda-panel,
+.home-weekly-planner {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.welcome {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.welcome .greeting-text {
+  max-width: 100% !important;
+}
+
+.welcome .greeting-copy {
+  max-width: 100% !important;
+  overflow-wrap: anywhere !important;
+}
+
+@media (min-width: 1201px) {
+  .dashboard {
+    width: 100% !important;
+  }
+
+  .welcome .greeting-copy {
+    font-size: clamp(42px, 4vw, 64px) !important;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1200px) {
+  .dashboard {
+    width: 100% !important;
+  }
+
+  .welcome {
+    padding-left: clamp(18px, 3vw, 36px) !important;
+    padding-right: clamp(18px, 3vw, 36px) !important;
+  }
+
+  .welcome .greeting-text {
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+  }
+
+  .welcome .greeting-copy {
+    font-size: clamp(34px, 5vw, 50px) !important;
+    white-space: normal !important;
+    text-align: center !important;
+  }
+
+  .welcome .greeting-brain {
+    width: clamp(64px, 9vw, 96px) !important;
+    min-width: clamp(64px, 9vw, 96px) !important;
+    height: auto !important;
+  }
+
+  .welcome .mood-check {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+  }
+
+  .agenda-header,
+  .agenda-title-wrap,
+  .agenda-top-cards {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .agenda-title-wrap {
+    flex-wrap: wrap !important;
+  }
+
+  .agenda-day-info {
+    min-width: 0 !important;
+    flex: 1 1 180px !important;
+  }
+
+  .agenda-day-info h1 {
+    overflow-wrap: anywhere !important;
+  }
+
+  .agenda-top-cards {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .timeline {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+  }
+
+  .agenda-event {
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard {
+    width: 100% !important;
+    overflow-x: hidden !important;
+  }
+
+  .welcome {
+    width: 100% !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  .welcome .greeting-text {
+    width: 100% !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+  }
+
+  .welcome .greeting-copy {
+    font-size: clamp(30px, 9vw, 40px) !important;
+    white-space: normal !important;
+    text-align: center !important;
+  }
+
+  .welcome .greeting-brain {
+    width: clamp(58px, 18vw, 72px) !important;
+    min-width: clamp(58px, 18vw, 72px) !important;
+    height: auto !important;
+    flex-basis: auto !important;
+  }
+
+  .welcome .date {
+    max-width: 100% !important;
+    text-align: center !important;
+  }
+
+  .welcome .mood-check {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+  }
+
+  .agenda-header {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .agenda-title-wrap {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  .agenda-day-info {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .agenda-day-info h1 {
+    font-size: clamp(16px, 5vw, 21px) !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .agenda-day-info p {
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .agenda-top-cards {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+  }
+
+  .agenda-notes,
+  .recurring-agenda {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .timeline {
+    width: 100% !important;
+    overflow-x: hidden !important;
+  }
+
+  .time-row {
+    grid-template-columns: 48px minmax(0, 1fr) !important;
+  }
+
+  .event-list,
+  .agenda-event {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .agenda-event {
+    grid-template-columns: 14px 34px minmax(0, 1fr) auto 18px !important;
+  }
+
+  .event-copy {
+    min-width: 0 !important;
+  }
+
+  .event-copy strong,
+  .event-copy small {
+    overflow-wrap: anywhere !important;
+  }
+
+  .event-time {
+    white-space: nowrap !important;
+    font-size: 9px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .welcome .mood-check > span {
+    width: 100% !important;
+    text-align: center !important;
+    margin-right: 0 !important;
+  }
+
+  .welcome .mood-check button {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    font-size: 21px !important;
+  }
+
+  .agenda-day-nav {
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .agenda-calendar {
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    height: 58px !important;
+  }
+
+  .agenda-event {
+    grid-template-columns: 10px 30px minmax(0, 1fr) !important;
+    gap: 6px !important;
+  }
+
+  .agenda-event .event-time,
+  .agenda-event > mat-icon {
+    display: none !important;
+  }
+}
