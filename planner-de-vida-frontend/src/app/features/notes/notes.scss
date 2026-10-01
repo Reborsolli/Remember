@@ -148,3 +148,22 @@
     width: 100% !important;
   }
 }
+/* =========================================================
+   OCUPAR TODA A ÁREA DISPONÍVEL EM NOTEBOOK / MEIA TELA
+   ========================================================= */
+@media (min-width: 701px) and (max-width: 1700px) {
+  .page {
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .folders-section,
+  .folder-view {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+}
