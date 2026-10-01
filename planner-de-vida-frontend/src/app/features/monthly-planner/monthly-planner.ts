@@ -98,6 +98,12 @@ export class MonthlyPlanner {
     if (!this.loading) this.scrollTodayIntoView();
   }
 
+  goBack() {
+    if (typeof window !== 'undefined') {
+      window.history.back();
+    }
+  }
+
   load() {
     this.loading = true;
     this.error = '';
