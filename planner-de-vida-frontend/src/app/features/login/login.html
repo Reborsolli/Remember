@@ -48,9 +48,9 @@
           <div class="login-error">{{ error }}</div>
         }
 
-        <button class="login-button" type="submit">
-          Entrar
-          <span>→</span>
+        <button class="login-button" type="submit" [disabled]="loading">
+          {{ loading ? 'Entrando...' : 'Entrar' }}
+          <span>{{ loading ? '...' : '→' }}</span>
         </button>
       </form>
 
