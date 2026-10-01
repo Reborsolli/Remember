@@ -679,3 +679,138 @@
   .event-form{grid-template-columns:1fr!important}
   .event-form label.full-field{grid-column:auto!important}
 }
+
+/* =========================================================
+   RESPONSIVIDADE FINAL — AGENDA MENSAL
+   ========================================================= */
+.monthly-page {
+  width: 100% !important;
+  max-width: 1400px !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+}
+
+.monthly-heading,
+.monthly-title,
+.monthly-actions,
+.calendar-card,
+.calendar-grid,
+.calendar-day,
+.monthly-notes {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.calendar-grid {
+  overflow: hidden !important;
+}
+
+.calendar-day,
+.month-event,
+.event-info {
+  min-width: 0 !important;
+}
+
+.month-event strong {
+  overflow-wrap: anywhere !important;
+}
+
+@media (max-width: 900px) {
+  .monthly-heading {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+  }
+
+  .monthly-actions {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+
+  .monthly-add-row {
+    width: 100% !important;
+  }
+
+  .add-event-button {
+    width: 100% !important;
+  }
+
+  .calendar-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .monthly-page {
+    padding-inline: 2px !important;
+  }
+
+  .monthly-heading h1 {
+    font-size: clamp(24px, 8vw, 32px) !important;
+    line-height: 1.05 !important;
+  }
+
+  .monthly-heading p {
+    font-size: 11px !important;
+  }
+
+  .monthly-actions {
+    display: grid !important;
+    grid-template-columns: 40px minmax(0, 1fr) 40px !important;
+    gap: 6px !important;
+  }
+
+  .monthly-actions .today-button {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+  }
+
+  .monthly-actions strong {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    text-align: center !important;
+    min-width: 0 !important;
+  }
+
+  .calendar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .week-header {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .calendar-day {
+    min-height: 120px !important;
+    padding: 8px !important;
+  }
+
+  .monthly-notes textarea {
+    min-height: 150px !important;
+    width: 100% !important;
+  }
+
+  .event-modal {
+    width: 100% !important;
+    max-height: calc(100dvh - 16px) !important;
+    overflow-y: auto !important;
+  }
+
+  .event-form {
+    grid-template-columns: 1fr !important;
+  }
+
+  .event-form .full-field {
+    grid-column: auto !important;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .modal-footer > * {
+    min-width: 0 !important;
+  }
+}
