@@ -951,26 +951,23 @@
 
 /* =========================================================
    QA — alinhamento perfeito entre nomes e bolinhas
-   A coluna de nomes precisa usar exatamente a mesma altura
-   de linha + espaçamento vertical da grade de dias.
+   A grade de dias usa 28px por linha + 8px de espaçamento.
+   A coluna dos nomes usa exatamente a mesma estrutura.
    ========================================================= */
 .habit-labels {
-  display: grid;
-  grid-template-rows: 28px repeat(var(--habit-label-rows, 0), 28px);
-  row-gap: 8px;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
 }
 
 .habit-name-head {
   height: 28px;
+  flex: 0 0 28px;
 }
 
 .habit-tracker-name {
   height: 28px;
+  flex: 0 0 28px;
   margin: 0;
-}
-
-/* Mantém a área vazia alinhada quando não há hábitos. */
-.habit-labels:has(.habit-tracker-name) {
-  --habit-label-rows: var(--habit-rows, 0);
 }
