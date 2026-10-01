@@ -55,14 +55,30 @@ export class Medications implements OnInit {
     this.api.medications().subscribe({
       next: medications => {
         this.items = (medications ?? []).map(item => ({ ...item, taken: false }));
-        this.loading = false;
-        this.scheduleBrowserNotifications();
+        this.loadTakenToday();
       },
       error: error => {
         console.error('[MEDICATION] Erro ao carregar medicamentos:', error);
         this.items = [];
         this.loading = false;
         this.error = 'Não foi possível carregar seus medicamentos. Verifique se o backend está aberto.';
+      }
+    });
+  }
+
+  private loadTakenToday() {
+    this.api.medicationTaken(this.api.isoToday()).subscribe({
+      next: takenIds => {
+        const taken = new Set(takenIds);
+        this.items = this.items.map(item => ({ ...item, taken: taken.has(item.id) }));
+        this.loading = false;
+        this.scheduleBrowserNotifications();
+      },
+      error: error => {
+        console.error('[MEDICATION] Erro ao carregar doses tomadas:', error);
+        this.loading = false;
+        this.error = 'Não foi possível carregar o estado das doses de hoje.';
+        this.scheduleBrowserNotifications();
       }
     });
   }
@@ -124,6 +140,7 @@ export class Medications implements OnInit {
   toggle(item: MedicationDay) {
     const previous = item.taken; item.taken = !previous;
     this.api.toggleMedication(item.id).subscribe({
+      next: () => this.loadTakenToday(),
       error: e => { console.error(e); item.taken = previous; this.error = 'Não foi possível atualizar esta dose.'; }
     });
   }
