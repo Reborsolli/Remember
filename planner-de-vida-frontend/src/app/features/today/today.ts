@@ -230,7 +230,7 @@ export class Today {
   private loadScreenPreferences() {
     if (typeof window === 'undefined') return;
     try {
-      const saved = window.localStorage.getItem('planner-screen-preferences');
+      const saved = window.localStorage.getItem('planner-screen-preferences-v2');
       if (!saved) return;
       const parsed = JSON.parse(saved);
       this.screenPreferences = {
@@ -248,7 +248,7 @@ export class Today {
   private saveScreenPreferences() {
     if (typeof window === 'undefined') return;
     window.localStorage.setItem(
-      'planner-screen-preferences',
+      'planner-screen-preferences-v2',
       JSON.stringify(this.screenPreferences)
     );
   }
