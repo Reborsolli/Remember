@@ -2,7 +2,8 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { timeout } from 'rxjs/operators';
+import { catchError, finalize, timeout } from 'rxjs/operators';
+import { of } from 'rxjs';
 
 @Component({
   selector: 'app-login',
@@ -36,16 +37,27 @@ export class Login {
     this.loading = true;
 
     this.api.login(this.email.trim(), this.password).pipe(
-      timeout(8000)
+      timeout(8000),
+      catchError(error => of({
+        authenticated: false,
+        message: error?.error?.message || (error?.status === 401 ? 'INVALID_PASSWORD' : 'CONNECTION_ERROR')
+      })),
+      finalize(() => {
+        this.loading = false;
+      })
     ).subscribe({
       next: result => {
-        this.loading = false;
-
         if (!result.authenticated) {
           const message = result.message === 'USER_NOT_FOUND'
             ? 'Usuário não existe.'
-            : 'Senha incorreta.';
-          const type = result.message === 'USER_NOT_FOUND' ? 'user' : 'password';
+            : result.message === 'CONNECTION_ERROR'
+              ? 'Não foi possível conectar ao servidor.'
+              : 'Senha incorreta.';
+          const type = result.message === 'USER_NOT_FOUND'
+            ? 'user'
+            : result.message === 'CONNECTION_ERROR'
+              ? 'connection'
+              : 'password';
           this.showPopup(message, type);
           return;
         }
@@ -64,18 +76,10 @@ export class Login {
         this.router.navigateByUrl('/today');
       },
       error: error => {
-        this.loading = false;
-        console.error('[LOGIN] Falha na autenticação:', error);
-        const code = error?.error?.message;
-        const message = error?.status === 401
-          ? (code === 'USER_NOT_FOUND' ? 'Usuário não existe.' : 'Senha incorreta.')
-          : 'Não foi possível conectar ao servidor. Confira se o Spring Boot está aberto.';
-        const type = error?.status === 401
-          ? (code === 'USER_NOT_FOUND' ? 'user' : 'password')
-          : 'connection';
-        this.showPopup(message, type);
+        console.error('[LOGIN] Falha inesperada:', error);
+        this.showPopup('Não foi possível conectar ao servidor.', 'connection');
       }
-    });
+    });;
   }
 
   private showPopup(message: string, type: 'user' | 'password' | 'connection') { this.popupMessage = message; this.popupType = type; }
