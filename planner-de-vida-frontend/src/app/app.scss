@@ -1202,3 +1202,177 @@
     margin-top: 20px !important;
   }
 }
+
+
+
+/* =========================================================
+   RESPONSIVIDADE GLOBAL — FLUIDA
+   A interface se adapta à largura disponível, sem depender
+   de uma resolução específica.
+   ========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.app-shell,
+.main-area,
+.page-content {
+  max-width: 100%;
+}
+
+@media (min-width: 1201px) {
+  .sidebar {
+    width: 220px !important;
+    min-width: 220px !important;
+  }
+
+  .sidebar.sidebar-collapsed {
+    width: 72px !important;
+    min-width: 72px !important;
+  }
+
+  .main-area {
+    margin-left: 220px !important;
+    width: calc(100% - 220px) !important;
+  }
+
+  .sidebar.sidebar-collapsed + .main-area {
+    margin-left: 72px !important;
+    width: calc(100% - 72px) !important;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1200px) {
+  .sidebar {
+    width: 82px !important;
+    min-width: 82px !important;
+    padding: 14px 8px !important;
+  }
+
+  .sidebar .brand-copy,
+  .sidebar .section-title,
+  .sidebar .nav-item span,
+  .sidebar .settings-link span,
+  .sidebar .sidebar-action span,
+  .sidebar .sidebar-motivation-card {
+    display: none !important;
+  }
+
+  .sidebar .brand {
+    justify-content: center !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+
+  .sidebar .nav-item,
+  .sidebar .settings-link,
+  .sidebar .sidebar-action {
+    justify-content: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .main-area,
+  .sidebar.sidebar-collapsed + .main-area {
+    margin-left: 82px !important;
+    width: calc(100% - 82px) !important;
+  }
+
+  .topbar {
+    padding: 0 clamp(12px, 2.5vw, 28px) !important;
+  }
+
+  .page-content {
+    padding: clamp(14px, 2vw, 24px) clamp(10px, 2vw, 24px) 32px !important;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+  .main-area,
+  .sidebar.sidebar-collapsed + .main-area {
+    margin-left: 72px !important;
+    width: calc(100% - 72px) !important;
+  }
+
+  .page-content {
+    padding: 14px !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .main-area,
+  .sidebar.sidebar-collapsed + .main-area {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+
+  .page-content {
+    padding-left: clamp(8px, 3vw, 14px) !important;
+    padding-right: clamp(8px, 3vw, 14px) !important;
+  }
+}
+
+/* Elementos longos nunca estouram a viewport. */
+img,
+svg,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+@media (max-width: 700px) {
+  .topbar {
+    flex-wrap: nowrap !important;
+  }
+
+  .search-wrap {
+    min-width: 0 !important;
+  }
+
+  .search input {
+    min-width: 0 !important;
+  }
+
+  .profile {
+    flex: 0 0 auto !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar {
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+  }
+
+  .search {
+    gap: 5px !important;
+    padding-left: 9px !important;
+    padding-right: 9px !important;
+  }
+
+  .search input {
+    font-size: 11px !important;
+  }
+
+  .page-content {
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+  }
+}
