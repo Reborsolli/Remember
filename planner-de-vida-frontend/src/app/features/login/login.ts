@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
@@ -14,6 +14,7 @@ import { finalize, timeout } from 'rxjs/operators';
 export class Login {
   private router = inject(Router);
   private api = inject(ApiService);
+  private cdr = inject(ChangeDetectorRef);
   loading = false;
 
   email = '';
@@ -39,6 +40,7 @@ export class Login {
       timeout(8000),
       finalize(() => {
         this.loading = false;
+        this.cdr.detectChanges();
       })
     ).subscribe({
       next: result => {
@@ -65,6 +67,7 @@ export class Login {
           window.localStorage.setItem('remember-user-email', user.email);
           window.localStorage.setItem('remember-user-name', user.name);
         }
+        this.cdr.detectChanges();
         this.router.navigateByUrl('/today');
       },
       error: error => {
@@ -85,6 +88,11 @@ export class Login {
     });;;
   }
 
-  private showPopup(message: string, type: 'user' | 'password' | 'connection') { this.popupMessage = message; this.popupType = type; }
+  private showPopup(message: string, type: 'user' | 'password' | 'connection') {
+    this.popupMessage = message;
+    this.popupType = type;
+    this.loading = false;
+    this.cdr.detectChanges();
+  }
   closePopup() { this.popupMessage = ''; }
 }
