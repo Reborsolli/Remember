@@ -57,7 +57,14 @@
         </div>
         <div class="top-actions"><button class="icon-button"><mat-icon>notifications_none</mat-icon></button><div class="profile"><div class="avatar">A</div><span>Olá, Ana</span><mat-icon>expand_more</mat-icon></div></div>
       </header>
-      <section class="page-content"><router-outlet></router-outlet></section>
+      <section class="page-content">
+        @if (showBackButton) {
+          <button type="button" class="page-back-button" (click)="goBack()" aria-label="Voltar para a página anterior">
+            <mat-icon>arrow_back</mat-icon>
+          </button>
+        }
+        <router-outlet></router-outlet>
+      </section>
     </main>
   </div>
 }
