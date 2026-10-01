@@ -7421,3 +7421,71 @@
     min-width: 0 !important;
   }
 }
+
+
+/* =========================================================
+   AGENDA — CORREÇÃO FINAL DE TEXTO NA MEIA TELA
+   Evita que palavras sejam quebradas letra por letra.
+   ========================================================= */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .agenda-header {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+
+  .agenda-title-wrap {
+    width: auto !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .agenda-day-info {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .agenda-day-info h1,
+  .agenda-day-info p {
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    hyphens: none !important;
+  }
+
+  .agenda-day-info h1 {
+    font-size: clamp(15px, 2.2vw, 21px) !important;
+    line-height: 1.2 !important;
+  }
+
+  .agenda-day-info p {
+    font-size: clamp(9px, 1.2vw, 12px) !important;
+    line-height: 1.25 !important;
+  }
+
+  .agenda-header .add-event {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    align-self: center !important;
+    margin-left: 0 !important;
+  }
+
+  .agenda-top-cards {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 0.32fr) !important;
+    gap: 0 !important;
+    width: 100% !important;
+  }
+
+  .agenda-top-cards > * {
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .agenda-top-cards * {
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    hyphens: none !important;
+  }
+}
