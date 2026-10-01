@@ -497,3 +497,50 @@
 
 
 .monthly-add-row{display:flex;justify-content:flex-end;align-items:center;margin:12px 0 10px}.monthly-add-row .add-event-button{height:36px!important;border-radius:10px!important;white-space:nowrap;box-shadow:0 3px 10px rgba(50,100,75,.06)}.calendar-day.drag-over{background:#e8f7ef!important;box-shadow:inset 0 0 0 2px #69b892}.month-event[draggable="true"]{cursor:grab}.month-event[draggable="true"]:active{cursor:grabbing}@media(max-width:700px){.monthly-add-row{justify-content:stretch}.monthly-add-row .add-event-button{width:100%!important}}
+
+
+
+/* =========================================================
+   RESPONSIVIDADE FLUIDA DO CALENDÁRIO MENSAL
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .monthly-page,
+  .monthly-container,
+  .calendar,
+  .monthly-calendar {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .monthly-page {
+    padding-left: clamp(8px, 2vw, 16px) !important;
+    padding-right: clamp(8px, 2vw, 16px) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .calendar-grid,
+  .month-grid {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .calendar-day {
+    min-width: 0 !important;
+  }
+
+  .monthly-add-row {
+    width: 100% !important;
+  }
+
+  .monthly-add-row .add-event-button {
+    max-width: 100% !important;
+  }
+
+  .event-modal {
+    width: min(620px, calc(100vw - 20px)) !important;
+    max-height: calc(100vh - 20px) !important;
+  }
+}
