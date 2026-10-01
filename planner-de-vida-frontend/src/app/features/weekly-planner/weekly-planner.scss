@@ -536,3 +536,13 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
   .event-form { grid-template-columns:1fr!important; }
   .event-form label:nth-child(1), .event-form label:nth-child(2) { grid-column:1!important; }
 }
+
+/* FINAL — cabeçalho semanal */
+@media (max-width:1100px){
+ .weekly-heading{min-height:0!important;padding:0 8px 10px!important;margin-bottom:12px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+ .weekly-heading>div:first-child{width:100%!important;min-width:0!important}
+ .weekly-heading h1{max-width:100%!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.15!important}
+ .weekly-heading p{width:100%!important;max-width:760px!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.4!important}
+ .week-actions{position:static!important;right:auto!important;bottom:auto!important;transform:none!important;width:100%!important;justify-content:center!important;flex-wrap:nowrap!important;margin-top:10px!important;box-sizing:border-box!important}
+ .week-actions span{min-width:0!important;white-space:nowrap!important}
+}
