@@ -62,16 +62,19 @@ export class Login {
           return;
         }
 
-        if (!result.token || !result.user) {
+        if (!('token' in result) || !('user' in result) || !result.token || !result.user) {
           this.showPopup('Não foi possível concluir o login. Tente novamente.', 'connection');
           return;
         }
 
+        const token = result.token;
+        const user = result.user;
+
         if (typeof window !== 'undefined') {
           window.localStorage.setItem('remember-auth', 'true');
-          window.localStorage.setItem('remember-auth-token', result.token);
-          window.localStorage.setItem('remember-user-email', result.user.email);
-          window.localStorage.setItem('remember-user-name', result.user.name);
+          window.localStorage.setItem('remember-auth-token', token);
+          window.localStorage.setItem('remember-user-email', user.email);
+          window.localStorage.setItem('remember-user-name', user.name);
         }
         this.router.navigateByUrl('/today');
       },
