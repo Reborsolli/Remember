@@ -6787,3 +6787,28 @@
     grid-row: 3 !important;
   }
 }
+
+/* ORDEM FIXA DA HOME — Agenda diária sempre antes do Planner semanal,
+   independentemente da largura da janela. */
+.dashboard {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-auto-flow: row !important;
+}
+
+.dashboard > .welcome {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+}
+
+.dashboard > .main-layout {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+  width: 100% !important;
+}
+
+.dashboard > .home-weekly-planner {
+  grid-column: 1 / -1 !important;
+  grid-row: 3 !important;
+  width: 100% !important;
+}
