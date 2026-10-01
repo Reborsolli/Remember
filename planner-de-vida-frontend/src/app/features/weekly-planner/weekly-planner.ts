@@ -142,6 +142,40 @@ export class WeeklyPlanner {
     }
   }
 
+  /**
+   * Sempre deixa o dia de hoje visível quando o planner abre ou a janela muda
+   * de tamanho. Em telas estreitas a semana continua rolável, mas nunca abre
+   * "perdida" em outro dia.
+   */
+  private scrollTodayIntoView() {
+    if (typeof window === 'undefined') return;
+
+    requestAnimationFrame(() => {
+      const board = this.weekBoard?.nativeElement;
+      if (!board) return;
+
+      const today = board.querySelector<HTMLElement>('.today-column');
+      if (!today) return;
+
+      const maxScroll = Math.max(0, board.scrollWidth - board.clientWidth);
+      const target = Math.min(
+        maxScroll,
+        Math.max(0, today.offsetLeft - (board.clientWidth - today.offsetWidth) / 2)
+      );
+
+      board.scrollTo({ left: target, behavior: 'auto' });
+
+      if (this.weekScrollTop) {
+        this.weekScrollTop.nativeElement.scrollLeft = target;
+      }
+    });
+  }
+
+  @HostListener('window:resize')
+  onWindowResize() {
+    if (!this.loading) this.scrollTodayIntoView();
+  }
+
   changeWeek(days: number) {
     const d = new Date(`${this.weekStart}T12:00:00`);
     d.setDate(d.getDate() + days);
