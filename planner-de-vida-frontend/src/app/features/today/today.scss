@@ -6694,3 +6694,32 @@
 :host-context(.dark-mode) .medication-alarm-icon{background:#29483a}
 :host-context(.dark-mode) .medication-alarm-close{border-color:#53625b;background:#3d4541;color:#d5e0da}
 @media(max-width:700px){.medication-alarm{top:12px;right:12px;width:calc(100vw - 24px);box-sizing:border-box}.medication-alarm-actions{flex-direction:column}.medication-alarm-take{width:100%}}
+
+
+/* Ordem da tela inicial também no modo de meia tela/mobile. */
+@media (max-width: 700px) {
+  .dashboard.board-first {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard.board-first .home-weekly-planner {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+  }
+
+  .dashboard.board-first .main-layout {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+  }
+
+  .dashboard.weekly-first .main-layout {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+  }
+
+  .dashboard.weekly-first .home-weekly-planner {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+  }
+}
