@@ -6723,3 +6723,67 @@
     grid-row: 3 !important;
   }
 }
+
+
+/* ORDEM DA HOME — uma única regra final para impedir que o planner
+   apareça antes da agenda em telas estreitas. */
+@media (max-width: 700px) {
+  .dashboard {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-rows: auto !important;
+    width: 100% !important;
+  }
+
+  .dashboard > .welcome {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+
+  .dashboard.weekly-first .main-layout {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .dashboard.weekly-first .home-weekly-planner {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    width: 100% !important;
+  }
+
+  .dashboard.board-first .home-weekly-planner {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+  }
+
+  .dashboard.board-first .main-layout {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    display: block !important;
+    width: 100% !important;
+  }
+}
+
+/* Na tela grande, a ordem também é explícita. */
+@media (min-width: 701px) {
+  .dashboard.weekly-first .main-layout {
+    grid-row: 2 !important;
+  }
+
+  .dashboard.weekly-first .home-weekly-planner {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+  }
+
+  .dashboard.board-first .home-weekly-planner {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+  }
+
+  .dashboard.board-first .main-layout {
+    grid-row: 3 !important;
+  }
+}
