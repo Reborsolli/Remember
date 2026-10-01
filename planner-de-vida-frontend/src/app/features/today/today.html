@@ -54,15 +54,8 @@
     </div>
   }
 
-  @if (screenPreferences.weeklyPlanner) {
-    <section class="home-weekly-planner">
-      <app-weekly-planner></app-weekly-planner>
-    </section>
-  }
-
   <div class="main-layout">
     <div class="agenda-column">
-  @if (screenPreferences.agenda) {
   <section class="agenda-panel panel">
     <div class="agenda-header">
       <div class="agenda-title-wrap">
@@ -202,9 +195,6 @@
       }
     </div>
   </section>
-  }
-
-
     </div>
 
   <div class="dashboard-grid">
@@ -287,6 +277,14 @@
       }
     </div>
   </div>
+  </div>
+
+  @if (screenPreferences.weeklyPlanner) {
+    <section class="home-weekly-planner">
+      <app-weekly-planner></app-weekly-planner>
+    </section>
+  }
+
   </div>
 </div>
 }
