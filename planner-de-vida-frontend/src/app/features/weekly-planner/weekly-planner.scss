@@ -844,3 +844,82 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
     min-width: 0 !important;
   }
 }
+/* =========================================================
+   MODO NOITE — PLANNER SEMANAL
+   ========================================================= */
+:host-context(.dark-mode) .weekly-page {
+  color: #e7efeb !important;
+}
+
+:host-context(.dark-mode) .weekly-heading h1,
+:host-context(.dark-mode) .weekly-heading p {
+  color: #eef5f1 !important;
+}
+
+:host-context(.dark-mode) .weekly-heading p {
+  color: #aebbb5 !important;
+}
+
+:host-context(.dark-mode) .week-actions span {
+  color: #b9c5bf !important;
+}
+
+:host-context(.dark-mode) .week-nav {
+  background: #343e39 !important;
+  border-color: #536059 !important;
+  color: #eef5f1 !important;
+}
+
+:host-context(.dark-mode) .weekly-board {
+  background: #222a27 !important;
+  border-color: #414d47 !important;
+}
+
+:host-context(.dark-mode) .day-column {
+  background: #343b38 !important;
+  border-color: #4d5953 !important;
+}
+
+:host-context(.dark-mode) .day-header {
+  background: #3b433f !important;
+  color: #eef3f0 !important;
+  border-color: #505c56 !important;
+}
+
+:host-context(.dark-mode) .day-column.today-column {
+  border-color: #68b994 !important;
+}
+
+:host-context(.dark-mode) .day-column:nth-child(n) .day-header {
+  background: #3b433f !important;
+}
+
+:host-context(.dark-mode) .magnet-card,
+:host-context(.dark-mode) .recurring-magnet {
+  background: #2f3733 !important;
+  border-color: #505c56 !important;
+  color: #eef3f0 !important;
+  box-shadow: 0 3px 8px rgba(0,0,0,.16) !important;
+}
+
+:host-context(.dark-mode) .magnet-card strong,
+:host-context(.dark-mode) .recurring-magnet strong {
+  color: #eef3f0 !important;
+}
+
+:host-context(.dark-mode) .magnet-card small,
+:host-context(.dark-mode) .recurring-magnet small {
+  color: #aebbb5 !important;
+}
+
+:host-context(.dark-mode) .day-empty {
+  color: #aebbb5 !important;
+  border-color: #59655f !important;
+}
+
+:host-context(.dark-mode) .board-add,
+:host-context(.dark-mode) .recurring-add {
+  background: #303a35 !important;
+  border-color: #536059 !important;
+  color: #9ed0b5 !important;
+}
