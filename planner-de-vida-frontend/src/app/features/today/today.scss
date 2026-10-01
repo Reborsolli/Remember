@@ -8632,3 +8632,96 @@
 :host-context(.dark-mode) .board-kicker {
   color: #e7efeb !important;
 }
+
+/* =========================================================
+   MODO NOITE — HOME: REGRA GLOBAL FINAL
+   ========================================================= */
+html.dark-mode .dashboard,
+html.dark-mode .dashboard > .welcome {
+  background: #151b19 !important;
+  color: #e7efeb !important;
+}
+
+html.dark-mode .dashboard > .welcome {
+  border-color: #303936 !important;
+}
+
+html.dark-mode .dashboard .greeting,
+html.dark-mode .dashboard .greeting-text,
+html.dark-mode .dashboard .welcome h1,
+html.dark-mode .dashboard .welcome h2 {
+  color: #eef5f1 !important;
+}
+
+html.dark-mode .dashboard .date,
+html.dark-mode .dashboard .quote,
+html.dark-mode .dashboard .day-summary,
+html.dark-mode .dashboard .mood-check {
+  color: #aebcb5 !important;
+}
+
+html.dark-mode .dashboard .agenda-panel {
+  background: #202825 !important;
+  border-color: #3d4943 !important;
+}
+
+html.dark-mode .dashboard .agenda-header {
+  background: #29322f !important;
+  color: #eef5f1 !important;
+  border-color: #414d47 !important;
+}
+
+html.dark-mode .dashboard .agenda-header h1,
+html.dark-mode .dashboard .agenda-header p,
+html.dark-mode .dashboard .agenda-day-info,
+html.dark-mode .dashboard .agenda-eyebrow {
+  color: #eef5f1 !important;
+}
+
+html.dark-mode .dashboard .agenda-header p {
+  color: #aebcb5 !important;
+}
+
+html.dark-mode .dashboard .agenda-nav {
+  background: #343e39 !important;
+  border-color: #536059 !important;
+  color: #e5eee9 !important;
+}
+
+html.dark-mode .dashboard .priorities-note,
+html.dark-mode .dashboard .recurring-agenda {
+  background: #29322f !important;
+  border-color: #46534c !important;
+  color: #dce7e1 !important;
+}
+
+html.dark-mode .dashboard .priorities-note *,
+html.dark-mode .dashboard .recurring-agenda * {
+  color: #dce7e1 !important;
+}
+
+html.dark-mode .dashboard .priority-add input {
+  background: #222a27 !important;
+  border-color: #59655f !important;
+  color: #eef3f0 !important;
+}
+
+html.dark-mode .dashboard .priority-add input::placeholder {
+  color: #899991 !important;
+}
+
+html.dark-mode .dashboard .timeline {
+  background: #202825 !important;
+  color: #b7c4be !important;
+}
+
+html.dark-mode .dashboard .timeline .time-label,
+html.dark-mode .dashboard .timeline .hour-label {
+  color: #aebcb5 !important;
+}
+
+html.dark-mode .dashboard .timeline .event-card {
+  background: #29322f !important;
+  border-color: #4d5a53 !important;
+  color: #eef3f0 !important;
+}
