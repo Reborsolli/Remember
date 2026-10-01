@@ -1,6 +1,7 @@
 package com.plannerdavida.plannerdavida.controller;
 
 import com.plannerdavida.plannerdavida.service.AuthService;
+import com.plannerdavida.plannerdavida.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,9 +16,16 @@ public class AuthController {
 
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody LoginRequest request) {
-        var result = auth.login(request.email(), request.password());
-        if (result == null) throw new InvalidLoginException("INVALID_CREDENTIALS");
+        var attempt = auth.login(request.email(), request.password());
 
+        if (attempt.status() == UserService.AuthenticationResult.USER_NOT_FOUND) {
+            throw new InvalidLoginException("USER_NOT_FOUND");
+        }
+        if (attempt.status() != UserService.AuthenticationResult.SUCCESS) {
+            throw new InvalidLoginException("INVALID_PASSWORD");
+        }
+
+        var result = attempt.result();
         return Map.of(
             "authenticated", true,
             "token", result.token(),
