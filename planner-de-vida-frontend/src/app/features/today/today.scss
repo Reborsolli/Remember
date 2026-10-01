@@ -8256,3 +8256,77 @@
     gap: 10px !important;
   }
 }
+
+/* =========================================================
+   RESPONSIVIDADE REAL — NOTEBOOK / ZOOM DO NAVEGADOR
+   O viewport CSS pode ser maior que a largura física da captura
+   quando o Chrome está com zoom. Até 1700px mantemos a Home
+   em uma única coluna para nunca esconder os widgets à direita.
+   ========================================================= */
+@media (min-width: 701px) and (max-width: 1700px) {
+  .dashboard {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+
+  .dashboard > .main-layout,
+  .main-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    gap: 18px !important;
+  }
+
+  .main-layout > .agenda-column,
+  .main-layout > .dashboard-grid {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+
+  .main-layout > .agenda-column {
+    order: 1 !important;
+  }
+
+  .main-layout > .dashboard-grid {
+    order: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .main-layout > .dashboard-grid > .column {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+  }
+
+  .agenda-panel,
+  .agenda-header,
+  .agenda-top-cards,
+  .timeline {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+  }
+
+  .dashboard > .home-weekly-planner {
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
+
+/* Só em monitores realmente largos voltamos ao layout lado a lado. */
+@media (min-width: 1701px) {
+  .dashboard {
+    width: min(1600px, calc(100vw - 140px)) !important;
+    max-width: 1600px !important;
+    margin-inline: auto !important;
+  }
+}
