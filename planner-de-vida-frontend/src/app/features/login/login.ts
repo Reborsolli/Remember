@@ -19,12 +19,14 @@ export class Login {
   password = '';
   rememberMe = true;
   error = '';
+  popupMessage = '';
+  popupType: 'user' | 'password' | 'connection' = 'user';
 
   submit() {
     this.error = '';
 
     if (!this.email.trim() || !this.password.trim()) {
-      this.error = 'Preencha seu e-mail e sua senha.';
+      this.showPopup('Preencha seu e-mail e sua senha.', 'user');
       return;
     }
 
@@ -44,10 +46,12 @@ export class Login {
       error: error => {
         console.error('[LOGIN] Falha na autenticação:', error);
         this.loading = false;
-        this.error = error?.status === 401
-          ? 'E-mail ou senha incorretos.'
-          : 'Não foi possível conectar ao servidor. Confira se o Spring Boot está aberto.';
+        const message = error?.status === 401 ? 'Senha incorreta.' : 'Não foi possível conectar ao servidor. Confira se o Spring Boot está aberto.';
+        this.showPopup(message, error?.status === 401 ? 'password' : 'connection');
       }
     });
   }
+
+  private showPopup(message: string, type: 'user' | 'password' | 'connection') { this.popupMessage = message; this.popupType = type; }
+  closePopup() { this.popupMessage = ''; }
 }
