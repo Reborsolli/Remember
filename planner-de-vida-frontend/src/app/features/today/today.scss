@@ -7541,3 +7541,79 @@
     white-space: nowrap !important;
   }
 }
+
+/* =========================================================
+   QA RESPONSIVO — AGENDA, PRIORIDADES E MODAIS
+   ========================================================= */
+.priority-add {
+  display:flex;
+  gap:6px;
+  margin-top:8px;
+}
+.priority-add input {
+  flex:1 1 auto;
+  min-width:0;
+  height:30px;
+  box-sizing:border-box;
+  border:1px solid #e4dcd9;
+  border-radius:8px;
+  padding:0 9px;
+  background:#fff;
+  color:#4b5751;
+  font:inherit;
+  font-size:10px;
+}
+.priority-add button {
+  flex:0 0 auto;
+  border:0;
+  border-radius:8px;
+  padding:0 9px;
+  background:#4c9a77;
+  color:#fff;
+  font-size:10px;
+  cursor:pointer;
+}
+.priority-add button:disabled { opacity:.45; cursor:not-allowed; }
+
+@media (min-width:701px) and (max-width:1100px) {
+  .agenda-header { width:100%!important; box-sizing:border-box!important; }
+  .agenda-title-wrap { flex:1 1 auto!important; min-width:0!important; }
+  .agenda-day-info { min-width:0!important; flex:1 1 auto!important; }
+  .agenda-day-info p {
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    overflow-wrap:normal!important;
+    word-break:normal!important;
+    max-width:100%!important;
+  }
+  .agenda-top-cards { grid-template-columns:minmax(0,1fr) minmax(140px,.34fr)!important; }
+  .priority-add { flex-wrap:wrap; }
+  .priority-add input { min-width:120px; }
+}
+
+@media (max-width:700px) {
+  .modal-backdrop {
+    align-items:flex-start!important;
+    overflow-y:auto!important;
+    padding:10px!important;
+    box-sizing:border-box!important;
+  }
+  .event-modal {
+    width:min(620px,100%)!important;
+    max-height:calc(100dvh - 20px)!important;
+    margin:auto 0!important;
+    overflow-y:auto!important;
+  }
+  .event-form { grid-template-columns:1fr!important; }
+  .event-form label.full-field { grid-column:auto!important; }
+  .agenda-day-info p {
+    white-space:normal!important;
+    overflow:visible!important;
+    overflow-wrap:normal!important;
+    word-break:normal!important;
+    max-width:100%!important;
+  }
+  .priority-add { flex-direction:column; }
+  .priority-add button { min-height:30px; }
+}
