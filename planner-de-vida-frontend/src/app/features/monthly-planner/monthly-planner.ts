@@ -1,7 +1,7 @@
 import { Component, HostListener, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChangeDetectorRef } from '@angular/core';
-import { forkJoin } from 'rxjs';
+import { forkJoin, timeout } from 'rxjs';
 import { ApiService, PlannerEvent } from '../../core/api.service';
 
 interface CalendarDay {
@@ -76,7 +76,7 @@ export class MonthlyPlanner {
       new Date(this.cursor.getFullYear(), this.cursor.getMonth() + 1, 0)
     );
 
-    this.api.eventRange(start, end).subscribe({
+    this.api.eventRange(start, end).pipe(timeout(10000)).subscribe({
       next: events => {
         const rangeEvents = events ?? [];
 
@@ -95,7 +95,7 @@ export class MonthlyPlanner {
         const daysInMonth = new Date(year, month + 1, 0).getDate();
         const requests = Array.from({ length: daysInMonth }, (_, index) => {
           const date = this.api.localIsoDate(new Date(year, month, index + 1));
-          return this.api.events(date);
+          return this.api.events(date).pipe(timeout(10000));
         });
 
         forkJoin(requests).subscribe({
@@ -298,7 +298,7 @@ export class MonthlyPlanner {
       ? this.api.updateEvent(this.editingEvent.id, payload)
       : this.api.createEvent(payload);
 
-    request.subscribe({
+    request.pipe(timeout(10000)).subscribe({
       next: saved => {
         if (!this.editingEvent && this.eventForm.repeat !== 'none' && this.eventForm.repeatUntil) {
           this.createRepeatSeries(saved, this.eventForm.repeat, this.eventForm.repeatUntil);
