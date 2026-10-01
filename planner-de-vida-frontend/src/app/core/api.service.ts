@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, timeout } from 'rxjs';
+import { Observable, tap, timeout, shareReplay } from 'rxjs';
 
 export interface Dashboard {
   date: string;
@@ -29,6 +29,8 @@ export interface Reminder { id:number; title:string; reminderDate?:string; remin
 export class ApiService {
   private http = inject(HttpClient);
   private base = this.resolveBaseUrl();
+  private medicationsCache$?: Observable<Medication[]>;
+  private notesCache$?: Observable<Note[]>;
 
   private resolveBaseUrl(): string {
     if (typeof window === 'undefined') return 'http://localhost:8080/api';
@@ -91,18 +93,33 @@ export class ApiService {
   toggleHabit(id:number,date=this.isoToday()){return this.http.post(`${this.base}/habits/${id}/completion`,null,{params:{date}});}
 
   medications(): Observable<Medication[]> {
-    return this.http.get<Medication[]>(`${this.base}/medications`);
+    if (!this.medicationsCache$) {
+      this.medicationsCache$ = this.http.get<Medication[]>(`${this.base}/medications`).pipe(
+        timeout(10000),
+        shareReplay({ bufferSize: 1, refCount: true })
+      );
+    }
+    return this.medicationsCache$;
   }
-  createMedication(v:Partial<Medication>){return this.http.post<Medication>(`${this.base}/medications`,v).pipe(timeout(10000));}
-  updateMedication(id:number,v:Partial<Medication>){return this.http.put<Medication>(`${this.base}/medications/${id}`,v).pipe(timeout(10000));}
-  deleteMedication(id:number){return this.http.delete<void>(`${this.base}/medications/${id}`);}
+  private clearMedicationsCache() { this.medicationsCache$ = undefined; }
+  createMedication(v:Partial<Medication>){return this.http.post<Medication>(`${this.base}/medications`,v).pipe(timeout(10000), tap(() => this.clearMedicationsCache()));}
+  updateMedication(id:number,v:Partial<Medication>){return this.http.put<Medication>(`${this.base}/medications/${id}`,v).pipe(timeout(10000), tap(() => this.clearMedicationsCache()));}
+  deleteMedication(id:number){return this.http.delete<void>(`${this.base}/medications/${id}`).pipe(tap(() => this.clearMedicationsCache()));}
   toggleMedication(id:number,date=this.isoToday()){return this.http.post(`${this.base}/medications/${id}/taken`,null,{params:{date}});}
 
-  notes(){return this.http.get<Note[]>(`${this.base}/notes`);}
-  createNote(v:Partial<Note>){return this.http.post<Note>(`${this.base}/notes`,v);}
-  updateNote(id:number,v:Partial<Note>){return this.http.put<Note>(`${this.base}/notes/${id}`,v);}
-  deleteNote(id:number){return this.http.delete<void>(`${this.base}/notes/${id}`);}
-
+  notes(): Observable<Note[]> {
+    if (!this.notesCache$) {
+      this.notesCache$ = this.http.get<Note[]>(`${this.base}/notes`).pipe(
+        timeout(10000),
+        shareReplay({ bufferSize: 1, refCount: true })
+      );
+    }
+    return this.notesCache$;
+  }
+  private clearNotesCache() { this.notesCache$ = undefined; }
+  createNote(v:Partial<Note>){return this.http.post<Note>(`${this.base}/notes`,v).pipe(tap(() => this.clearNotesCache()));}
+  updateNote(id:number,v:Partial<Note>){return this.http.put<Note>(`${this.base}/notes/${id}`,v).pipe(tap(() => this.clearNotesCache()));}
+  deleteNote(id:number){return this.http.delete<void>(`${this.base}/notes/${id}`).pipe(tap(() => this.clearNotesCache()));}
   metrics(date=this.isoToday()){return this.http.get<MetricEntry[]>(`${this.base}/metrics`,{params:{date}});}
   createMetric(v:Partial<MetricEntry>){return this.http.post<MetricEntry>(`${this.base}/metrics`,v);}
 
