@@ -1,4 +1,4 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChangeDetectorRef } from '@angular/core';
 import { forkJoin, timeout } from 'rxjs';
@@ -34,6 +34,8 @@ export class MonthlyPlanner {
   api = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
 
+  @ViewChild('calendarGrid') private calendarGrid?: ElementRef<HTMLElement>;
+
   items: PlannerEvent[] = [];
   calendarDays: CalendarDay[] = [];
   monthLabel = '';
@@ -65,6 +67,37 @@ export class MonthlyPlanner {
     this.load();
   }
 
+  /**
+   * No mensal, mantém o dia de hoje visível quando a grade tiver rolagem
+   * horizontal (principalmente em telas pequenas).
+   */
+  private scrollTodayIntoView() {
+    if (typeof window === 'undefined') return;
+
+    requestAnimationFrame(() => {
+      const grid = this.calendarGrid?.nativeElement;
+      if (!grid) return;
+
+      const today = grid.querySelector<HTMLElement>('.calendar-day.today');
+      if (!today) return;
+
+      const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth);
+      if (maxScroll <= 0) return;
+
+      const target = Math.min(
+        maxScroll,
+        Math.max(0, today.offsetLeft - (grid.clientWidth - today.offsetWidth) / 2)
+      );
+
+      grid.scrollTo({ left: target, behavior: 'auto' });
+    });
+  }
+
+  @HostListener('window:resize')
+  onWindowResize() {
+    if (!this.loading) this.scrollTodayIntoView();
+  }
+
   load() {
     this.loading = true;
     this.error = '';
@@ -87,6 +120,7 @@ export class MonthlyPlanner {
           this.items = rangeEvents;
           this.loading = false;
           this.cdr.detectChanges();
+          this.scrollTodayIntoView();
           return;
         }
 
@@ -108,6 +142,7 @@ export class MonthlyPlanner {
               );
             this.loading = false;
             this.cdr.detectChanges();
+            this.scrollTodayIntoView();
           },
           error: err => {
             console.error('Erro ao sincronizar dias do calendário mensal:', err);
