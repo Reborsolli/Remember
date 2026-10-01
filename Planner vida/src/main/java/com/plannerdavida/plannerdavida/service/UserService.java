@@ -30,18 +30,20 @@ public class UserService {
         return user;
     }
 
-    public User authenticate(String email, String password) {
-        if (email == null || password == null) return null;
+    public AuthenticationResult authenticate(String email, String password) {
+        if (email == null || email.isBlank()) return AuthenticationResult.USER_NOT_FOUND;
+        if (password == null) return AuthenticationResult.INVALID_PASSWORD;
 
         User user = repository.findFirstByEmailIgnoreCase(email.trim()).orElse(null);
-        if (user == null) return null;
+        if (user == null) return AuthenticationResult.USER_NOT_FOUND;
 
-        if (user.getPasswordHash() == null || user.getPasswordHash().isBlank()) {
-            return null;
-        }
-
-        return verifyPassword(password, user.getPasswordHash()) ? user : null;
+        if (user.getPasswordHash() == null || user.getPasswordHash().isBlank()) return AuthenticationResult.INVALID_PASSWORD;
+        return verifyPassword(password, user.getPasswordHash()) ? AuthenticationResult.SUCCESS : AuthenticationResult.INVALID_PASSWORD;
     }
+
+    public enum AuthenticationResult { SUCCESS, USER_NOT_FOUND, INVALID_PASSWORD }
+
+    public User findByEmail(String email) { return repository.findFirstByEmailIgnoreCase(email.trim()).orElse(null); }
 
     private String hashPassword(String password) {
         try {
