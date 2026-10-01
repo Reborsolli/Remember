@@ -66,4 +66,7 @@
 
     <small class="login-footer">Ré•Member · Sua vida, organizada com mais leveza.</small>
   </section>
+@if (popupMessage) {
+  <div class="login-popup-backdrop" (click)="closePopup()"><div class="login-popup" role="alertdialog" (click)="$event.stopPropagation()"><div class="login-popup-icon">@if (popupType === 'user') { 👤 } @else if (popupType === 'password') { 🔒 } @else { ⚠️ }</div><h2>{{ popupMessage }}</h2><p>Confira os dados e tente novamente.</p><button type="button" class="popup-button" (click)="closePopup()">Entendi</button></div></div>
+}
 </main>
