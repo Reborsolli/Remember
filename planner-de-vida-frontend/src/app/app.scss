@@ -1376,3 +1376,147 @@ textarea {
     padding-right: 7px !important;
   }
 }
+
+
+/* =========================================================
+   RESPONSIVIDADE REAL — SHELL DA APLICAÇÃO
+   Corrige a quebra da meia-tela/notebook sem alterar o
+   comportamento da tela cheia ou do celular.
+   ========================================================= */
+
+html, body, app-root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+.app-shell,
+.main-area,
+.page-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  /* Nesta faixa o menu vira uma barra compacta de ícones.
+     O conteúdo ganha toda a largura restante. */
+  .sidebar {
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+    padding: 14px 7px !important;
+    overflow-x: hidden !important;
+  }
+
+  .main-area {
+    width: calc(100% - 72px) !important;
+    max-width: calc(100% - 72px) !important;
+    margin-left: 72px !important;
+    min-width: 0 !important;
+  }
+
+  .brand {
+    justify-content: center !important;
+    padding: 2px 0 18px !important;
+    width: 100% !important;
+  }
+
+  .brand-copy {
+    display: none !important;
+  }
+
+  .sidebar-menu-button {
+    margin: 0 auto !important;
+    width: 36px !important;
+    height: 36px !important;
+    flex-basis: 36px !important;
+  }
+
+  .section-title,
+  .nav-item span,
+  .settings-link span,
+  .sidebar-action span,
+  .sidebar-motivation-card {
+    display: none !important;
+  }
+
+  .nav-section {
+    margin-bottom: 10px !important;
+  }
+
+  .nav-item,
+  .settings-link,
+  .sidebar-action {
+    width: 100% !important;
+    min-height: 42px !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .nav-item mat-icon,
+  .settings-link mat-icon,
+  .sidebar-action mat-icon {
+    margin: 0 !important;
+  }
+
+  .sidebar-bottom-actions {
+    margin-top: auto !important;
+    padding-top: 8px !important;
+  }
+
+  .topbar {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 9px clamp(12px, 2vw, 24px) !important;
+    box-sizing: border-box !important;
+  }
+
+  .search-wrap {
+    min-width: 0 !important;
+    width: min(430px, 55vw) !important;
+  }
+
+  .page-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: clamp(14px, 2vw, 22px) !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Nada pode criar uma segunda largura fixa dentro do conteúdo. */
+  .page-content > * {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (min-width: 1101px) {
+  .main-area {
+    width: calc(100% - 210px);
+    max-width: calc(100% - 210px);
+    min-width: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .main-area {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .page-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+}
