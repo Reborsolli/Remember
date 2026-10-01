@@ -72,8 +72,16 @@ export class App {
   }
 
   toggleMobileMenu() {
-    this.mobileMenuOpen = !this.mobileMenuOpen;
+    // Em telas menores, o botão controla o menu lateral como uma gaveta.
+    // Em desktop largo, mantém o comportamento de recolher/expandir.
+    if (typeof window !== 'undefined' && window.innerWidth <= 1100) {
+      this.mobileMenuOpen = !this.mobileMenuOpen;
+      this.sidebarCollapsed = false;
+      return;
+    }
+
     this.sidebarCollapsed = !this.sidebarCollapsed;
+    this.mobileMenuOpen = false;
   }
 
   closeMobileMenu() {
