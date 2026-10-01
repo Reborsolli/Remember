@@ -51,9 +51,18 @@
       </div>
       <div class="notes-grid">
         @for (note of folderNotes; track trackNote(note)) {
-          <article class="note-card">
-            <div class="note-top"><span class="note-icon">📝</span><button type="button" class="move-button" (click)="moveNote(note)">Mover</button></div>
-            <h3>{{ note.title }}</h3><p>{{ note.content || 'Nota vazia.' }}</p>
+          <article class="note-card" (click)="openNote(note)" tabindex="0" role="button" (keyup.enter)="openNote(note)">
+            <div class="note-top">
+              <span class="note-icon">📝</span>
+              <div class="note-actions">
+                <button type="button" class="note-action" (click)="openNote(note); $event.stopPropagation()" aria-label="Editar nota">✎</button>
+                <button type="button" class="note-action delete" (click)="requestDeleteNote(note, $event)" aria-label="Excluir nota">🗑</button>
+                <button type="button" class="move-button" (click)="moveNote(note); $event.stopPropagation()">Mover</button>
+              </div>
+            </div>
+            <h3>{{ note.title }}</h3>
+            <p>{{ note.content || 'Nota vazia.' }}</p>
+            <small class="note-open-hint">Clique para abrir a nota inteira</small>
           </article>
         } @empty {
           <article class="empty-note"><div>📝</div><strong>Esta pasta está vazia</strong><span>Comece sua primeira nota aqui.</span><button type="button" (click)="add()">＋ Começar uma nota</button></article>
@@ -78,13 +87,29 @@
     </div>
   }
 
+  @if (confirmDeleteNote) {
+    <div class="modal-backdrop" (click)="cancelDeleteNote()">
+      <section class="note-modal delete-confirm-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <button type="button" class="modal-close" (click)="cancelDeleteNote()" aria-label="Fechar">×</button>
+        <div class="modal-icon delete-modal-icon">🗑️</div>
+        <span class="modal-kicker delete-kicker">EXCLUIR NOTA</span>
+        <h2>Excluir esta nota?</h2>
+        <p>“{{ confirmDeleteNote.title }}” será removida da sua lista de notas. Esta ação não pode ser desfeita.</p>
+        <div class="modal-actions">
+          <button type="button" class="modal-cancel" (click)="cancelDeleteNote()">Cancelar</button>
+          <button type="button" class="modal-delete" (click)="confirmDeleteNoteAction()">Excluir nota</button>
+        </div>
+      </section>
+    </div>
+  }
+
   @if (modal) {
     <div class="modal-backdrop" (click)="closeModal()">
       <section class="note-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
         <button type="button" class="modal-close" (click)="closeModal()" aria-label="Fechar">×</button>
         <div class="modal-icon">{{ modal === 'folder' ? '📁' : '📝' }}</div>
-        <span class="modal-kicker">{{ modal === 'folder' ? 'NOVA PASTA' : 'NOVA NOTA' }}</span>
-        <h2>{{ modal === 'folder' ? 'Criar uma pasta' : 'Começar uma nota' }}</h2>
+        <span class="modal-kicker">{{ modal === 'folder' ? 'NOVA PASTA' : (editingNote ? 'EDITAR NOTA' : 'NOVA NOTA') }}</span>
+        <h2>{{ modal === 'folder' ? 'Criar uma pasta' : (editingNote ? 'Abrir nota' : 'Começar uma nota') }}</h2>
         <p>{{ modal === 'folder' ? 'Dê um nome para organizar suas notas.' : 'Coloque suas ideias no papel e organize tudo dentro desta pasta.' }}</p>
         <label class="modal-label" for="note-title">{{ modal === 'folder' ? 'Nome da pasta' : 'Título da nota' }}</label>
         <input id="note-title" class="modal-input" type="text" [(ngModel)]="modalTitle" (keyup.enter)="saveModal()" [placeholder]="modal === 'folder' ? 'Ex.: Estudos, Trabalho, Pessoal...' : 'Ex.: Ideias para o projeto'" autofocus />
@@ -115,7 +140,7 @@
         }
         <div class="modal-actions">
           <button type="button" class="modal-cancel" (click)="closeModal()">Cancelar</button>
-          <button type="button" class="modal-save" [disabled]="!modalTitle.trim()" (click)="saveModal()">{{ modal === 'folder' ? 'Criar pasta' : 'Salvar nota' }}</button>
+          <button type="button" class="modal-save" [disabled]="!modalTitle.trim()" (click)="saveModal()">{{ modal === 'folder' ? 'Criar pasta' : (editingNote ? 'Salvar alterações' : 'Salvar nota') }}</button>
         </div>
       </section>
     </div>
