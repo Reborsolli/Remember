@@ -1757,3 +1757,81 @@ body {
     word-break:normal!important;
   }
 }
+
+
+/* =========================================================
+   QA FINAL — NOTEBOOK / MEIA TELA
+   O menu aberto vira uma camada sobre o conteúdo.
+   Assim ele mostra os nomes sem esmagar o planner.
+   Fechado = 72px de ícones.
+   ========================================================= */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .sidebar {
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+    padding: 14px 7px !important;
+    box-sizing: border-box !important;
+    z-index: 120 !important;
+  }
+
+  .sidebar:not(.mobile-open) {
+    box-shadow: none !important;
+  }
+
+  .sidebar.mobile-open {
+    width: min(220px, 78vw) !important;
+    min-width: min(220px, 78vw) !important;
+    max-width: min(220px, 78vw) !important;
+    padding: 16px 10px 14px !important;
+    box-shadow: 12px 0 30px rgba(30,45,38,.14) !important;
+  }
+
+  /* O conteúdo NÃO encolhe quando o menu abre. */
+  .main-area,
+  .sidebar.sidebar-collapsed ~ .main-area,
+  .sidebar.mobile-open ~ .main-area,
+  .sidebar:not(.mobile-open) ~ .main-area {
+    margin-left: 72px !important;
+    width: calc(100% - 72px) !important;
+    max-width: calc(100% - 72px) !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .sidebar.mobile-open ~ .main-area {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Mantém os nomes visíveis somente enquanto o painel está aberto. */
+  .sidebar:not(.mobile-open) .brand-copy,
+  .sidebar:not(.mobile-open) .section-title,
+  .sidebar:not(.mobile-open) .nav-item span,
+  .sidebar:not(.mobile-open) .settings-link span,
+  .sidebar:not(.mobile-open) .sidebar-action span,
+  .sidebar:not(.mobile-open) .sidebar-motivation-card {
+    display: none !important;
+  }
+
+  .sidebar.mobile-open .brand-copy {
+    display: flex !important;
+  }
+
+  .sidebar.mobile-open .section-title,
+  .sidebar.mobile-open .nav-item span,
+  .sidebar.mobile-open .settings-link span,
+  .sidebar.mobile-open .sidebar-action span,
+  .sidebar.mobile-open .sidebar-motivation-card {
+    display: block !important;
+  }
+
+  .sidebar.mobile-open .nav-item,
+  .sidebar.mobile-open .settings-link,
+  .sidebar.mobile-open .sidebar-action {
+    justify-content: flex-start !important;
+    padding-left: 9px !important;
+    padding-right: 9px !important;
+    gap: 10px !important;
+  }
+}
