@@ -7617,3 +7617,28 @@
   .priority-add { flex-direction:column; }
   .priority-add button { min-height:30px; }
 }
+
+
+/* QA FINAL — prioridades e modal de compromisso */
+.priority-item { display:flex; align-items:center; gap:6px; min-width:0; border-bottom:1px solid #e9e0dd; padding-bottom:4px; }
+.priority-item > span { flex:1 1 auto; min-width:0; border:0!important; padding:0!important; white-space:normal!important; overflow-wrap:anywhere!important; }
+.priority-delete { flex:0 0 22px; width:22px; height:22px; border:1px solid #eadbd7; border-radius:7px; background:#fff; color:#b8665b; cursor:pointer; font-size:14px; line-height:1; }
+.priority-add { align-items:center; }
+.priority-add input { min-width:0!important; }
+.event-list { min-height:40px; }
+.agenda-event { box-sizing:border-box; }
+.modal-backdrop { z-index:10000 !important; padding:clamp(10px,3vw,24px) !important; overflow-y:auto !important; }
+.event-modal { position:relative; z-index:10001; width:min(560px, calc(100vw - 20px)) !important; max-height:calc(100dvh - 20px) !important; overflow-y:auto !important; box-sizing:border-box; margin:auto; }
+@media(max-width:700px){
+  .modal-backdrop { align-items:flex-start !important; }
+  .event-modal { width:min(560px,100%) !important; max-height:calc(100dvh - 20px) !important; margin:0 auto !important; border-radius:18px; }
+  .modal-head { padding:18px 18px 14px !important; }
+  .event-form { grid-template-columns:1fr !important; padding:16px 18px 6px !important; }
+  .field.full { grid-column:auto !important; }
+  .modal-footer { padding:12px 18px 18px !important; flex-wrap:wrap; }
+  .modal-footer > * { min-width:0; }
+}
+@media(max-width:420px){
+  .modal-backdrop { padding:7px !important; }
+  .event-modal { width:100% !important; max-height:calc(100dvh - 14px) !important; }
+}
