@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ApiService } from '../../core/api.service';
 
 @Component({
   selector: 'app-login',
@@ -11,6 +12,8 @@ import { Router } from '@angular/router';
 })
 export class Login {
   private router = inject(Router);
+  private api = inject(ApiService);
+  loading = false;
 
   email = '';
   password = '';
@@ -25,13 +28,26 @@ export class Login {
       return;
     }
 
-    // A autenticação real do backend será ligada nesta etapa.
-    // Por enquanto, mantém a sessão local para a navegação do protótipo.
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem('remember-auth', 'true');
-      window.localStorage.setItem('remember-user-email', this.email.trim());
-    }
+    this.loading = true;
 
-    this.router.navigateByUrl('/today');
+    this.api.login(this.email.trim(), this.password).subscribe({
+      next: result => {
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem('remember-auth', 'true');
+          window.localStorage.setItem('remember-auth-token', result.token);
+          window.localStorage.setItem('remember-user-email', result.user.email);
+          window.localStorage.setItem('remember-user-name', result.user.name);
+        }
+        this.loading = false;
+        this.router.navigateByUrl('/today');
+      },
+      error: error => {
+        console.error('[LOGIN] Falha na autenticação:', error);
+        this.loading = false;
+        this.error = error?.status === 401
+          ? 'E-mail ou senha incorretos.'
+          : 'Não foi possível conectar ao servidor. Confira se o Spring Boot está aberto.';
+      }
+    });
   }
 }
