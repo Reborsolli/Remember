@@ -100,6 +100,12 @@
             @if (data.priorities.length === 0 && redActivitiesOfTheDay().length === 0) {
               <span>Defina até 3 prioridades para hoje.</span>
             }
+            @if (data.priorities.length < 3) {
+              <div class="priority-add">
+                <input [(ngModel)]="newPriorityTitle" maxlength="80" placeholder="Nova prioridade..." (keyup.enter)="addPriority()">
+                <button type="button" (click)="addPriority()" [disabled]="!newPriorityTitle.trim()">Adicionar</button>
+              </div>
+            }
           </div>
         </div>
       </div>
@@ -162,6 +168,7 @@
               @for (item of eventsAtHour(hour); track item.id) {
                 <button
                   class="agenda-event"
+                  [style.margin-top.px]="eventMinuteOffset(item)"
                   type="button"
                   draggable="true"
                   (dragstart)="dragAgendaEvent(item, $event)"
@@ -365,8 +372,8 @@
         <label class="field"><span>Dia</span><input type="date" [(ngModel)]="eventForm.eventDate"></label>
         <label class="field"><span>Horário de início (opcional)</span><input type="time" [(ngModel)]="eventForm.startTime"></label>
         <label class="field"><span>Horário de fim (opcional)</span><input type="time" [(ngModel)]="eventForm.endTime"></label>
-        @if (showUrgencyField) { <label class="field"><span>Status</span><select [(ngModel)]="eventForm.urgency"><option value="good">🟢 De boa</option><option value="attention">🟡 Precisa de atenção</option><option value="no-delay">🔴 Não pode adiar</option></select></label>
-        } <label class="field"><span>Ícone</span><select [(ngModel)]="eventForm.icon"><option value="📌">📌 Geral</option><option value="📚">📚 Estudos</option><option value="💼">💼 Trabalho</option><option value="🏃">🏃 Exercício</option><option value="❤️">❤️ Pessoal</option><option value="🏥">🏥 Saúde</option><option value="☕">☕ Pausa</option></select></label>
+        <label class="field"><span>Importância do compromisso</span><select [(ngModel)]="eventForm.urgency"><option value="good">🟢 De boa</option><option value="attention">🟡 Precisa de atenção</option><option value="no-delay">🔴 Não pode adiar</option></select></label>
+        <label class="field"><span>Ícone</span><select [(ngModel)]="eventForm.icon"><option value="📌">📌 Geral</option><option value="📚">📚 Estudos</option><option value="💼">💼 Trabalho</option><option value="🏃">🏃 Exercício</option><option value="❤️">❤️ Pessoal</option><option value="🏥">🏥 Saúde</option><option value="☕">☕ Pausa</option></select></label>
       </div>
 
       <div class="modal-footer">
