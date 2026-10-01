@@ -592,6 +592,7 @@ export class Today {
       startTime: deleted.event.startTime || null,
       endTime: deleted.event.endTime || null,
       icon: deleted.event.icon ?? '📌',
+      urgency: deleted.urgency,
       completed: deleted.event.completed
     }).subscribe({
       next: (restored: PlannerEvent) => {
