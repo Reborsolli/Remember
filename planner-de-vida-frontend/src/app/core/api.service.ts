@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, timeout, shareReplay, catchError, throwError } from 'rxjs';
+import { Observable, tap, timeout, shareReplay, catchError, throwError, map } from 'rxjs';
 
 export interface Dashboard {
   date: string;
@@ -13,7 +13,7 @@ export interface Dashboard {
   metrics: MetricEntry[];
   reminders: Reminder[];
 }
-export interface PlannerEvent { id:number; title:string; description?:string; eventDate:string; startTime?:string; endTime?:string; icon?:string; urgency?:'good'|'attention'|'no-delay'; completed:boolean; }
+export interface PlannerEvent { id:number; title:string; description?:string; eventDate:string; startTime?:string | null; endTime?:string | null; icon?:string; urgency?:'good'|'attention'|'no-delay'; completed:boolean; }
 export interface Priority { id:number; title:string; priorityDate:string; completed:boolean; }
 export interface DailyGoal { id:number; title:string; goalDate:string; completed:boolean; }
 export interface Habit { id:number; name:string; description?:string; active:boolean; }
@@ -109,6 +109,12 @@ export class ApiService {
   createMedication(v:Partial<Medication>){return this.http.post<Medication>(`${this.base}/medications`,v).pipe(timeout(10000), tap(() => this.clearMedicationsCache()));}
   updateMedication(id:number,v:Partial<Medication>){return this.http.put<Medication>(`${this.base}/medications/${id}`,v).pipe(timeout(10000), tap(() => this.clearMedicationsCache()));}
   deleteMedication(id:number){return this.http.delete<void>(`${this.base}/medications/${id}`).pipe(tap(() => this.clearMedicationsCache()));}
+  medicationTaken(date=this.isoToday()): Observable<number[]> {
+    return this.http.get<{ medication: { id: number } }[]>(`${this.base}/medications/taken`, { params: { date } }).pipe(
+      timeout(10000),
+      map(items => (items ?? []).map(item => item.medication?.id).filter((id): id is number => Number.isFinite(id)))
+    );
+  }
   toggleMedication(id:number,date=this.isoToday()){return this.http.post(`${this.base}/medications/${id}/taken`,null,{params:{date}});}
 
   notes(): Observable<Note[]> {
