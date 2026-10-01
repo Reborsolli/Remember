@@ -16,7 +16,7 @@ public class AuthController {
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody LoginRequest request) {
         var result = auth.login(request.email(), request.password());
-        if (result == null) throw new InvalidLoginException();
+        if (result == null) throw new InvalidLoginException("INVALID_CREDENTIALS");
 
         return Map.of(
             "authenticated", true,
