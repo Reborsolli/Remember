@@ -38,6 +38,16 @@ export class ApiService {
     return host === 'localhost' || host === '127.0.0.1' ? 'http://localhost:8080/api' : '/api';
   }
 
+  login(email: string, password: string) {
+    return this.http.post<{authenticated:boolean; token:string; user:{id:number; name:string; email:string}}>(
+      `${this.base}/auth/login`, { email, password }
+    );
+  }
+
+  logout() {
+    return this.http.post<void>(`${this.base}/auth/logout`, {});
+  }
+
   today(date = this.isoToday()): Observable<Dashboard> {
     return this.http.get<Dashboard>(`${this.base}/dashboard/today`, { params: { date }});
   }
