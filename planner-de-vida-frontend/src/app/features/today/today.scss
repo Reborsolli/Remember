@@ -6812,3 +6812,96 @@
   grid-row: 3 !important;
   width: 100% !important;
 }
+
+
+/* =========================================================
+   RESPONSIVO FINAL — AGENDA PRIMEIRO SEM SOBREPOSIÇÃO
+   ========================================================= */
+
+/*
+ * A partir deste ponto a tela deixa de tentar colocar a agenda
+ * e os cartões laterais na mesma linha quando a janela fica
+ * estreita. A ordem passa a ser:
+ * 1. Agenda diária
+ * 2. Medicamentos
+ * 3. Hábitos
+ * 4. Planner semanal
+ */
+@media (max-width: 1200px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .dashboard > .main-layout {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .dashboard > .main-layout > .agenda-column {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .dashboard > .main-layout > .dashboard-grid {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  .dashboard > .main-layout > .dashboard-grid > .column.middle,
+  .dashboard > .main-layout > .dashboard-grid > .column.right {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .dashboard > .main-layout > .dashboard-grid > .column.right {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  .dashboard > .main-layout > .dashboard-grid > .column.right > .habits {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard > .main-layout {
+    display: block !important;
+  }
+
+  .dashboard > .main-layout > .agenda-column,
+  .dashboard > .main-layout > .dashboard-grid {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .dashboard > .main-layout > .dashboard-grid {
+    margin-top: 16px !important;
+  }
+
+  .dashboard > .main-layout > .dashboard-grid > .column {
+    display: flex !important;
+    width: 100% !important;
+    margin: 0 0 16px !important;
+  }
+
+  .dashboard > .main-layout > .dashboard-grid > .column.right {
+    display: flex !important;
+  }
+}
