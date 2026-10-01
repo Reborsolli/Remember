@@ -6,9 +6,9 @@
       <p>Organize sua semana visualmente. Arraste os ímãs ou clique em um ímã e depois no dia.</p>
     </div>
     <div class="week-actions">
-      <button type="button" (click)="changeWeek(-1)" aria-label="Dias anteriores">‹</button>
+      <button type="button" (click)="changeWeek(-7)" aria-label="Dias anteriores">‹</button>
       <span>{{ weekLabel() }}</span>
-      <button type="button" (click)="changeWeek(1)" aria-label="Próximos dias">›</button>
+      <button type="button" (click)="changeWeek(7)" aria-label="Próximos dias">›</button>
     </div>
   </header>
 
