@@ -89,6 +89,7 @@ export class WeeklyPlanner {
   creatingRecurringMagnet = false;
   showUrgencyField = false;
   eventForm: EventForm = this.emptyEventForm();
+  private userChangedWeek = false;
 
   recurringMagnets: RecurringMagnet[] = [
     { id: 'limpar-sala', title: 'Limpar sala', icon: '🧹', description: 'Tarefa recorrente', urgency: 'good' },
@@ -177,6 +178,7 @@ export class WeeklyPlanner {
   }
 
   changeWeek(days: number) {
+    this.userChangedWeek = true;
     const d = new Date(`${this.weekStart}T12:00:00`);
     d.setDate(d.getDate() + days);
     this.weekStart = this.api.localIsoDate(d);
@@ -207,6 +209,12 @@ export class WeeklyPlanner {
   }
 
   load() {
+    const currentWeekStart = this.startOfWeek(this.api.isoToday());
+    if (!this.userChangedWeek && this.weekStart !== currentWeekStart) {
+      this.weekStart = currentWeekStart;
+      this.buildWeekDays();
+    }
+
     this.loading = true;
     this.error = '';
     const start = this.weekDays[0]?.date ?? this.weekStart;
