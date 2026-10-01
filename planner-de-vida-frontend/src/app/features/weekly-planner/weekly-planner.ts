@@ -358,13 +358,36 @@ export class WeeklyPlanner {
     if (!item?.eventId) return;
     const original = this.events.find(x => x.id === item.eventId);
     if (!original) return;
+    const previousDate = item.date;
+    item.date = date;
+    this.buildBoardItems(this.events);
+    this.cdr.detectChanges();
+
     this.api.updateEvent(item.eventId, {
-      title: original.title, description: original.description ?? '', eventDate: date,
-      startTime: original.startTime, endTime: original.endTime,
-      icon: original.icon ?? '📌', completed: original.completed
+      title: original.title,
+      description: original.description ?? '',
+      eventDate: date,
+      startTime: original.startTime,
+      endTime: original.endTime,
+      icon: original.icon ?? '📌',
+      urgency: original.urgency ?? item.urgency,
+      completed: original.completed
     }).subscribe({
-      next: () => { this.cancelMagnetPlacement(); this.load(); },
-      error: e => { console.error(e); this.error = 'Não foi possível mover o ímã.'; this.cancelMagnetPlacement(); this.cdr.detectChanges(); }
+      next: updated => {
+        const index = this.events.findIndex(x => x.id === updated.id);
+        if (index >= 0) this.events[index] = updated;
+        this.buildBoardItems(this.events);
+        this.cancelMagnetPlacement();
+        this.cdr.detectChanges();
+      },
+      error: e => {
+        console.error(e);
+        item.date = previousDate;
+        this.buildBoardItems(this.events);
+        this.error = 'Não foi possível mover o ímã.';
+        this.cancelMagnetPlacement();
+        this.cdr.detectChanges();
+      }
     });
   }
 
