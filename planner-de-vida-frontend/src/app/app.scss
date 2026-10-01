@@ -1697,3 +1697,24 @@ body {
     width: calc(100% - 220px) !important;
   }
 }
+
+/* =========================================================
+   QA — MENU FECHADO / FRASE DO DIA
+   ========================================================= */
+@media (max-width:1100px) {
+  .sidebar:not(.mobile-open) .sidebar-motivation-card {
+    display:none!important;
+  }
+}
+@media (max-width:700px) {
+  .sidebar.mobile-open .sidebar-motivation-card {
+    width:100%!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+  }
+  .sidebar.mobile-open .sidebar-motivation-card * {
+    white-space:normal!important;
+    overflow-wrap:normal!important;
+    word-break:normal!important;
+  }
+}
