@@ -507,3 +507,51 @@ input::placeholder { color: #a0b0b3; }
   }
 }
 .login-popup-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(25,48,53,.38);backdrop-filter:blur(4px)}.login-popup{width:min(390px,100%);padding:30px 26px 24px;border-radius:22px;background:#fff;border:1px solid #dcebed;box-shadow:0 24px 70px rgba(36,73,79,.24);text-align:center}.login-popup-icon{width:58px;height:58px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;background:#edf8f4;font-size:25px}.login-popup h2{margin:0;color:#294047;font-size:21px}.login-popup p{margin:9px 0 21px;color:#718589;font-size:12px}.popup-button{min-width:130px;height:42px;border:0;border-radius:12px;background:linear-gradient(135deg,#5798bd,#4f9f83);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+
+/* RESPONSIVIDADE FINAL — LOGIN */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.login-page,
+.login-card,
+.login-visual,
+.login-form {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+@media (max-width: 800px) {
+  .login-page {
+    min-height: 100dvh !important;
+    padding: 16px !important;
+  }
+
+  .login-card {
+    width: min(100%, 520px) !important;
+  }
+
+  .login-visual {
+    min-height: 220px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .login-page {
+    padding: 10px !important;
+  }
+
+  .login-card {
+    border-radius: 20px !important;
+  }
+
+  .login-visual {
+    min-height: 180px !important;
+  }
+
+  .login-form input,
+  .login-form button {
+    width: 100% !important;
+  }
+}
