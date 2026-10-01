@@ -1383,7 +1383,7 @@ export class Today {
     return `${String((hour + 1) % 24).padStart(2, '0')}:${String(minute || 0).padStart(2, '0')}`;
   }
 
-  private timeDifferenceMinutes(start?: string, end?: string) {
+  private timeDifferenceMinutes(start?: string | null, end?: string | null) {
     if (!start || !end) return 0;
     const [sh, sm] = start.slice(0, 5).split(':').map(Number);
     const [eh, em] = end.slice(0, 5).split(':').map(Number);
