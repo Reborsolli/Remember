@@ -212,7 +212,12 @@ export class WeeklyPlanner {
     const start = this.weekDays[0]?.date ?? this.weekStart;
     const end = this.weekDays[6]?.date ?? this.weekStart;
     this.api.eventRange(start, end).subscribe({
-      next: events => { this.buildBoardItems(events); this.loading = false; this.cdr.detectChanges(); },
+      next: events => {
+        this.buildBoardItems(events);
+        this.loading = false;
+        this.cdr.detectChanges();
+        this.scrollTodayIntoView();
+      },
       error: e => { console.error(e); this.error = 'Não foi possível carregar o planejamento da semana. Verifique se o Spring Boot está rodando.'; this.loading = false; this.cdr.detectChanges(); }
     });
   }
