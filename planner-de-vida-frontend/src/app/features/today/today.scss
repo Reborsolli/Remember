@@ -8457,3 +8457,80 @@
     max-width: none !important;
   }
 }
+
+/* =========================================================
+   MODO NOITE — CABEÇALHO DA HOME
+   O bloco de saudação precisa acompanhar a Agenda,
+   sem misturar tema claro com tema escuro.
+   ========================================================= */
+:host-context(.dark-mode) .dashboard {
+  color: #e7efeb;
+}
+
+:host-context(.dark-mode) .welcome {
+  background: #151b19;
+  border-color: #303a36;
+}
+
+:host-context(.dark-mode) .welcome .greeting,
+:host-context(.dark-mode) .welcome .greeting-text {
+  color: #eef5f1 !important;
+}
+
+:host-context(.dark-mode) .welcome .date,
+:host-context(.dark-mode) .welcome .day-summary,
+:host-context(.dark-mode) .welcome .mood-check {
+  color: #aebcb5 !important;
+}
+
+:host-context(.dark-mode) .welcome .mood-check button {
+  background: #27312d;
+  border-color: #425049;
+  color: #e9f2ed;
+}
+
+:host-context(.dark-mode) .welcome .mood-check button:hover,
+:host-context(.dark-mode) .welcome .mood-check button.selected {
+  background: #31433a;
+  border-color: #68b994;
+}
+
+:host-context(.dark-mode) .welcome .customize-screen {
+  background: #29332f;
+  border-color: #405049;
+  color: #a9d8c0;
+}
+
+:host-context(.dark-mode) .welcome .customize-screen:hover {
+  background: #33413a;
+  border-color: #5fae88;
+}
+
+:host-context(.dark-mode) .screen-preferences-modal {
+  background: #222a27;
+  border-color: #3c4943;
+  color: #e7efeb;
+}
+
+:host-context(.dark-mode) .screen-preference {
+  background: #29322f;
+  border-color: #3e4b45;
+}
+
+:host-context(.dark-mode) .screen-preference:hover,
+:host-context(.dark-mode) .screen-preference.selected {
+  background: #303d37;
+  border-color: #527665;
+}
+
+:host-context(.dark-mode) .screen-preference strong {
+  color: #e7efeb;
+}
+
+:host-context(.dark-mode) .screen-preference small {
+  color: #9eaca6;
+}
+
+:host-context(.dark-mode) .preference-icon {
+  background: #34433c;
+}
