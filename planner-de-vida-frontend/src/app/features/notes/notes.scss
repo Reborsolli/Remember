@@ -56,3 +56,95 @@
   .note-actions { flex-wrap:wrap; justify-content:flex-end; }
   .note-card { min-width:0; }
 }
+
+/* =========================================================
+   RESPONSIVIDADE FINAL — BLOCO DE NOTAS
+   ========================================================= */
+.page {
+  width: 100% !important;
+  max-width: 1120px !important;
+  min-width: 0 !important;
+}
+
+.heading,
+.heading > div,
+.heading-actions,
+.section-title,
+.folder-view-actions,
+.note-card {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+@media (max-width: 900px) {
+  .heading {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+  }
+
+  .heading-actions,
+  .heading-actions > *,
+  .folder-view-actions,
+  .folder-view-actions > * {
+    max-width: 100% !important;
+  }
+
+  .heading-actions > *,
+  .folder-view-actions > * {
+    flex: 1 1 auto !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 0 4px 28px !important;
+  }
+
+  .heading h1 {
+    font-size: 26px !important;
+  }
+
+  .folders-section,
+  .folder-view {
+    padding: 14px !important;
+    border-radius: 16px !important;
+  }
+
+  .folder-card {
+    min-height: 92px !important;
+    padding: 13px !important;
+  }
+
+  .folder-view-actions {
+    width: 100% !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .folder-view-actions > * {
+    width: 100% !important;
+  }
+
+  .note-card {
+    padding: 14px !important;
+  }
+
+  .note-actions {
+    flex-wrap: wrap !important;
+  }
+
+  .note-modal {
+    width: 100% !important;
+    max-height: calc(100dvh - 20px) !important;
+    padding: 20px 16px !important;
+  }
+
+  .modal-actions {
+    flex-direction: column-reverse !important;
+  }
+
+  .modal-actions > * {
+    width: 100% !important;
+  }
+}
