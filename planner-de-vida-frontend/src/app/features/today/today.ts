@@ -103,6 +103,8 @@ export class Today {
   creatingRecurringMagnet = false;
   showUrgencyField = false;
   newPriorityTitle = '';
+  savingPriority = false;
+  deletingPriorityId: number | null = null;
   eventForm: EventForm = this.emptyEventForm();
 
   boardItems: BoardItem[] = [];
@@ -1240,16 +1242,43 @@ export class Today {
   addPriority() {
     const title = this.newPriorityTitle.trim();
     const date = this.data?.date ?? this.api.isoToday();
-    if (!title || (this.data?.priorities?.length ?? 0) >= 3) return;
+    if (!title || this.savingPriority || (this.data?.priorities?.length ?? 0) >= 3) return;
+
+    this.savingPriority = true;
     this.api.createPriority({ title, priorityDate: date, completed: false }).subscribe({
       next: priority => {
         this.data = this.data ? { ...this.data, priorities: [...this.data.priorities, priority] } : this.data;
         this.newPriorityTitle = '';
+        this.savingPriority = false;
         this.cdr.detectChanges();
       },
       error: error => {
         console.error('Erro ao criar prioridade:', error);
-        this.error = 'Não foi possível adicionar a prioridade.';
+        this.savingPriority = false;
+        this.error = 'Não foi possível adicionar a prioridade. Confira se o Spring Boot está rodando.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  deletePriority(priority: Priority) {
+    if (this.deletingPriorityId !== null) return;
+    const confirmed = window.confirm(`Excluir a prioridade "${priority.title}"?`);
+    if (!confirmed) return;
+
+    this.deletingPriorityId = priority.id;
+    this.api.deletePriority(priority.id).subscribe({
+      next: () => {
+        this.data = this.data
+          ? { ...this.data, priorities: this.data.priorities.filter(item => item.id !== priority.id) }
+          : this.data;
+        this.deletingPriorityId = null;
+        this.cdr.detectChanges();
+      },
+      error: error => {
+        console.error('Erro ao excluir prioridade:', error);
+        this.deletingPriorityId = null;
+        this.error = 'Não foi possível excluir a prioridade.';
         this.cdr.detectChanges();
       }
     });
