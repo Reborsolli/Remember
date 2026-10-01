@@ -18,13 +18,19 @@ public class AuthService {
 
     public AuthService(UserService users) { this.users = users; }
 
-    public LoginResult login(String email, String password) {
+    public LoginAttempt login(String email, String password) {
         UserService.AuthenticationResult result = users.authenticate(email, password);
-        if (result != UserService.AuthenticationResult.SUCCESS) return null;
+        if (result != UserService.AuthenticationResult.SUCCESS) {
+            return new LoginAttempt(result, null);
+        }
+
         User user = users.findByEmail(email);
         String token = UUID.randomUUID().toString();
         sessions.put(token, new Session(user.getId(), Instant.now().plus(TOKEN_TTL)));
-        return new LoginResult(token, user.getId(), user.getName(), user.getEmail());
+        return new LoginAttempt(
+            UserService.AuthenticationResult.SUCCESS,
+            new LoginResult(token, user.getId(), user.getName(), user.getEmail())
+        );
     }
 
     public Long validate(String token) {
@@ -43,4 +49,5 @@ public class AuthService {
     }
 
     public record LoginResult(String token, Long userId, String name, String email) {}
+    public record LoginAttempt(UserService.AuthenticationResult status, LoginResult result) {}
 }
