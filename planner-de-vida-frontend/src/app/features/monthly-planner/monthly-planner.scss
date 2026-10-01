@@ -839,3 +839,37 @@
     min-width: 0 !important;
   }
 }
+
+/* =========================================================
+   CALENDÁRIO MENSAL — CELULAR
+   Mantém os 7 dias da semana em uma única linha.
+   A grade pode ser rolada horizontalmente, sem quebrar
+   DOM 7-colunas em 2 colunas.
+   ========================================================= */
+@media (max-width: 600px) {
+  .calendar-card {
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .calendar-card .week-header {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(92px, 1fr)) !important;
+    min-width: 644px !important;
+    width: 644px !important;
+  }
+
+  .calendar-card .calendar-grid {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(92px, 1fr)) !important;
+    min-width: 644px !important;
+    width: 644px !important;
+    overflow: visible !important;
+  }
+
+  .calendar-card .calendar-day {
+    min-width: 92px !important;
+    min-height: 120px !important;
+  }
+}
