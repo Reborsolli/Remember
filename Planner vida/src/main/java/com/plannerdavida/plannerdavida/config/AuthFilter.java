@@ -34,7 +34,7 @@ public class AuthFilter extends OncePerRequestFilter {
         if (auth.validate(token) == null) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");
-            response.getWriter().write("{"authenticated":false,"message":"Sessão inválida ou expirada."}");
+            response.getWriter().write("{\"authenticated\":false,\"message\":\"Sessão inválida ou expirada.\"}");
             return;
         }
         chain.doFilter(request, response);
