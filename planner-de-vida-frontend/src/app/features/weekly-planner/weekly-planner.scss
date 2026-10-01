@@ -546,3 +546,9 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
  .week-actions{position:static!important;right:auto!important;bottom:auto!important;transform:none!important;width:100%!important;justify-content:center!important;flex-wrap:nowrap!important;margin-top:10px!important;box-sizing:border-box!important}
  .week-actions span{min-width:0!important;white-space:nowrap!important}
 }
+
+
+/* QA FINAL — modal semanal sempre acima da grade */
+.modal-backdrop { z-index:10000 !important; padding:clamp(10px,3vw,24px)!important; overflow-y:auto!important; }
+.event-modal { position:relative; z-index:10001; max-height:calc(100dvh - 20px)!important; overflow-y:auto!important; box-sizing:border-box; }
+@media(max-width:600px){ .modal-backdrop{align-items:flex-start!important}.event-modal{width:min(620px,100%)!important;max-height:calc(100dvh - 20px)!important;margin:0 auto!important}.event-form{grid-template-columns:1fr!important} }
