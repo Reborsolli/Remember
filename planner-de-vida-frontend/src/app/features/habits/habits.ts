@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { FormsModule } from '@angular/forms';
 import { ApiService, HabitDay } from '../../core/api.service';
 
 interface MonthDay {
@@ -11,7 +12,7 @@ interface MonthDay {
 @Component({
   selector: 'app-habits',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [MatIconModule, FormsModule],
   templateUrl: './habits.html',
   styleUrl: './habits.scss'
 })
