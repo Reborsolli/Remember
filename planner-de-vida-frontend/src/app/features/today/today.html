@@ -300,12 +300,12 @@
           </div>
           <div class="order-options">
             <label class="order-option" [class.selected]="screenPreferences.homeOrder === 'board'">
-              <input type="radio" name="homeOrder" value="board" [(ngModel)]="screenPreferences.homeOrder">
+              <input type="radio" name="homeOrder" value="board" [(ngModel)]="screenPreferences.homeOrder" (change)="saveScreenPreferences()">
               <span class="order-icon">🧲</span>
               <span><strong>Planner semanal primeiro</strong><small>Comece pelo planejamento da sua semana.</small></span>
             </label>
             <label class="order-option" [class.selected]="screenPreferences.homeOrder === 'weekly'">
-              <input type="radio" name="homeOrder" value="weekly" [(ngModel)]="screenPreferences.homeOrder">
+              <input type="radio" name="homeOrder" value="weekly" [(ngModel)]="screenPreferences.homeOrder" (change)="saveScreenPreferences()">
               <span class="order-icon">📅</span>
               <span><strong>Agenda diária primeiro</strong><small>Comece pelo que precisa fazer hoje.</small></span>
             </label>
