@@ -147,4 +147,70 @@
     <mat-icon>touch_app</mat-icon>
     Toque em um círculo para marcar o dia. O verde indica os dias concluídos.
   </p>
+
+  @if (showHabitForm) {
+    <div class="habit-modal-backdrop" (click)="closeHabitForm()">
+      <section class="habit-form-modal" role="dialog" aria-modal="true" aria-labelledby="new-habit-title" (click)="$event.stopPropagation()">
+        <button type="button" class="habit-modal-close" (click)="closeHabitForm()" aria-label="Fechar">
+          <mat-icon>close</mat-icon>
+        </button>
+        <div class="habit-form-icon"><mat-icon>check_circle</mat-icon></div>
+        <span class="habit-form-kicker">NOVO HÁBITO</span>
+        <h2 id="new-habit-title">Criar um novo hábito</h2>
+        <p>Escolha uma ação simples para acompanhar todos os dias.</p>
+
+        <form (ngSubmit)="saveHabit()">
+          <label class="habit-form-label" for="habit-name">Nome do hábito</label>
+          <input
+            id="habit-name"
+            name="habitName"
+            class="habit-form-input"
+            type="text"
+            maxlength="80"
+            autocomplete="off"
+            placeholder="Ex.: Beber água"
+            [(ngModel)]="newHabitName"
+            [disabled]="savingHabit"
+            autofocus
+          />
+
+          <div class="habit-form-actions">
+            <button type="button" class="habit-cancel" (click)="closeHabitForm()" [disabled]="savingHabit">Cancelar</button>
+            <button type="submit" class="habit-confirm-create" [disabled]="savingHabit || !newHabitName.trim()">
+              @if (savingHabit) {
+                <mat-icon class="habit-button-spin">hourglass_top</mat-icon>
+                Criando...
+              } @else {
+                <mat-icon>add</mat-icon>
+                Criar hábito
+              }
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (confirmDeleteHabit) {
+    <div class="habit-modal-backdrop" (click)="cancelDeleteHabit()">
+      <section class="habit-delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-habit-title" (click)="$event.stopPropagation()">
+        <button type="button" class="habit-modal-close" (click)="cancelDeleteHabit()" aria-label="Fechar">
+          <mat-icon>close</mat-icon>
+        </button>
+        <div class="habit-delete-icon"><mat-icon>delete_outline</mat-icon></div>
+        <span class="habit-delete-kicker">EXCLUIR HÁBITO</span>
+        <h2 id="delete-habit-title">Excluir “{{ confirmDeleteHabit.name }}”?</h2>
+        <p>As marcações desse hábito também serão excluídas. Essa ação não pode ser desfeita.</p>
+
+        <div class="habit-delete-actions">
+          <button type="button" class="habit-cancel" (click)="cancelDeleteHabit()">Cancelar</button>
+          <button type="button" class="habit-confirm-delete" (click)="confirmDeleteHabitItem()">
+            <mat-icon>delete</mat-icon>
+            Excluir hábito
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+
 </div>
