@@ -619,3 +619,80 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
     line-height: 34px !important;
   }
 }
+
+
+/* =========================================================
+   QA — CARTÕES DA SEMANA
+   Textos longos nunca podem escapar do cartão/coluna.
+   ========================================================= */
+.magnet-card,
+.recurring-magnet {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.magnet-card strong,
+.magnet-card small,
+.recurring-magnet strong,
+.recurring-magnet small {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.magnet-card > :last-child,
+.recurring-magnet > :last-child {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.day-magnets {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+@media (max-width: 1100px) {
+  .weekly-page {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .weekly-heading {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .weekly-heading h1,
+  .weekly-heading p {
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .weekly-board {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .weekly-heading h1 {
+    font-size: clamp(25px, 7vw, 32px) !important;
+    line-height: 1.05 !important;
+    white-space: normal !important;
+  }
+
+  .weekly-heading p {
+    white-space: normal !important;
+    line-height: 1.35 !important;
+  }
+}
