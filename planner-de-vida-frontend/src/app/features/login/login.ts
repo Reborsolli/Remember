@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { finalize, timeout } from 'rxjs/operators';
+import { timeout } from 'rxjs/operators';
 
 @Component({
   selector: 'app-login',
@@ -36,12 +36,10 @@ export class Login {
     this.loading = true;
 
     this.api.login(this.email.trim(), this.password).pipe(
-      timeout(8000),
-      finalize(() => {
-        this.loading = false;
-      })
+      timeout(8000)
     ).subscribe({
       next: result => {
+        this.loading = false;
         if (typeof window !== 'undefined') {
           window.localStorage.setItem('remember-auth', 'true');
           window.localStorage.setItem('remember-auth-token', result.token);
@@ -51,6 +49,7 @@ export class Login {
         this.router.navigateByUrl('/today');
       },
       error: error => {
+        this.loading = false;
         console.error('[LOGIN] Falha na autenticação:', error);
         const code = error?.error?.message;
         const message = error?.status === 401
