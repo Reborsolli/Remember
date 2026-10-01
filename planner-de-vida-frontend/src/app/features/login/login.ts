@@ -50,6 +50,11 @@ export class Login {
           return;
         }
 
+        if (!result.token || !result.user) {
+          this.showPopup('Não foi possível concluir o login. Tente novamente.', 'connection');
+          return;
+        }
+
         if (typeof window !== 'undefined') {
           window.localStorage.setItem('remember-auth', 'true');
           window.localStorage.setItem('remember-auth-token', result.token);
