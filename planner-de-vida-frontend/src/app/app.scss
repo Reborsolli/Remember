@@ -1412,6 +1412,7 @@ body {
     max-width: 72px !important;
     padding: 14px 7px !important;
     overflow-x: hidden !important;
+    transition: width .22s ease, min-width .22s ease, max-width .22s ease, padding .22s ease !important;
   }
 
   .main-area {
@@ -1419,6 +1420,44 @@ body {
     max-width: calc(100% - 72px) !important;
     margin-left: 72px !important;
     min-width: 0 !important;
+    transition: width .22s ease, margin-left .22s ease !important;
+  }
+
+  /* Na meia-tela, o primeiro clique no menu expande os nomes.
+     O segundo clique volta para a barra compacta. */
+  .sidebar:not(.sidebar-collapsed) {
+    width: 210px !important;
+    min-width: 210px !important;
+    max-width: 210px !important;
+    padding: 14px 10px !important;
+    overflow-x: hidden !important;
+  }
+
+  .sidebar:not(.sidebar-collapsed) + .main-area {
+    width: calc(100% - 210px) !important;
+    max-width: calc(100% - 210px) !important;
+    margin-left: 210px !important;
+  }
+
+  .sidebar:not(.sidebar-collapsed) .brand {
+    justify-content:space-between !important;
+    padding:2px 8px 18px !important;
+  }
+
+  .sidebar:not(.sidebar-collapsed) .brand-copy,
+  .sidebar:not(.sidebar-collapsed) .section-title,
+  .sidebar:not(.sidebar-collapsed) .nav-item span,
+  .sidebar:not(.sidebar-collapsed) .sidebar-action span,
+  .sidebar:not(.sidebar-collapsed) .sidebar-motivation-card {
+    display: block !important;
+  }
+
+  .sidebar:not(.sidebar-collapsed) .nav-item,
+  .sidebar:not(.sidebar-collapsed) .sidebar-action {
+    justify-content:flex-start !important;
+    padding-left:10px !important;
+    padding-right:10px !important;
+    gap:12px !important;
   }
 
   .brand {
