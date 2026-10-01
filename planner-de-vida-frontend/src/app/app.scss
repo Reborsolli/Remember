@@ -1520,3 +1520,28 @@ body {
     overflow-x: hidden !important;
   }
 }
+
+
+/* =========================================================
+   MENU MOBILE — PROPORÇÃO FINAL
+   O menu é um painel, não deve ocupar metade/quase toda a tela.
+   ========================================================= */
+@media (max-width: 700px) {
+  .sidebar {
+    width: min(245px, 78vw) !important;
+    max-width: 245px !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .mobile-menu-overlay {
+    background: rgba(20, 28, 25, .30) !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .sidebar {
+    width: min(228px, 82vw) !important;
+    max-width: 228px !important;
+  }
+}
