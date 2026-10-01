@@ -1545,3 +1545,31 @@ body {
     max-width: 228px !important;
   }
 }
+
+
+/* =========================================================
+   MENU MOBILE — AJUSTE FINAL DE PROPORÇÃO
+   O painel acompanha a largura da viewport sem dominar a tela.
+   ========================================================= */
+@media (max-width: 700px) {
+  .sidebar {
+    width: min(220px, 64vw) !important;
+    max-width: 220px !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .sidebar {
+    width: min(205px, 68vw) !important;
+    max-width: 205px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .sidebar {
+    width: min(190px, 72vw) !important;
+    max-width: 190px !important;
+  }
+}
