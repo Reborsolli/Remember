@@ -28,12 +28,26 @@ export class App {
     this.isLoginPage = this.router.url === '/login';
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
       this.isLoginPage = this.router.url === '/login';
+      if (!this.isLoginPage) this.preloadCareData();
     });
+
+    if (typeof window !== 'undefined'
+      && window.localStorage.getItem('remember-auth') === 'true'
+      && !this.isLoginPage) {
+      this.preloadCareData();
+    }
 
     if (typeof window !== 'undefined') {
       this.darkMode = window.localStorage.getItem('remember-dark-mode') === 'true';
       document.documentElement.classList.toggle('dark-mode', this.darkMode);
     }
+  }
+
+  private preloadCareData() {
+    // Começa o carregamento enquanto a navegação acontece.
+    // As páginas de Notas e Medicamentos compartilham essas mesmas requisições.
+    this.api.notes().subscribe({ error: () => {} });
+    this.api.medications().subscribe({ error: () => {} });
   }
 
   toggleMobileMenu() {
