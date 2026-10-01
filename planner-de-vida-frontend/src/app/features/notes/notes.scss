@@ -362,3 +362,48 @@
   border-color: #59655f !important;
   color: #dce6e1 !important;
 }
+
+/* =========================================================
+   MODO NOITE — NOTAS: REGRA GLOBAL FINAL
+   ========================================================= */
+html.dark-mode .notes-page,
+html.dark-mode .page {
+  color: #eef3f0 !important;
+}
+
+html.dark-mode .notes-page .folders-section,
+html.dark-mode .notes-page .folder-view,
+html.dark-mode .page .folders-section,
+html.dark-mode .page .folder-view {
+  background: #2d3431 !important;
+  border-color: #4b5751 !important;
+  color: #eef3f0 !important;
+}
+
+html.dark-mode .notes-page .folder-card,
+html.dark-mode .notes-page .note-card,
+html.dark-mode .page .folder-card,
+html.dark-mode .page .note-card {
+  background: #343b38 !important;
+  border-color: #4d5953 !important;
+  color: #eef3f0 !important;
+  box-shadow: none !important;
+}
+
+html.dark-mode .notes-page .folder-info strong,
+html.dark-mode .notes-page .folder-info span,
+html.dark-mode .notes-page .note-card h3,
+html.dark-mode .notes-page .note-card p,
+html.dark-mode .page .folder-info strong,
+html.dark-mode .page .folder-info span,
+html.dark-mode .page .note-card h3,
+html.dark-mode .page .note-card p {
+  color: #eef3f0 !important;
+}
+
+html.dark-mode .notes-page .fixed-hint,
+html.dark-mode .page .fixed-hint {
+  background: #303733 !important;
+  border-color: #46524d !important;
+  color: #aebbb5 !important;
+}
