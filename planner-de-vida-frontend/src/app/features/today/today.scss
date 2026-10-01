@@ -8190,3 +8190,69 @@
     min-width: 0 !important;
   }
 }
+
+/* =========================================================
+   RESPONSIVIDADE FINAL — HOME / AGENDA EM JANELAS MÉDIAS
+   Até 1400px reais de viewport, a Agenda usa toda a largura
+   disponível antes dos cartões secundários.
+   ========================================================= */
+@media (min-width: 701px) and (max-width: 1400px) {
+  .dashboard,
+  .dashboard > .main-layout {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .dashboard > .main-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 18px !important;
+  }
+
+  .dashboard > .main-layout > .agenda-column,
+  .dashboard > .main-layout > .agenda-column > .agenda-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    align-self: stretch !important;
+    flex: 0 0 auto !important;
+  }
+
+  .dashboard > .main-layout > .dashboard-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 0 0 auto !important;
+  }
+
+  .agenda-header,
+  .agenda-top-cards,
+  .timeline {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 950px) {
+  .agenda-header {
+    grid-template-columns: 1fr !important;
+  }
+
+  .agenda-header .agenda-title-wrap {
+    width: 100% !important;
+  }
+
+  .agenda-header .add-event {
+    justify-self: start !important;
+  }
+
+  .agenda-top-cards {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+}
