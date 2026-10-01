@@ -120,7 +120,7 @@ export class Today {
     medications: true,
     habits: true,
     weeklyPlanner: true,
-    homeOrder: 'board' as 'board' | 'weekly'
+    homeOrder: 'weekly' as 'board' | 'weekly'
   };
   showScreenPreferences = false;
   medicationAlarmVisible = false;
@@ -230,7 +230,7 @@ export class Today {
   private loadScreenPreferences() {
     if (typeof window === 'undefined') return;
     try {
-      const saved = window.localStorage.getItem('planner-screen-preferences-v2');
+      const saved = window.localStorage.getItem('planner-screen-preferences-v3');
       if (!saved) return;
       const parsed = JSON.parse(saved);
       this.screenPreferences = {
@@ -248,7 +248,7 @@ export class Today {
   private saveScreenPreferences() {
     if (typeof window === 'undefined') return;
     window.localStorage.setItem(
-      'planner-screen-preferences-v2',
+      'planner-screen-preferences-v3',
       JSON.stringify(this.screenPreferences)
     );
   }
