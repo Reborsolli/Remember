@@ -8330,3 +8330,51 @@
     margin-inline: auto !important;
   }
 }
+
+/* =========================================================
+   ORDEM DEFINITIVA DA HOME
+   1. Saudação
+   2. Agenda diária + medicamentos + hábitos
+   3. Planner semanal
+   ========================================================= */
+.dashboard {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-auto-flow: row !important;
+}
+
+.dashboard > .welcome {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+}
+
+.dashboard > .main-layout {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+.dashboard > .home-weekly-planner {
+  grid-column: 1 !important;
+  grid-row: 3 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+.dashboard > .main-layout .agenda-column,
+.dashboard > .main-layout .dashboard-grid,
+.dashboard > .main-layout .agenda-panel {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+@media (min-width: 701px) {
+  .dashboard > .main-layout .dashboard-grid {
+    display: grid !important;
+  }
+}
