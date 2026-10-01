@@ -2,8 +2,7 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { catchError, finalize, timeout } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { finalize, timeout } from 'rxjs/operators';
 
 @Component({
   selector: 'app-login',
@@ -38,10 +37,6 @@ export class Login {
 
     this.api.login(this.email.trim(), this.password).pipe(
       timeout(8000),
-      catchError(error => of({
-        authenticated: false,
-        message: error?.error?.message || (error?.status === 401 ? 'INVALID_PASSWORD' : 'CONNECTION_ERROR')
-      })),
       finalize(() => {
         this.loading = false;
       })
@@ -50,14 +45,8 @@ export class Login {
         if (!result.authenticated) {
           const message = result.message === 'USER_NOT_FOUND'
             ? 'Usuário não existe.'
-            : result.message === 'CONNECTION_ERROR'
-              ? 'Não foi possível conectar ao servidor.'
-              : 'Senha incorreta.';
-          const type = result.message === 'USER_NOT_FOUND'
-            ? 'user'
-            : result.message === 'CONNECTION_ERROR'
-              ? 'connection'
-              : 'password';
+            : 'Senha incorreta.';
+          const type = result.message === 'USER_NOT_FOUND' ? 'user' : 'password';
           this.showPopup(message, type);
           return;
         }
@@ -79,10 +68,21 @@ export class Login {
         this.router.navigateByUrl('/today');
       },
       error: error => {
-        console.error('[LOGIN] Falha inesperada:', error);
-        this.showPopup('Não foi possível conectar ao servidor.', 'connection');
+        console.error('[LOGIN] Falha na autenticação:', error);
+        const code = error?.error?.message;
+        const message = code === 'USER_NOT_FOUND'
+          ? 'Usuário não existe.'
+          : error?.status === 401
+            ? 'Senha incorreta.'
+            : 'Não foi possível conectar ao servidor.';
+        const type = code === 'USER_NOT_FOUND'
+          ? 'user'
+          : error?.status === 401
+            ? 'password'
+            : 'connection';
+        this.showPopup(message, type);
       }
-    });;
+    });;;
   }
 
   private showPopup(message: string, type: 'user' | 'password' | 'connection') { this.popupMessage = message; this.popupType = type; }
