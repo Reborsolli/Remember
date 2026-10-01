@@ -1925,3 +1925,85 @@ body {
     z-index: 900 !important;
   }
 }
+
+
+/* =========================================================
+   PATCH RESPONSIVO FINAL — SHELL
+   Fechado = 72px de ícones em notebook/meia tela.
+   Aberto = painel sobreposto, sem esmagar a página.
+   ========================================================= */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .app-shell > .sidebar:not(.mobile-open) {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+    padding: 14px 7px !important;
+    box-sizing: border-box !important;
+    z-index: 1200 !important;
+  }
+
+  .app-shell > .sidebar:not(.mobile-open) .brand {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 2px 0 18px !important;
+  }
+
+  .app-shell > .sidebar:not(.mobile-open) .brand-copy,
+  .app-shell > .sidebar:not(.mobile-open) .section-title,
+  .app-shell > .sidebar:not(.mobile-open) .nav-item span,
+  .app-shell > .sidebar:not(.mobile-open) .settings-link span,
+  .app-shell > .sidebar:not(.mobile-open) .sidebar-action span,
+  .app-shell > .sidebar:not(.mobile-open) .sidebar-motivation-card {
+    display: none !important;
+  }
+
+  .app-shell > .sidebar:not(.mobile-open) .nav-item,
+  .app-shell > .sidebar:not(.mobile-open) .settings-link,
+  .app-shell > .sidebar:not(.mobile-open) .sidebar-action {
+    width: 100% !important;
+    min-height: 42px !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .app-shell > .main-area {
+    margin-left: 72px !important;
+    width: calc(100% - 72px) !important;
+    max-width: calc(100% - 72px) !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-shell > .sidebar.mobile-open {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: min(230px, 78vw) !important;
+    min-width: min(230px, 78vw) !important;
+    max-width: min(230px, 78vw) !important;
+    z-index: 1300 !important;
+    box-shadow: 12px 0 30px rgba(30,45,38,.16) !important;
+  }
+
+  .app-shell > .sidebar.mobile-open ~ .main-area {
+    margin-left: 72px !important;
+    width: calc(100% - 72px) !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .app-shell > .main-area {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .app-shell > .sidebar {
+    box-sizing: border-box !important;
+  }
+}
