@@ -171,15 +171,15 @@ export class Today {
       title: preset.title,
       description: preset.description,
       eventDate: this.agendaDate,
-      startTime: preset.startTime || '00:00',
-      endTime: preset.endTime || '00:00',
+      startTime: preset.startTime || null,
+      endTime: preset.endTime || null,
       icon: preset.icon,
       urgency: preset.urgency,
       completed: false
     }).subscribe({
       next: (created: PlannerEvent) => {
         this.setUrgency(`event-${created.id}`, preset.urgency);
-        this.setUnscheduled(created.id, true);
+
         this.savingRecurringId = null;
         this.load();
       },
@@ -275,7 +275,7 @@ export class Today {
       icon: event.icon || '📌',
       urgency: this.getUrgency(`event-${event.id}`),
       date: event.eventDate,
-      time: this.isUnscheduledEvent(event.id) ? undefined : this.formatTime(event.startTime),
+      time: event.startTime ? this.formatTime(event.startTime) : undefined,
       eventId: event.id
     }));
 
@@ -387,7 +387,7 @@ export class Today {
         next: updated => {
           const index = this.data!.events.findIndex(x => x.id === updated.id);
           if (index >= 0) this.data!.events[index] = updated;
-          this.setUnscheduled(updated.id, false);
+
           this.buildBoardItems(this.data!, this.data!.events);
           this.endBoardDrag();
           this.cdr.detectChanges();
@@ -414,11 +414,12 @@ export class Today {
       startTime,
       endTime: startTime,
       icon: preset.icon,
+      urgency: preset.urgency,
       completed: false
     }).subscribe({
       next: (created: PlannerEvent) => {
         this.setUrgency(`event-${created.id}`, preset.urgency);
-        this.setUnscheduled(created.id, false);
+
         this.draggedRecurringId = null;
         this.load();
       },
@@ -450,15 +451,15 @@ export class Today {
         title: preset.title,
         description: preset.description,
         eventDate: date,
-        startTime: preset.startTime || '00:00',
-        endTime: preset.endTime || '00:00',
+        startTime: preset.startTime || null,
+        endTime: preset.endTime || null,
         icon: preset.icon,
         urgency: preset.urgency,
         completed: false
       }).subscribe({
         next: (created: PlannerEvent) => {
           this.setUrgency(`event-${created.id}`, preset.urgency);
-          this.setUnscheduled(created.id, true);
+
           this.load();
         },
         error: e => {
@@ -588,14 +589,14 @@ export class Today {
       title: deleted.event.title,
       description: deleted.event.description ?? '',
       eventDate: deleted.event.eventDate,
-      startTime: deleted.event.startTime || '00:00',
-      endTime: deleted.event.endTime || '00:00',
+      startTime: deleted.event.startTime || null,
+      endTime: deleted.event.endTime || null,
       icon: deleted.event.icon ?? '📌',
       completed: deleted.event.completed
     }).subscribe({
       next: (restored: PlannerEvent) => {
         this.setUrgency(`event-${restored.id}`, deleted.urgency);
-        this.setUnscheduled(restored.id, deleted.unscheduled);
+
         this.lastDeletedEvent = null;
         this.undoMessage = '';
         this.savingEvent = false;
@@ -638,14 +639,15 @@ export class Today {
         title: preset.title,
         description: preset.description,
         eventDate: date,
-        startTime: preset.startTime || '00:00',
-        endTime: preset.endTime || '00:00',
+        startTime: preset.startTime || null,
+        endTime: preset.endTime || null,
         icon: preset.icon,
+        urgency: preset.urgency,
         completed: false
       }).subscribe({
         next: (created: PlannerEvent) => {
           this.setUrgency(`event-${created.id}`, preset.urgency);
-          this.setUnscheduled(created.id, true);
+
           this.cancelMagnetPlacement();
           this.load();
         },
@@ -1062,8 +1064,8 @@ export class Today {
       title: event.title ?? '',
       description: event.description ?? '',
       eventDate: event.eventDate ?? this.data?.date ?? this.api.isoToday(),
-      startTime: this.isUnscheduledEvent(event.id) ? '' : this.formatTime(event.startTime),
-      endTime: this.isUnscheduledEvent(event.id) ? '' : (event.endTime ? this.formatTime(event.endTime) : this.addHour(this.formatTime(event.startTime))),
+      startTime: event.startTime ? this.formatTime(event.startTime) : '',
+      endTime: event.endTime ? this.formatTime(event.endTime) : (event.startTime ? this.addHour(this.formatTime(event.startTime)) : ''),
       icon: event.icon ?? '📌',
       urgency: this.getUrgency(`event-${event.id}`), repeat: 'none', repeatUntil: ''
     };
@@ -1103,8 +1105,8 @@ export class Today {
       title: this.eventForm.title.trim(),
       description: this.eventForm.description.trim(),
       eventDate: this.eventForm.eventDate,
-      startTime: this.eventForm.startTime || '00:00',
-      endTime: this.eventForm.endTime || '00:00',
+      startTime: this.eventForm.startTime || null,
+      endTime: this.eventForm.endTime || null,
       icon: this.eventForm.icon || '📌',
       urgency: this.eventForm.urgency,
       completed: this.editingEvent?.completed ?? false
@@ -1118,9 +1120,9 @@ export class Today {
       next: (created: PlannerEvent) => {
         this.setUrgency(`event-${created.id}`, this.eventForm.urgency);
         if (this.creatingRecurringMagnet || (!this.editingEvent && !this.eventForm.startTime)) {
-          this.setUnscheduled(created.id, true);
+
         } else if (this.editingEvent && this.eventForm.startTime) {
-          this.setUnscheduled(this.editingEvent.id, false);
+
         }
 
         if (this.creatingRecurringMagnet && !this.editingEvent) {
@@ -1193,7 +1195,7 @@ export class Today {
         completed: false
       }).subscribe({
         next: created => {
-          this.setUnscheduled(created.id, false);
+
           createNext(index + 1);
         },
         error: error => {
@@ -1239,7 +1241,7 @@ export class Today {
 
     return (this.data?.events ?? []).filter(event => {
       // Ímãs sem horário ficam apenas na lousa até que um horário seja definido.
-      if (this.isUnscheduledEvent(event.id)) return false;
+      if (!event.startTime) return false;
       if (event.eventDate !== today) return false;
 
       const time = this.formatTime(event.startTime);
@@ -1343,18 +1345,8 @@ export class Today {
   }
 
   private isUnscheduledEvent(id: number) {
-    if (typeof window === 'undefined') return false;
-    return window.localStorage.getItem(`planner-unscheduled-event-${id}`) === 'true';
-  }
-
-  private setUnscheduled(id: number, value: boolean) {
-    if (typeof window === 'undefined') return;
-    const key = `planner-unscheduled-event-${id}`;
-    if (value) {
-      window.localStorage.setItem(key, 'true');
-    } else {
-      window.localStorage.removeItem(key);
-    }
+    const event = this.data?.events.find(x => x.id === id);
+    return event ? !event.startTime : false;
   }
 
   private getUrgency(id: string): Urgency {
@@ -1365,15 +1357,10 @@ export class Today {
         return event.urgency;
       }
     }
-    if (typeof window === 'undefined') return 'good';
-    const value = window.localStorage.getItem(`planner-urgency-${id}`);
-    return value === 'attention' || value === 'no-delay' ? value : 'good';
+    return 'good';
   }
 
-  private setUrgency(id: string, urgency: Urgency) {
-    if (typeof window === 'undefined') return;
-    window.localStorage.setItem(`planner-urgency-${id}`, urgency);
-  }
+  private setUrgency(_id: string, _urgency: Urgency) {}
 
   private emptyEventForm(): EventForm {
     const date = this.api.isoToday();
