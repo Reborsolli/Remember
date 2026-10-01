@@ -140,23 +140,61 @@ export class Medications implements OnInit {
 
     this.recipeImage = URL.createObjectURL(file);
     this.readingRecipe = true;
-    this.ocrMessage = 'Lendo a receita… isso pode levar alguns segundos.';
+    this.ocrMessage = 'Preparando a leitura da receita…';
     this.error = '';
 
+    let worker: any = null;
+
     try {
-      const { createWorker } = await import('tesseract.js');
-      const worker = await createWorker('por');
-      const result = await worker.recognize(file);
-      this.recipeText = result.data.text.trim();
-      await worker.terminate();
+      // O OCR roda no navegador e pode depender do download do motor/idioma.
+      // Limitamos a operação para nunca deixar a tela presa em "Lendo receita...".
+      const OCR_TIMEOUT = 30000;
+
+      const ocrPromise = (async () => {
+        this.ocrMessage = 'Lendo a receita… isso pode levar alguns segundos.';
+
+        const { createWorker } = await import('tesseract.js');
+        worker = await createWorker('por');
+
+        const result = await worker.recognize(file);
+        return result.data.text.trim();
+      })();
+
+      const timeoutPromise = new Promise<string>((_, reject) => {
+        window.setTimeout(
+          () => reject(new Error('OCR_TIMEOUT')),
+          OCR_TIMEOUT
+        );
+      });
+
+      this.recipeText = await Promise.race([
+        ocrPromise,
+        timeoutPromise
+      ]);
+
       this.fillFromRecipeText(this.recipeText);
+
       this.ocrMessage = this.recipeText
         ? 'Confira os dados abaixo. A leitura da receita é uma sugestão e precisa ser confirmada por você.'
         : 'Não consegui ler o texto. Você pode preencher os campos manualmente.';
     } catch (e) {
-      console.error(e);
-      this.ocrMessage = 'Não consegui ler essa foto. Tente uma foto mais nítida e com boa iluminação.';
+      console.error('[MEDICATION][OCR] Falha ao ler receita:', e);
+
+      this.recipeText = '';
+
+      this.ocrMessage =
+        e instanceof Error && e.message === 'OCR_TIMEOUT'
+          ? 'A leitura demorou demais. Você pode preencher os dados manualmente ou tentar uma foto mais nítida.'
+          : 'Não consegui ler essa foto. Você pode preencher os dados manualmente.';
     } finally {
+      if (worker) {
+        try {
+          await worker.terminate();
+        } catch (terminateError) {
+          console.warn('[MEDICATION][OCR] Não foi possível encerrar o OCR:', terminateError);
+        }
+      }
+
       this.readingRecipe = false;
     }
   }
