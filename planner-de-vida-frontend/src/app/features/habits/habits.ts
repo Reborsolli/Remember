@@ -26,6 +26,9 @@ export class Habits {
   todayDate = '';
   completionMap: Record<number, string[]> = {};
   confirmDeleteHabit: HabitDay | null = null;
+  showHabitForm = false;
+  newHabitName = '';
+  savingHabit = false;
 
   @ViewChild('boardScroll') private boardScroll?: ElementRef<HTMLDivElement>;
 
@@ -185,13 +188,31 @@ export class Habits {
   }
 
   add() {
-    const name = prompt('Nome do hábito:');
-    if (!name?.trim()) return;
+    this.newHabitName = '';
+    this.showHabitForm = true;
+  }
 
-    this.api.createHabit({ name: name.trim(), active: true }).subscribe({
-      next: () => this.load(),
+  closeHabitForm() {
+    if (this.savingHabit) return;
+    this.showHabitForm = false;
+    this.newHabitName = '';
+  }
+
+  saveHabit() {
+    const name = this.newHabitName.trim();
+    if (!name || this.savingHabit) return;
+
+    this.savingHabit = true;
+    this.api.createHabit({ name, active: true }).subscribe({
+      next: () => {
+        this.savingHabit = false;
+        this.showHabitForm = false;
+        this.newHabitName = '';
+        this.load();
+      },
       error: error => {
         console.error('Erro ao criar hábito:', error);
+        this.savingHabit = false;
         this.error = 'Não foi possível criar o hábito.';
       }
     });
