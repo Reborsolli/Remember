@@ -2239,3 +2239,40 @@ html.dark-mode .sidebar.mobile-open {
   background: #202624 !important;
   color: #eaf1ed !important;
 }
+/* =========================================================
+   NOITE — MENU FINAL
+   ========================================================= */
+html.dark-mode .app-shell > .sidebar,
+html.dark-mode .app-shell > .sidebar.mobile-open {
+  background: #202624 !important;
+  color: #eaf1ed !important;
+  border-color: #343d39 !important;
+}
+
+html.dark-mode .app-shell > .sidebar .brand,
+html.dark-mode .app-shell > .sidebar .navigation,
+html.dark-mode .app-shell > .sidebar .sidebar-bottom-actions {
+  background: transparent !important;
+}
+
+html.dark-mode .app-shell > .sidebar .nav-item,
+html.dark-mode .app-shell > .sidebar .settings-link,
+html.dark-mode .app-shell > .sidebar .sidebar-action {
+  color: #aebbb5 !important;
+}
+
+html.dark-mode .app-shell > .sidebar .nav-item.active {
+  background: #2f8f69 !important;
+  color: #ffffff !important;
+}
+
+html.dark-mode .app-shell > .sidebar .sidebar-action.theme-sidebar-action {
+  background: #29332f !important;
+  color: #dce7e1 !important;
+}
+
+html.dark-mode .app-shell > .sidebar .sidebar-motivation-card {
+  background: #1d3029 !important;
+  border-color: #365047 !important;
+  color: #dce7e1 !important;
+}
