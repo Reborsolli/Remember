@@ -9013,3 +9013,61 @@
   background: transparent !important;
   border-color: transparent !important;
 }
+
+
+/* =========================================================
+   NOITE — HOME/AGENDA: REMOVER SUPERFÍCIES BRANCAS
+   ========================================================= */
+:host-context(.dark-mode) .dashboard,
+:host-context(.dark-mode) .main-layout,
+:host-context(.dark-mode) .agenda-column,
+:host-context(.dark-mode) .dashboard-grid,
+:host-context(.dark-mode) .agenda-panel,
+:host-context(.dark-mode) .agenda-top-cards,
+:host-context(.dark-mode) .agenda-notes,
+:host-context(.dark-mode) .timeline {
+  background: #202825 !important;
+  color: #eaf1ed !important;
+}
+
+:host-context(.dark-mode) .dashboard,
+:host-context(.dark-mode) .main-layout,
+:host-context(.dark-mode) .agenda-column,
+:host-context(.dark-mode) .dashboard-grid {
+  border-color: transparent !important;
+}
+
+:host-context(.dark-mode) .agenda-note,
+:host-context(.dark-mode) .priorities-note,
+:host-context(.dark-mode) .phrase-note,
+:host-context(.dark-mode) .recurring-agenda {
+  background: #29322f !important;
+  border-color: #46534c !important;
+  color: #dce7e1 !important;
+}
+
+:host-context(.dark-mode) .priority-add input,
+:host-context(.dark-mode) .priority-add button,
+:host-context(.dark-mode) .agenda-note input {
+  background: #222a27 !important;
+  color: #eef5f1 !important;
+  border-color: #59655f !important;
+}
+
+:host-context(.dark-mode) .priority-add input::placeholder,
+:host-context(.dark-mode) .agenda-note input::placeholder {
+  color: #899991 !important;
+}
+
+:host-context(.dark-mode) .agenda-nav {
+  background: #343e39 !important;
+  border-color: #536059 !important;
+  color: #eaf1ed !important;
+}
+
+:host-context(.dark-mode) .agenda-calendar {
+  background: #343e39 !important;
+  border-color: #536059 !important;
+  color: #eaf1ed !important;
+}
+
