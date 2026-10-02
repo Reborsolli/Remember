@@ -2582,3 +2582,60 @@ body.dark-mode .app-shell .sidebar .sidebar-menu-button {
   color: #ffffff !important;
   border-color: #3ba77c !important;
 }
+
+
+/* =========================================================
+   CORREÇÃO DEFINITIVA — MODO NOITE SEM FAIXAS OU MENU BRANCOS
+   ========================================================= */
+html.dark-mode,
+html.dark-mode body,
+html.dark-mode app-root,
+html.dark-mode .app-shell,
+html.dark-mode .main-area,
+html.dark-mode .page-content {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+html.dark-mode .app-shell > .sidebar,
+html.dark-mode .app-shell > .sidebar.mobile-open {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+  border-right-color: #303a35 !important;
+}
+
+html.dark-mode .app-shell > .sidebar .brand,
+html.dark-mode .app-shell > .sidebar .navigation,
+html.dark-mode .app-shell > .sidebar .nav-section,
+html.dark-mode .app-shell > .sidebar .sidebar-bottom-actions {
+  background: transparent !important;
+}
+
+html.dark-mode .app-shell > .sidebar .nav-item,
+html.dark-mode .app-shell > .sidebar .settings-link,
+html.dark-mode .app-shell > .sidebar .sidebar-action {
+  background: transparent !important;
+  color: #b9c7c0 !important;
+}
+
+html.dark-mode .app-shell > .sidebar .nav-item.active {
+  background: #2f8f69 !important;
+  color: #ffffff !important;
+}
+
+html.dark-mode .app-shell > .sidebar .sidebar-motivation-card {
+  background: #20382f !important;
+  color: #e8f2ed !important;
+  border-color: #35594b !important;
+}
+
+html.dark-mode .app-shell > .main-area > .topbar {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+  border-bottom-color: #303a35 !important;
+}
+
+/* Impede que componentes de página deixem uma faixa clara ao redor. */
+html.dark-mode .page-content > * {
+  background-color: transparent;
+}
