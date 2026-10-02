@@ -65,6 +65,28 @@ export class ApiService {
     );
   }
 
+  register(name: string, email: string, password: string) {
+    return this.http.post<{
+      authenticated: boolean;
+      token?: string;
+      user?: { id: number; name: string; email: string };
+      message?: string;
+    }>(`${this.base}/auth/register`, { name, email, password });
+  }
+
+  googleConfig() {
+    return this.http.get<{ clientId: string }>(`${this.base}/auth/google/config`);
+  }
+
+  googleLogin(credential: string) {
+    return this.http.post<{
+      authenticated: boolean;
+      token?: string;
+      user?: { id: number; name: string; email: string };
+      message?: string;
+    }>(`${this.base}/auth/google`, { credential });
+  }
+
   logout() {
     return this.http.post<void>(`${this.base}/auth/logout`, {});
   }
