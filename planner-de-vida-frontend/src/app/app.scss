@@ -2239,3 +2239,57 @@ html.dark-mode .sidebar.mobile-open {
   background: #202624 !important;
   color: #eaf1ed !important;
 }
+
+/* =========================================================
+   DARK MODE — PATCH DEFINITIVO PARA O SHELL
+   Garante o tema também quando a classe dark-mode está no <html>.
+   ========================================================= */
+html.dark-mode .app-shell > .sidebar,
+html.dark-mode .app-shell > .sidebar.mobile-open,
+html.dark-mode .app-shell > .main-area,
+html.dark-mode .app-shell > .main-area > .topbar {
+  background: #202624 !important;
+  color: #eaf1ed !important;
+  border-color: #343d39 !important;
+}
+
+html.dark-mode .app-shell > .sidebar {
+  box-shadow: inset -1px 0 0 #343d39 !important;
+}
+
+html.dark-mode .app-shell > .sidebar .navigation,
+html.dark-mode .app-shell > .sidebar .sidebar-bottom-actions,
+html.dark-mode .app-shell > .sidebar .sidebar-motivation-card {
+  background: transparent !important;
+}
+
+html.dark-mode .app-shell > .sidebar .nav-item,
+html.dark-mode .app-shell > .sidebar .sidebar-action,
+html.dark-mode .app-shell > .sidebar .section-title {
+  color: #aebbb5 !important;
+}
+
+html.dark-mode .app-shell > .sidebar .nav-item:hover,
+html.dark-mode .app-shell > .sidebar .sidebar-action:hover {
+  background: #2c3732 !important;
+  color: #eef5f1 !important;
+}
+
+html.dark-mode .app-shell > .sidebar .nav-item.active {
+  background: #2f8f69 !important;
+  color: #ffffff !important;
+}
+
+html.dark-mode .app-shell > .sidebar .sidebar-motivation-card {
+  background: #20382f !important;
+  border-color: #35594b !important;
+  color: #e8f2ed !important;
+}
+
+html.dark-mode .app-shell > .sidebar .sidebar-motivation-card * {
+  color: inherit !important;
+}
+
+html.dark-mode .app-shell > .main-area > .topbar {
+  background: #202624 !important;
+}
