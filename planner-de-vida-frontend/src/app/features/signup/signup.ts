@@ -20,6 +20,7 @@ export class Signup implements AfterViewInit {
   googleButton?: ElementRef<HTMLDivElement>;
 
   googleLoading = false;
+  googleAvailable = false;
 
   ngAfterViewInit() {
     this.setupGoogle();
@@ -93,10 +94,13 @@ export class Signup implements AfterViewInit {
   private setupGoogle() {
     this.api.googleConfig().subscribe({
       next: config => {
+        this.googleAvailable = !!config.clientId;
         if (!config.clientId) return;
         this.waitForGoogle(config.clientId, 0);
       },
-      error: () => {}
+      error: () => {
+        this.googleAvailable = false;
+      }
     });
   }
 
