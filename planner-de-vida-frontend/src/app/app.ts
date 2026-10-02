@@ -39,11 +39,11 @@ export class App {
   private router = inject(Router);
 
   constructor() {
-    this.isLoginPage = this.router.url === '/login';
+    this.isLoginPage = this.isAuthPage();
     this.updateBackButton();
     this.dailyPhrase = this.getDailyPhrase();
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
-      this.isLoginPage = this.router.url === '/login';
+      this.isLoginPage = this.isAuthPage();
       this.updateBackButton();
       if (!this.isLoginPage) this.preloadCareData();
     });
@@ -59,6 +59,10 @@ export class App {
       this.darkMode = window.localStorage.getItem('remember-dark-mode') === 'true';
       document.documentElement.classList.toggle('dark-mode', this.darkMode);
     }
+  }
+
+  private isAuthPage(url = this.router.url): boolean {
+    return url === '/login' || url === '/signup';
   }
 
   private updateBackButton() {
