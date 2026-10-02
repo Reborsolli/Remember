@@ -7,4 +7,5 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findFirstByOrderByIdAsc();
     Optional<User> findFirstByEmailIgnoreCase(String email);
+    Optional<User> findFirstByGoogleSubject(String googleSubject);
 }
