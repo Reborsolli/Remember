@@ -9071,3 +9071,65 @@
   color: #eaf1ed !important;
 }
 
+
+
+/* =========================================================
+   PATCH FINAL — MODO NOITE SEM SUPERFÍCIES BRANCAS
+   ========================================================= */
+:host-context(.dark-mode) .dashboard .agenda-top-cards .agenda-note,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priorities-note,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .recurring-agenda,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .recurring-agenda-head,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priority-lines,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priority-add,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priority-item {
+  background: #202925 !important;
+  color: #dce7e1 !important;
+  border-color: #3d4943 !important;
+}
+
+:host-context(.dark-mode) .dashboard .agenda-top-cards .agenda-note *,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priorities-note *,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .recurring-agenda * {
+  color: #dce7e1 !important;
+}
+
+:host-context(.dark-mode) .dashboard .agenda-top-cards input,
+:host-context(.dark-mode) .dashboard .agenda-top-cards textarea,
+:host-context(.dark-mode) .dashboard .agenda-top-cards select {
+  background: #202925 !important;
+  color: #eef5f1 !important;
+  border-color: #46534c !important;
+}
+
+:host-context(.dark-mode) .dashboard .agenda-top-cards input::placeholder {
+  color: #91a19a !important;
+}
+
+:host-context(.dark-mode) .dashboard .agenda-top-cards button:not(.agenda-day-nav) {
+  color: #dce7e1 !important;
+}
+
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priority-add button {
+  background: #8fc4ae !important;
+  color: #173228 !important;
+  border-color: #8fc4ae !important;
+}
+
+:host-context(.dark-mode) .dashboard .agenda-top-cards .recurring-agenda-head {
+  background: #202925 !important;
+}
+
+:host-context(.dark-mode) .dashboard .agenda-top-cards .recurring-agenda-head mat-icon {
+  color: #dce7e1 !important;
+}
+
+:host-context(.dark-mode) .dashboard .agenda-rule {
+  background: #303a35 !important;
+}
+
+:host-context(.dark-mode) .dashboard .time-row,
+:host-context(.dark-mode) .dashboard .time-line {
+  background: transparent !important;
+  border-color: #303a35 !important;
+}
