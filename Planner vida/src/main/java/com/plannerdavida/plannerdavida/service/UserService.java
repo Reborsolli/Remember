@@ -76,8 +76,9 @@ public class UserService {
         return repository.save(user);
     }
 
-    public User findOrCreateGoogleUser(String name, String email, String googleSubject) {
+    public GoogleUserResult findOrCreateGoogleUser(String name, String email, String googleSubject) {
         User user = repository.findFirstByGoogleSubject(googleSubject).orElse(null);
+        boolean created = false;
 
         if (user == null) {
             user = repository.findFirstByEmailIgnoreCase(email.trim()).orElse(null);
@@ -88,6 +89,7 @@ public class UserService {
                     (name == null || name.isBlank()) ? "Usuária Google" : name.trim(),
                     email.trim().toLowerCase()
             );
+            created = true;
         }
 
         user.setGoogleSubject(googleSubject);
@@ -96,8 +98,10 @@ public class UserService {
             user.setName(name == null || name.isBlank() ? "Usuária Google" : name.trim());
         }
 
-        return repository.save(user);
+        return new GoogleUserResult(repository.save(user), created);
     }
+
+    public record GoogleUserResult(User user, boolean created) {}
 
     public User findById(Long id) {
         return repository.findById(id).orElse(null);
