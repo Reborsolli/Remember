@@ -407,3 +407,89 @@ html.dark-mode .page .fixed-hint {
   border-color: #46524d !important;
   color: #aebbb5 !important;
 }
+
+/* =========================================================
+   CORREÇÃO FINAL — BLOCO DE NOTAS
+   ========================================================= */
+html.dark-mode .page,
+:host-context(.dark-mode) .page {
+  width: 100% !important;
+  max-width: 1120px !important;
+  margin-inline: auto !important;
+  text-align: center !important;
+  color: #eef3f0 !important;
+}
+
+html.dark-mode .heading,
+:host-context(.dark-mode) .heading {
+  width: 100% !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+}
+
+html.dark-mode .heading > div {
+  text-align: center !important;
+}
+
+html.dark-mode .heading h1,
+html.dark-mode .heading p {
+  text-align: center !important;
+}
+
+html.dark-mode .heading h1 {
+  color: #f0f4f2 !important;
+}
+
+html.dark-mode .heading p {
+  color: #aebbb5 !important;
+}
+
+html.dark-mode .folders-section,
+html.dark-mode .folder-view {
+  background: #2d3431 !important;
+  border: 1px solid #4b5751 !important;
+  color: #eef3f0 !important;
+  box-shadow: none !important;
+}
+
+html.dark-mode .folder-card,
+html.dark-mode .note-card,
+html.dark-mode .empty-note {
+  background: #343b38 !important;
+  border: 1px solid #4d5953 !important;
+  color: #eef3f0 !important;
+  box-shadow: none !important;
+}
+
+html.dark-mode .folder-info strong,
+html.dark-mode .note-card h3,
+html.dark-mode .section-title h2 {
+  color: #f0f4f2 !important;
+}
+
+html.dark-mode .folder-info span,
+html.dark-mode .note-card p,
+html.dark-mode .section-title p,
+html.dark-mode .section-title small {
+  color: #aebbb5 !important;
+}
+
+html.dark-mode .folder-icon,
+html.dark-mode .note-icon {
+  background: #dceee5 !important;
+}
+
+html.dark-mode .folder-arrow {
+  color: #69b792 !important;
+}
+
+@media (max-width: 700px) {
+  html.dark-mode .page {
+    padding-inline: 8px !important;
+  }
+
+  html.dark-mode .heading h1 {
+    font-size: clamp(28px,8vw,36px) !important;
+  }
+}
