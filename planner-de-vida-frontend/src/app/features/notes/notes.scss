@@ -493,3 +493,30 @@ html.dark-mode .folder-arrow {
     font-size: clamp(28px,8vw,36px) !important;
   }
 }
+
+
+/* =========================================================
+   NOITE — NOTAS: NENHUM PAINEL PRINCIPAL BRANCO
+   ========================================================= */
+:host-context(.dark-mode) .page,
+:host-context(.dark-mode) .folders-section,
+:host-context(.dark-mode) .folder-view,
+:host-context(.dark-mode) .folder-card,
+:host-context(.dark-mode) .note-card,
+:host-context(.dark-mode) .empty-note {
+  background: #202925 !important;
+  color: #eef3f0 !important;
+  border-color: #46534c !important;
+}
+
+:host-context(.dark-mode) .folder-card,
+:host-context(.dark-mode) .note-card,
+:host-context(.dark-mode) .empty-note {
+  background: #2f3733 !important;
+}
+
+:host-context(.dark-mode) .folder-icon,
+:host-context(.dark-mode) .note-icon {
+  background: #dceee5 !important;
+}
+
