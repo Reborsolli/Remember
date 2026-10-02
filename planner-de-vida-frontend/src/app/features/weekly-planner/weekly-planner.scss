@@ -923,3 +923,22 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
   border-color: #536059 !important;
   color: #9ed0b5 !important;
 }
+/* =========================================================
+   NOITE — SETAS DA MINHA SEMANA
+   ========================================================= */
+html.dark-mode .weekly-page .week-actions button,
+:host-context(.dark-mode) .weekly-page .week-actions button,
+html.dark-mode .weekly-page .week-nav {
+  background: #2f3834 !important;
+  border: 1px solid #536059 !important;
+  color: #e8f1ec !important;
+  box-shadow: none !important;
+}
+
+html.dark-mode .weekly-page .week-actions button:hover,
+:host-context(.dark-mode) .weekly-page .week-actions button:hover,
+html.dark-mode .weekly-page .week-nav:hover {
+  background: #39453f !important;
+  border-color: #6aa887 !important;
+  color: #ffffff !important;
+}
