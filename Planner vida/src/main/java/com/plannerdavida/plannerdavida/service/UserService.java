@@ -13,21 +13,27 @@ import java.util.Base64;
 public class UserService {
     private static final int ITERATIONS = 120_000;
     private static final int KEY_LENGTH = 256;
-    private final UserRepository repository;
 
-    public UserService(UserRepository repository){this.repository=repository;}
+    private final UserRepository repository;
+    private final SessionService sessions;
+
+    public UserService(UserRepository repository, SessionService sessions) {
+        this.repository = repository;
+        this.sessions = sessions;
+    }
 
     public User defaultUser() {
-        User user = repository.findFirstByOrderByIdAsc().orElseGet(
+        Long currentUserId = sessions.currentUserId();
+        if (currentUserId != null) {
+            return repository.findById(currentUserId).orElseGet(this::firstUser);
+        }
+        return firstUser();
+    }
+
+    private User firstUser() {
+        return repository.findFirstByOrderByIdAsc().orElseGet(
                 () -> repository.save(new User("Ana", "ana@planner.local"))
         );
-
-        if (user.getPasswordHash() == null || user.getPasswordHash().isBlank()) {
-            user.setPasswordHash(hashPassword("123456"));
-            user = repository.save(user);
-        }
-
-        return user;
     }
 
     public AuthenticationResult authenticate(String email, String password) {
@@ -37,15 +43,67 @@ public class UserService {
         User user = repository.findFirstByEmailIgnoreCase(email.trim()).orElse(null);
         if (user == null) return AuthenticationResult.USER_NOT_FOUND;
 
-        if (user.getPasswordHash() == null || user.getPasswordHash().isBlank()) return AuthenticationResult.INVALID_PASSWORD;
-        return verifyPassword(password, user.getPasswordHash()) ? AuthenticationResult.SUCCESS : AuthenticationResult.INVALID_PASSWORD;
+        if (user.getPasswordHash() == null || user.getPasswordHash().isBlank()) {
+            return AuthenticationResult.INVALID_PASSWORD;
+        }
+
+        return verifyPassword(password, user.getPasswordHash())
+                ? AuthenticationResult.SUCCESS
+                : AuthenticationResult.INVALID_PASSWORD;
     }
 
     public enum AuthenticationResult { SUCCESS, USER_NOT_FOUND, INVALID_PASSWORD }
 
-    public User findByEmail(String email) { return repository.findFirstByEmailIgnoreCase(email.trim()).orElse(null); }
+    public User findByEmail(String email) {
+        return repository.findFirstByEmailIgnoreCase(email.trim()).orElse(null);
+    }
 
-    private String hashPassword(String password) {
+    public User register(String name, String email, String password) {
+        String cleanName = name == null ? "" : name.trim();
+        String cleanEmail = email == null ? "" : email.trim().toLowerCase();
+        String cleanPassword = password == null ? "" : password;
+
+        if (cleanName.length() < 2) throw new IllegalArgumentException("INVALID_NAME");
+        if (!cleanEmail.contains("@") || cleanEmail.length() > 180) throw new IllegalArgumentException("INVALID_EMAIL");
+        if (cleanPassword.length() < 6) throw new IllegalArgumentException("WEAK_PASSWORD");
+
+        if (repository.findFirstByEmailIgnoreCase(cleanEmail).isPresent()) {
+            throw new IllegalArgumentException("EMAIL_ALREADY_EXISTS");
+        }
+
+        User user = new User(cleanName, cleanEmail);
+        user.setPasswordHash(hashPassword(cleanPassword));
+        return repository.save(user);
+    }
+
+    public User findOrCreateGoogleUser(String name, String email, String googleSubject) {
+        User user = repository.findFirstByGoogleSubject(googleSubject).orElse(null);
+
+        if (user == null) {
+            user = repository.findFirstByEmailIgnoreCase(email.trim()).orElse(null);
+        }
+
+        if (user == null) {
+            user = new User(
+                    (name == null || name.isBlank()) ? "Usuária Google" : name.trim(),
+                    email.trim().toLowerCase()
+            );
+        }
+
+        user.setGoogleSubject(googleSubject);
+
+        if (user.getName() == null || user.getName().isBlank()) {
+            user.setName(name == null || name.isBlank() ? "Usuária Google" : name.trim());
+        }
+
+        return repository.save(user);
+    }
+
+    public User findById(Long id) {
+        return repository.findById(id).orElse(null);
+    }
+
+    public String hashPassword(String password) {
         try {
             byte[] salt = new byte[16];
             new SecureRandom().nextBytes(salt);
@@ -56,6 +114,7 @@ public class UserService {
                     ITERATIONS,
                     KEY_LENGTH
             );
+
             byte[] hash = SecretKeyFactory
                     .getInstance("PBKDF2WithHmacSHA256")
                     .generateSecret(spec)
@@ -84,6 +143,7 @@ public class UserService {
                     iterations,
                     expected.length * 8
             );
+
             byte[] actual = SecretKeyFactory
                     .getInstance("PBKDF2WithHmacSHA256")
                     .generateSecret(spec)
@@ -95,6 +155,7 @@ public class UserService {
             for (int i = 0; i < actual.length; i++) {
                 diff |= actual[i] ^ expected[i];
             }
+
             return diff == 0;
         } catch (Exception e) {
             return false;
