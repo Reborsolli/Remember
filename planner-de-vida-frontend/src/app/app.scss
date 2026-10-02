@@ -2933,3 +2933,151 @@ html.dark-mode .page-back-button,
   border: 0 !important;
   box-shadow: none !important;
 }
+
+
+/* =========================================================
+   CORREÇÃO FINAL — MODO NOITE + MENU + SETA DE VOLTAR
+   ========================================================= */
+.app-shell.dark-mode,
+.app-shell.dark-mode .main-area,
+.app-shell.dark-mode .page-content {
+  background: #171b1a !important;
+  color: #edf3f0;
+}
+
+.app-shell.dark-mode .sidebar,
+.app-shell.dark-mode .topbar {
+  background: #202624 !important;
+  border-color: #343d39 !important;
+  color: #edf3f0 !important;
+}
+
+.app-shell.dark-mode .brand-name,
+.app-shell.dark-mode .brand-subtitle,
+.app-shell.dark-mode .section-title,
+.app-shell.dark-mode .nav-item,
+.app-shell.dark-mode .settings-link,
+.app-shell.dark-mode .sidebar-action {
+  color: #d6e1dc !important;
+}
+
+.app-shell.dark-mode .nav-item:hover,
+.app-shell.dark-mode .settings-link:hover,
+.app-shell.dark-mode .sidebar-action:hover {
+  background: #2a332f !important;
+}
+
+.app-shell.dark-mode .sidebar-action:first-child {
+  background: #28332e !important;
+}
+
+.app-shell.dark-mode .sidebar-menu-button,
+.app-shell.dark-mode .mobile-top-menu-button {
+  background: #2f8f69 !important;
+  border-color: #3ba77c !important;
+  color: #fff !important;
+}
+
+.app-shell.dark-mode .sidebar-motivation-card {
+  background: linear-gradient(145deg,#263a32,#213029) !important;
+  border: 1px solid #344d42 !important;
+  color: #d1e2da !important;
+}
+
+.app-shell.dark-mode .topbar .search {
+  background: #28302d !important;
+  border-color: #39443f !important;
+}
+
+.app-shell.dark-mode .topbar .search input {
+  color: #edf3f0 !important;
+}
+
+.app-shell.dark-mode .profile,
+.app-shell.dark-mode .icon-button {
+  color: #edf3f0 !important;
+}
+
+.app-shell.dark-mode .avatar {
+  background: #315746 !important;
+  color: #c5f0dc !important;
+}
+
+.page-back-button {
+  position: fixed;
+  z-index: 80;
+  left: 14px;
+  top: 78px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(118, 145, 135, .28);
+  border-radius: 50%;
+  background: rgba(245, 250, 248, .82);
+  color: #6f8179;
+  box-shadow: 0 4px 14px rgba(30,55,45,.06);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: .18s ease;
+}
+.page-back-button:hover {
+  transform: translateX(-1px);
+  border-color: #76b693;
+  background: #fff;
+  color: #3f8f6e;
+}
+.page-back-button mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.app-shell.dark-mode .page-back-button {
+  background: rgba(40,49,46,.88) !important;
+  border-color: #485650 !important;
+  color: #b8c9c1 !important;
+}
+.app-shell.dark-mode .page-back-button:hover {
+  background: #34413b !important;
+  color: #82cda9 !important;
+}
+
+@media (max-width: 700px) {
+  .page-back-button {
+    position: absolute;
+    left: 8px;
+    top: 70px;
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1200px) {
+  .app-shell > .sidebar:not(.mobile-open) {
+    width: 72px !important;
+    min-width: 72px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .app-shell > .sidebar:not(.mobile-open) .brand-copy,
+  .app-shell > .sidebar:not(.mobile-open) .section-title,
+  .app-shell > .sidebar:not(.mobile-open) .nav-item span,
+  .app-shell > .sidebar:not(.mobile-open) .settings-link span,
+  .app-shell > .sidebar:not(.mobile-open) .sidebar-action span,
+  .app-shell > .sidebar:not(.mobile-open) .sidebar-motivation-card {
+    display: none !important;
+  }
+
+  .app-shell > .sidebar:not(.mobile-open) .brand,
+  .app-shell > .sidebar:not(.mobile-open) .nav-item,
+  .app-shell > .sidebar:not(.mobile-open) .settings-link,
+  .app-shell > .sidebar:not(.mobile-open) .sidebar-action {
+    justify-content: center !important;
+  }
+
+  .app-shell > .sidebar:not(.mobile-open) .sidebar-menu-button {
+    margin: 0 auto !important;
+  }
+}
