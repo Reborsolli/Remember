@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
@@ -11,10 +11,19 @@ import { finalize, timeout } from 'rxjs/operators';
   templateUrl: './signup.html',
   styleUrl: './signup.scss'
 })
-export class Signup {
+export class Signup implements AfterViewInit {
   private router = inject(Router);
   private api = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
+
+  @ViewChild('googleButton', { static: false })
+  googleButton?: ElementRef<HTMLDivElement>;
+
+  googleLoading = false;
+
+  ngAfterViewInit() {
+    this.setupGoogle();
+  }
 
   name = '';
   email = '';
@@ -77,6 +86,77 @@ export class Signup {
         this.error = code === 'EMAIL_ALREADY_EXISTS'
           ? 'Já existe uma conta com esse e-mail.'
           : 'Não foi possível criar sua conta. Tente novamente.';
+      }
+    });
+  }
+
+  private setupGoogle() {
+    this.api.googleConfig().subscribe({
+      next: config => {
+        if (!config.clientId) return;
+        this.waitForGoogle(config.clientId, 0);
+      },
+      error: () => {}
+    });
+  }
+
+  private waitForGoogle(clientId: string, attempt: number) {
+    const googleApi = (window as any).google;
+    if (googleApi?.accounts?.id && this.googleButton?.nativeElement) {
+      googleApi.accounts.id.initialize({
+        client_id: clientId,
+        callback: (response: { credential: string }) => this.handleGoogleCredential(response.credential),
+        ux_mode: 'popup'
+      });
+
+      this.googleButton.nativeElement.innerHTML = '';
+      googleApi.accounts.id.renderButton(this.googleButton.nativeElement, {
+        type: 'standard',
+        theme: 'outline',
+        size: 'large',
+        text: 'signup_with',
+        shape: 'rectangular',
+        width: Math.min(400, this.googleButton.nativeElement.clientWidth || 400),
+        locale: 'pt-BR'
+      });
+      this.cdr.detectChanges();
+      return;
+    }
+
+    if (attempt < 100) {
+      window.setTimeout(() => this.waitForGoogle(clientId, attempt + 1), 50);
+    }
+  }
+
+  private handleGoogleCredential(credential: string) {
+    if (!credential || this.loading || this.googleLoading) return;
+
+    this.googleLoading = true;
+    this.api.googleLogin(credential).pipe(
+      timeout(10000),
+      finalize(() => {
+        this.googleLoading = false;
+        this.cdr.detectChanges();
+      })
+    ).subscribe({
+      next: result => {
+        if (!result.authenticated || !result.token || !result.user) {
+          this.error = result.message === 'GOOGLE_NOT_CONFIGURED'
+            ? 'O login com Google ainda não foi configurado no servidor.'
+            : 'Não foi possível validar sua conta Google.';
+          return;
+        }
+
+        localStorage.setItem('remember-auth', 'true');
+        localStorage.setItem('remember-auth-token', result.token);
+        localStorage.setItem('remember-user-email', result.user.email);
+        localStorage.setItem('remember-user-name', result.user.name);
+        this.router.navigateByUrl('/today');
+      },
+      error: error => {
+        this.error = error?.error?.message === 'GOOGLE_NOT_CONFIGURED'
+          ? 'O login com Google ainda não foi configurado no servidor.'
+          : 'Não foi possível entrar com o Google.';
       }
     });
   }
