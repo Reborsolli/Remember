@@ -2510,3 +2510,75 @@ html.dark-mode .mobile-menu-overlay {
 .app-shell.dark-mode .search input {
   color: #eef5f1 !important;
 }
+
+/* =========================================================
+   FIX REAL — MENU NO MODO NOITE
+   O sidebar precisa ficar escuro independentemente de onde
+   a classe dark-mode foi aplicada (html, body ou shell).
+   ========================================================= */
+html.dark-mode .app-shell .sidebar,
+body.dark-mode .app-shell .sidebar,
+.dark-mode .app-shell .sidebar,
+.app-shell.dark-mode .sidebar,
+html.dark-mode .app-shell > .sidebar.mobile-open,
+body.dark-mode .app-shell > .sidebar.mobile-open {
+  background: #151b19 !important;
+  background-color: #151b19 !important;
+  color: #eaf1ed !important;
+  border-right: 1px solid #303a35 !important;
+  box-shadow: none !important;
+}
+
+html.dark-mode .app-shell .sidebar .brand,
+html.dark-mode .app-shell .sidebar .navigation,
+html.dark-mode .app-shell .sidebar .nav-section,
+html.dark-mode .app-shell .sidebar .sidebar-bottom-actions,
+body.dark-mode .app-shell .sidebar .brand,
+body.dark-mode .app-shell .sidebar .navigation,
+body.dark-mode .app-shell .sidebar .nav-section,
+body.dark-mode .app-shell .sidebar .sidebar-bottom-actions {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+html.dark-mode .app-shell .sidebar .nav-item,
+html.dark-mode .app-shell .sidebar .settings-link,
+html.dark-mode .app-shell .sidebar .sidebar-action,
+body.dark-mode .app-shell .sidebar .nav-item,
+body.dark-mode .app-shell .sidebar .settings-link,
+body.dark-mode .app-shell .sidebar .sidebar-action {
+  background: transparent !important;
+  color: #aebbb5 !important;
+  border-color: transparent !important;
+}
+
+html.dark-mode .app-shell .sidebar .nav-item.active,
+body.dark-mode .app-shell .sidebar .nav-item.active {
+  background: #2f8f69 !important;
+  color: #ffffff !important;
+}
+
+html.dark-mode .app-shell .sidebar .theme-sidebar-action,
+body.dark-mode .app-shell .sidebar .theme-sidebar-action {
+  background: #202925 !important;
+  color: #dce7e1 !important;
+}
+
+html.dark-mode .app-shell .sidebar .sidebar-motivation-card,
+body.dark-mode .app-shell .sidebar .sidebar-motivation-card {
+  background: #20382f !important;
+  color: #e8f2ed !important;
+  border: 1px solid #35594b !important;
+}
+
+html.dark-mode .app-shell .sidebar .sidebar-motivation-card *,
+body.dark-mode .app-shell .sidebar .sidebar-motivation-card * {
+  color: inherit !important;
+}
+
+html.dark-mode .app-shell .sidebar .sidebar-menu-button,
+body.dark-mode .app-shell .sidebar .sidebar-menu-button {
+  background: #2f8f69 !important;
+  color: #ffffff !important;
+  border-color: #3ba77c !important;
+}
