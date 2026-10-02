@@ -155,3 +155,15 @@ input:focus {
   .signup-page { padding:12px; }
   .signup-card { padding:27px 20px; border-radius:20px; }
 }
+
+
+.google-button-wrap {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.google-loading {
+  color: #718287;
+  font-size: 11px;
+}
