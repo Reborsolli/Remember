@@ -11,14 +11,16 @@ import java.util.Map;
 public class AuthService {
     private final UserService users;
     private final SessionService sessions;
+    private final EmailService emailService;
     private final RestClient restClient = RestClient.create();
 
     @Value("${app.google.client-id:}")
     private String googleClientId;
 
-    public AuthService(UserService users, SessionService sessions) {
+    public AuthService(UserService users, SessionService sessions, EmailService emailService) {
         this.users = users;
         this.sessions = sessions;
+        this.emailService = emailService;
     }
 
     public LoginAttempt login(String email, String password) {
@@ -35,6 +37,7 @@ public class AuthService {
     public LoginAttempt register(String name, String email, String password) {
         try {
             User user = users.register(name, email, password);
+            emailService.sendAccountCreated(user.getName(), user.getEmail());
             return success(user);
         } catch (IllegalArgumentException ex) {
             return new LoginAttempt(ex.getMessage(), null);
