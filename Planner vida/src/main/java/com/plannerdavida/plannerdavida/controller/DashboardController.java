@@ -50,7 +50,7 @@ public class DashboardController {
         LocalDate d = date == null ? LocalDate.now() : date;
         Long uid = users.defaultUser().getId();
 
-        var habitList = habits.findByActiveTrueOrderByIdAsc();
+        var habitList = habits.findByUserIdAndActiveTrueOrderByIdAsc(uid);
         var done = new HashSet<>(
                 completions.findCompletedHabitIdsByDate(d)
         );
