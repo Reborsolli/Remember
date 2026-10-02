@@ -75,8 +75,13 @@ public class AuthService {
                 return new LoginAttempt("INVALID_GOOGLE_TOKEN", null);
             }
 
-            User user = users.findOrCreateGoogleUser(name, email, subject);
-            return success(user);
+            UserService.GoogleUserResult googleUser = users.findOrCreateGoogleUser(name, email, subject);
+
+            if (googleUser.created()) {
+                emailService.sendAccountCreated(googleUser.user().getName(), googleUser.user().getEmail());
+            }
+
+            return success(googleUser.user());
         } catch (Exception ex) {
             return new LoginAttempt("INVALID_GOOGLE_TOKEN", null);
         }
