@@ -555,3 +555,20 @@ input::placeholder { color: #a0b0b3; }
     width: 100% !important;
   }
 }
+
+
+.google-button-wrap {
+  width: 100%;
+  min-height: 46px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 13px;
+}
+.google-button-wrap > div {
+  max-width: 100%;
+}
+.google-loading {
+  color: #718589;
+  font-size: 11px;
+}
