@@ -2882,3 +2882,54 @@ html.dark-mode .page-content::before,
 html.dark-mode .page-content::after {
   background-color: #151b19 !important;
 }
+
+
+/* =========================================================
+   CORREÇÃO FINAL — ZERO FAIXAS BRANCAS NO MODO NOITE
+   ========================================================= */
+html.dark-mode,
+html.dark-mode body,
+html.dark-mode app-root,
+html.dark-mode .app-shell,
+html.dark-mode .app-shell > .main-area,
+html.dark-mode .app-shell > .main-area > .page-content,
+html.dark-mode .app-shell > .main-area > .page-content > app-today,
+html.dark-mode .app-shell > .main-area > .page-content > app-weekly-planner,
+html.dark-mode .app-shell > .main-area > .page-content > app-monthly-planner,
+html.dark-mode .app-shell > .main-area > .page-content > app-notes,
+html.dark-mode .app-shell > .main-area > .page-content > app-habits,
+html.dark-mode .app-shell > .main-area > .page-content > app-medications,
+html.dark-mode .app-shell > .main-area > .page-content > app-metric {
+  background: #151b19 !important;
+  background-color: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+html.dark-mode .app-shell > .sidebar,
+html.dark-mode .app-shell > .main-area,
+html.dark-mode .app-shell > .main-area > .page-content {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+html.dark-mode .app-shell > .main-area > .page-content {
+  overflow-x: hidden !important;
+}
+
+/* Menu lateral: nunca volta para branco no modo noite. */
+html.dark-mode .app-shell > .sidebar,
+.app-shell.dark-mode > .sidebar,
+body.dark-mode .app-shell > .sidebar {
+  background: #151b19 !important;
+  background-color: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+/* Botão de voltar entre telas: pequeno, delicado e sem fundo branco. */
+html.dark-mode .page-back-button,
+.app-shell.dark-mode .page-back-button {
+  background: transparent !important;
+  color: #9aaba3 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
