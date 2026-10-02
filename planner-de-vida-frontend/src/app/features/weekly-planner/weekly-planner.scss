@@ -923,3 +923,23 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
   border-color: #536059 !important;
   color: #9ed0b5 !important;
 }
+
+/* =========================================================
+   DARK MODE — SETAS SEMANAIS
+   Mantém a estrutura da Minha Semana intacta; só corrige
+   o fundo/contraste das setas no modo noite.
+   ========================================================= */
+html.dark-mode .weekly-page .week-actions button,
+:host-context(.dark-mode) .weekly-page .week-actions button {
+  background: #29322f !important;
+  border: 1px solid #536059 !important;
+  color: #eaf1ed !important;
+  box-shadow: none !important;
+}
+
+html.dark-mode .weekly-page .week-actions button:hover,
+:host-context(.dark-mode) .weekly-page .week-actions button:hover {
+  background: #34413b !important;
+  border-color: #68b994 !important;
+  color: #ffffff !important;
+}
