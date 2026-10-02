@@ -8636,91 +8636,91 @@
 /* =========================================================
    MODO NOITE — HOME: REGRA GLOBAL FINAL
    ========================================================= */
-html.dark-mode .dashboard,
-html.dark-mode .dashboard > .welcome {
+:host-context(.dark-mode) .dashboard,
+:host-context(.dark-mode) .dashboard > .welcome {
   background: #151b19 !important;
   color: #e7efeb !important;
 }
 
-html.dark-mode .dashboard > .welcome {
+:host-context(.dark-mode) .dashboard > .welcome {
   border-color: #303936 !important;
 }
 
-html.dark-mode .dashboard .greeting,
-html.dark-mode .dashboard .greeting-text,
-html.dark-mode .dashboard .welcome h1,
-html.dark-mode .dashboard .welcome h2 {
+:host-context(.dark-mode) .dashboard .greeting,
+:host-context(.dark-mode) .dashboard .greeting-text,
+:host-context(.dark-mode) .dashboard .welcome h1,
+:host-context(.dark-mode) .dashboard .welcome h2 {
   color: #eef5f1 !important;
 }
 
-html.dark-mode .dashboard .date,
-html.dark-mode .dashboard .quote,
-html.dark-mode .dashboard .day-summary,
-html.dark-mode .dashboard .mood-check {
+:host-context(.dark-mode) .dashboard .date,
+:host-context(.dark-mode) .dashboard .quote,
+:host-context(.dark-mode) .dashboard .day-summary,
+:host-context(.dark-mode) .dashboard .mood-check {
   color: #aebcb5 !important;
 }
 
-html.dark-mode .dashboard .agenda-panel {
+:host-context(.dark-mode) .dashboard .agenda-panel {
   background: #202825 !important;
   border-color: #3d4943 !important;
 }
 
-html.dark-mode .dashboard .agenda-header {
+:host-context(.dark-mode) .dashboard .agenda-header {
   background: #29322f !important;
   color: #eef5f1 !important;
   border-color: #414d47 !important;
 }
 
-html.dark-mode .dashboard .agenda-header h1,
-html.dark-mode .dashboard .agenda-header p,
-html.dark-mode .dashboard .agenda-day-info,
-html.dark-mode .dashboard .agenda-eyebrow {
+:host-context(.dark-mode) .dashboard .agenda-header h1,
+:host-context(.dark-mode) .dashboard .agenda-header p,
+:host-context(.dark-mode) .dashboard .agenda-day-info,
+:host-context(.dark-mode) .dashboard .agenda-eyebrow {
   color: #eef5f1 !important;
 }
 
-html.dark-mode .dashboard .agenda-header p {
+:host-context(.dark-mode) .dashboard .agenda-header p {
   color: #aebcb5 !important;
 }
 
-html.dark-mode .dashboard .agenda-nav {
+:host-context(.dark-mode) .dashboard .agenda-nav {
   background: #343e39 !important;
   border-color: #536059 !important;
   color: #e5eee9 !important;
 }
 
-html.dark-mode .dashboard .priorities-note,
-html.dark-mode .dashboard .recurring-agenda {
+:host-context(.dark-mode) .dashboard .priorities-note,
+:host-context(.dark-mode) .dashboard .recurring-agenda {
   background: #29322f !important;
   border-color: #46534c !important;
   color: #dce7e1 !important;
 }
 
-html.dark-mode .dashboard .priorities-note *,
-html.dark-mode .dashboard .recurring-agenda * {
+:host-context(.dark-mode) .dashboard .priorities-note *,
+:host-context(.dark-mode) .dashboard .recurring-agenda * {
   color: #dce7e1 !important;
 }
 
-html.dark-mode .dashboard .priority-add input {
+:host-context(.dark-mode) .dashboard .priority-add input {
   background: #222a27 !important;
   border-color: #59655f !important;
   color: #eef3f0 !important;
 }
 
-html.dark-mode .dashboard .priority-add input::placeholder {
+:host-context(.dark-mode) .dashboard .priority-add input::placeholder {
   color: #899991 !important;
 }
 
-html.dark-mode .dashboard .timeline {
+:host-context(.dark-mode) .dashboard .timeline {
   background: #202825 !important;
   color: #b7c4be !important;
 }
 
-html.dark-mode .dashboard .timeline .time-label,
-html.dark-mode .dashboard .timeline .hour-label {
+:host-context(.dark-mode) .dashboard .timeline .time-label,
+:host-context(.dark-mode) .dashboard .timeline .hour-label {
   color: #aebcb5 !important;
 }
 
-html.dark-mode .dashboard .timeline .event-card {
+:host-context(.dark-mode) .dashboard .timeline .event-card {
   background: #29322f !important;
   border-color: #4d5a53 !important;
   color: #eef3f0 !important;
@@ -8730,108 +8730,108 @@ html.dark-mode .dashboard .timeline .event-card {
    DARK MODE — PATCH FINAL HOME
    Corrige os blocos que ainda ficavam claros no modo noite.
    ========================================================= */
-html.dark-mode .dashboard .welcome {
+:host-context(.dark-mode) .dashboard .welcome {
   background: #151b19 !important;
   color: #eef5f1 !important;
 }
 
-html.dark-mode .dashboard .agenda-panel {
+:host-context(.dark-mode) .dashboard .agenda-panel {
   background: #202825 !important;
   border-color: #3d4943 !important;
   color: #eef5f1 !important;
 }
 
-html.dark-mode .dashboard .agenda-header {
+:host-context(.dark-mode) .dashboard .agenda-header {
   background: #29322f !important;
   border-color: #414d47 !important;
 }
 
-html.dark-mode .dashboard .agenda-top-cards {
+:host-context(.dark-mode) .dashboard .agenda-top-cards {
   background: transparent !important;
 }
 
-html.dark-mode .dashboard .priorities-note,
-html.dark-mode .dashboard .recurring-agenda {
+:host-context(.dark-mode) .dashboard .priorities-note,
+:host-context(.dark-mode) .dashboard .recurring-agenda {
   background: #29322f !important;
   border-color: #46534c !important;
   color: #dce7e1 !important;
 }
 
-html.dark-mode .dashboard .priorities-note *,
-html.dark-mode .dashboard .recurring-agenda * {
+:host-context(.dark-mode) .dashboard .priorities-note *,
+:host-context(.dark-mode) .dashboard .recurring-agenda * {
   color: #dce7e1 !important;
 }
 
-html.dark-mode .dashboard .priorities-note input,
-html.dark-mode .dashboard .priority-add input {
+:host-context(.dark-mode) .dashboard .priorities-note input,
+:host-context(.dark-mode) .dashboard .priority-add input {
   background: #202624 !important;
   border-color: #4d5a53 !important;
   color: #eef3f0 !important;
 }
 
-html.dark-mode .dashboard .priorities-note input::placeholder,
-html.dark-mode .dashboard .priority-add input::placeholder {
+:host-context(.dark-mode) .dashboard .priorities-note input::placeholder,
+:host-context(.dark-mode) .dashboard .priority-add input::placeholder {
   color: #91a099 !important;
 }
 
-html.dark-mode .dashboard .timeline {
+:host-context(.dark-mode) .dashboard .timeline {
   background: #202825 !important;
   border-color: #3d4943 !important;
 }
 
-html.dark-mode .dashboard .timeline .hour-line,
-html.dark-mode .dashboard .timeline .time-row {
+:host-context(.dark-mode) .dashboard .timeline .hour-line,
+:host-context(.dark-mode) .dashboard .timeline .time-row {
   border-color: #3b4741 !important;
 }
 
-html.dark-mode .dashboard .timeline .time-label,
-html.dark-mode .dashboard .timeline .hour-label {
+:host-context(.dark-mode) .dashboard .timeline .time-label,
+:host-context(.dark-mode) .dashboard .timeline .hour-label {
   color: #aebcb5 !important;
 }
 
 /* =========================================================
    DARK MODE — SEM BORDAS/PAINÉIS BRANCOS NA AGENDA
    ========================================================= */
-html.dark-mode .dashboard,
-html.dark-mode .dashboard .welcome,
-html.dark-mode .dashboard .agenda-panel,
-html.dark-mode .dashboard .agenda-top-cards,
-html.dark-mode .dashboard .timeline {
+:host-context(.dark-mode) .dashboard,
+:host-context(.dark-mode) .dashboard .welcome,
+:host-context(.dark-mode) .dashboard .agenda-panel,
+:host-context(.dark-mode) .dashboard .agenda-top-cards,
+:host-context(.dark-mode) .dashboard .timeline {
   background: #151b19 !important;
   border-color: #303a35 !important;
   color: #e7efeb !important;
 }
 
-html.dark-mode .dashboard .agenda-panel {
+:host-context(.dark-mode) .dashboard .agenda-panel {
   border: 1px solid #303a35 !important;
   box-shadow: none !important;
 }
 
-html.dark-mode .dashboard .agenda-header {
+:host-context(.dark-mode) .dashboard .agenda-header {
   background: #202925 !important;
   border: 1px solid #303a35 !important;
   color: #eef5f1 !important;
 }
 
-html.dark-mode .dashboard .priorities-note,
-html.dark-mode .dashboard .recurring-agenda {
+:host-context(.dark-mode) .dashboard .priorities-note,
+:host-context(.dark-mode) .dashboard .recurring-agenda {
   background: #202925 !important;
   border: 1px solid #3d4943 !important;
   color: #dce7e1 !important;
 }
 
-html.dark-mode .dashboard .priority-add input {
+:host-context(.dark-mode) .dashboard .priority-add input {
   background: #202925 !important;
   border: 1px solid #46534c !important;
   color: #eef3f0 !important;
 }
 
-html.dark-mode .dashboard .timeline .hour-line,
-html.dark-mode .dashboard .timeline .time-row {
+:host-context(.dark-mode) .dashboard .timeline .hour-line,
+:host-context(.dark-mode) .dashboard .timeline .time-row {
   border-color: #303a35 !important;
 }
 
-html.dark-mode .dashboard .event-card {
+:host-context(.dark-mode) .dashboard .event-card {
   background: #29322f !important;
   border-color: #46534c !important;
   color: #eef3f0 !important;
@@ -8840,123 +8840,123 @@ html.dark-mode .dashboard .event-card {
 /* =========================================================
    CORREÇÃO FINAL — AGENDA DIÁRIA SEM ÁREAS BRANCAS
    ========================================================= */
-html.dark-mode .dashboard,
-html.dark-mode .dashboard .welcome,
-html.dark-mode .dashboard .main-layout,
-html.dark-mode .dashboard .agenda-column,
-html.dark-mode .dashboard .agenda-panel,
-html.dark-mode .dashboard .agenda-top-cards,
-html.dark-mode .dashboard .timeline,
-html.dark-mode .dashboard .dashboard-grid {
+:host-context(.dark-mode) .dashboard,
+:host-context(.dark-mode) .dashboard .welcome,
+:host-context(.dark-mode) .dashboard .main-layout,
+:host-context(.dark-mode) .dashboard .agenda-column,
+:host-context(.dark-mode) .dashboard .agenda-panel,
+:host-context(.dark-mode) .dashboard .agenda-top-cards,
+:host-context(.dark-mode) .dashboard .timeline,
+:host-context(.dark-mode) .dashboard .dashboard-grid {
   background: #151b19 !important;
   color: #eaf1ed !important;
   border-color: #303a35 !important;
 }
 
-html.dark-mode .dashboard .agenda-panel {
+:host-context(.dark-mode) .dashboard .agenda-panel {
   border: 1px solid #303a35 !important;
   box-shadow: none !important;
 }
 
-html.dark-mode .dashboard .agenda-header {
+:host-context(.dark-mode) .dashboard .agenda-header {
   background: #202925 !important;
   border: 1px solid #303a35 !important;
   color: #eef5f1 !important;
 }
 
-html.dark-mode .dashboard .agenda-calendar {
+:host-context(.dark-mode) .dashboard .agenda-calendar {
   background: #343e39 !important;
   border-color: #536059 !important;
   color: #eef5f1 !important;
 }
 
-html.dark-mode .dashboard .agenda-day-info h1,
-html.dark-mode .dashboard .agenda-day-info p,
-html.dark-mode .dashboard .agenda-day-info,
-html.dark-mode .dashboard .agenda-header .eyebrow {
+:host-context(.dark-mode) .dashboard .agenda-day-info h1,
+:host-context(.dark-mode) .dashboard .agenda-day-info p,
+:host-context(.dark-mode) .dashboard .agenda-day-info,
+:host-context(.dark-mode) .dashboard .agenda-header .eyebrow {
   color: #eef5f1 !important;
 }
 
-html.dark-mode .dashboard .agenda-day-info p {
+:host-context(.dark-mode) .dashboard .agenda-day-info p {
   color: #aebbb5 !important;
 }
 
-html.dark-mode .dashboard .agenda-day-nav {
+:host-context(.dark-mode) .dashboard .agenda-day-nav {
   background: #29322f !important;
   border: 1px solid #536059 !important;
   color: #eef5f1 !important;
 }
 
-html.dark-mode .dashboard .agenda-day-nav:hover {
+:host-context(.dark-mode) .dashboard .agenda-day-nav:hover {
   background: #34413b !important;
   border-color: #68b994 !important;
 }
 
-html.dark-mode .dashboard .add-event {
+:host-context(.dark-mode) .dashboard .add-event {
   background: linear-gradient(135deg,#5798bd,#4f9f83) !important;
   color: #fff !important;
 }
 
-html.dark-mode .dashboard .priorities-note,
-html.dark-mode .dashboard .recurring-agenda {
+:host-context(.dark-mode) .dashboard .priorities-note,
+:host-context(.dark-mode) .dashboard .recurring-agenda {
   background: #202925 !important;
   border: 1px solid #3d4943 !important;
   color: #dce7e1 !important;
 }
 
-html.dark-mode .dashboard .priority-add input {
+:host-context(.dark-mode) .dashboard .priority-add input {
   background: #202925 !important;
   border: 1px solid #46534c !important;
   color: #eef3f0 !important;
 }
 
-html.dark-mode .dashboard .priority-add input::placeholder {
+:host-context(.dark-mode) .dashboard .priority-add input::placeholder {
   color: #91a19a !important;
 }
 
-html.dark-mode .dashboard .priority-add button {
+:host-context(.dark-mode) .dashboard .priority-add button {
   background: #a9d1c0 !important;
   color: #fff !important;
 }
 
-html.dark-mode .dashboard .agenda-rule,
-html.dark-mode .dashboard .time-row,
-html.dark-mode .dashboard .time-line {
+:host-context(.dark-mode) .dashboard .agenda-rule,
+:host-context(.dark-mode) .dashboard .time-row,
+:host-context(.dark-mode) .dashboard .time-line {
   border-color: #303a35 !important;
 }
 
-html.dark-mode .dashboard .time-label {
+:host-context(.dark-mode) .dashboard .time-label {
   color: #9eada6 !important;
 }
 
-html.dark-mode .dashboard .agenda-event {
+:host-context(.dark-mode) .dashboard .agenda-event {
   background: #29332f !important;
   border-color: #46534c !important;
   color: #eef3f0 !important;
 }
 
-html.dark-mode .dashboard .agenda-event strong {
+:host-context(.dark-mode) .dashboard .agenda-event strong {
   color: #eef3f0 !important;
 }
 
-html.dark-mode .dashboard .agenda-event small,
-html.dark-mode .dashboard .event-time {
+:host-context(.dark-mode) .dashboard .agenda-event small,
+:host-context(.dark-mode) .dashboard .event-time {
   color: #aebbb5 !important;
 }
 
-html.dark-mode .dashboard .panel {
+:host-context(.dark-mode) .dashboard .panel {
   background: #202925 !important;
   border-color: #3d4943 !important;
   color: #eaf1ed !important;
 }
 
-html.dark-mode .dashboard .panel-title,
-html.dark-mode .dashboard .med-row,
-html.dark-mode .dashboard .habit-tracker-shell {
+:host-context(.dark-mode) .dashboard .panel-title,
+:host-context(.dark-mode) .dashboard .med-row,
+:host-context(.dark-mode) .dashboard .habit-tracker-shell {
   border-color: #3d4943 !important;
 }
 
-html.dark-mode .dashboard .med-row {
+:host-context(.dark-mode) .dashboard .med-row {
   background: transparent !important;
   color: #eaf1ed !important;
 }
@@ -8965,51 +8965,51 @@ html.dark-mode .dashboard .med-row {
 /* =========================================================
    CORREÇÃO DEFINITIVA — AGENDA DIÁRIA SEM FUNDOS BRANCOS
    ========================================================= */
-html.dark-mode .dashboard .agenda-top-cards .priorities-note,
-html.dark-mode .dashboard .agenda-top-cards .recurring-agenda,
-html.dark-mode .dashboard .agenda-top-cards .agenda-note,
-html.dark-mode .dashboard .agenda-top-cards .priority-card,
-html.dark-mode .dashboard .agenda-top-cards .priority-box {
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priorities-note,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .recurring-agenda,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .agenda-note,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priority-card,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priority-box {
   background: #202925 !important;
   border-color: #3d4943 !important;
   color: #dce7e1 !important;
 }
 
-html.dark-mode .dashboard .agenda-top-cards .priorities-note *,
-html.dark-mode .dashboard .agenda-top-cards .recurring-agenda *,
-html.dark-mode .dashboard .agenda-top-cards .agenda-note * {
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priorities-note *,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .recurring-agenda *,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .agenda-note * {
   color: #dce7e1 !important;
 }
 
-html.dark-mode .dashboard .agenda-top-cards .priorities-note input,
-html.dark-mode .dashboard .agenda-top-cards .priority-add input {
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priorities-note input,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priority-add input {
   background: #202624 !important;
   border-color: #46534c !important;
   color: #eef3f0 !important;
 }
 
-html.dark-mode .dashboard .agenda-top-cards .priorities-note input::placeholder,
-html.dark-mode .dashboard .agenda-top-cards .priority-add input::placeholder {
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priorities-note input::placeholder,
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priority-add input::placeholder {
   color: #91a19a !important;
 }
 
-html.dark-mode .dashboard .agenda-top-cards .priority-add button {
+:host-context(.dark-mode) .dashboard .agenda-top-cards .priority-add button {
   background: #a9d1c0 !important;
   color: #ffffff !important;
 }
 
-html.dark-mode .dashboard .agenda-panel,
-html.dark-mode .dashboard .agenda-header,
-html.dark-mode .dashboard .timeline,
-html.dark-mode .dashboard .main-layout,
-html.dark-mode .dashboard .agenda-column {
+:host-context(.dark-mode) .dashboard .agenda-panel,
+:host-context(.dark-mode) .dashboard .agenda-header,
+:host-context(.dark-mode) .dashboard .timeline,
+:host-context(.dark-mode) .dashboard .main-layout,
+:host-context(.dark-mode) .dashboard .agenda-column {
   box-shadow: none !important;
 }
 
-html.dark-mode .dashboard .agenda-panel::before,
-html.dark-mode .dashboard .agenda-panel::after,
-html.dark-mode .dashboard .agenda-top-cards::before,
-html.dark-mode .dashboard .agenda-top-cards::after {
+:host-context(.dark-mode) .dashboard .agenda-panel::before,
+:host-context(.dark-mode) .dashboard .agenda-panel::after,
+:host-context(.dark-mode) .dashboard .agenda-top-cards::before,
+:host-context(.dark-mode) .dashboard .agenda-top-cards::after {
   background: transparent !important;
   border-color: transparent !important;
 }
