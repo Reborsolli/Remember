@@ -26,15 +26,6 @@ spring:
   jackson:
     time-zone: America/Sao_Paulo
 
-app:
-  cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://127.0.0.1:4200}
-  google:
-    client-id: ${GOOGLE_CLIENT_ID:}
-  mail:
-    enabled: ${MAIL_ENABLED:false}
-    from: ${MAIL_FROM:rememberplanner@gmail.com}
-
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
     port: ${MAIL_PORT:587}
@@ -46,6 +37,15 @@ app:
           auth: true
           starttls:
             enable: true
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://127.0.0.1:4200}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+  mail:
+    enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:rememberplanner@gmail.com}
 
 logging:
   level:
