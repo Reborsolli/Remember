@@ -2343,3 +2343,93 @@ html.dark-mode .topbar {
   background: #151b19 !important;
   border-bottom: 1px solid #303a35 !important;
 }
+
+/* =========================================================
+   CORREÇÃO FINAL — TEMA NOITE E MENU
+   ========================================================= */
+html.dark-mode body,
+html.dark-mode .app-shell,
+html.dark-mode .main-area,
+html.dark-mode .page-content {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+html.dark-mode .app-shell > .sidebar,
+html.dark-mode .app-shell > .sidebar.mobile-open {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+  border-right: 1px solid #303a35 !important;
+  box-shadow: none !important;
+}
+
+html.dark-mode .app-shell > .main-area > .topbar {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+  border-bottom: 1px solid #303a35 !important;
+}
+
+html.dark-mode .app-shell > .main-area > .page-content {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+html.dark-mode .sidebar .brand,
+html.dark-mode .sidebar .navigation,
+html.dark-mode .sidebar .nav-section,
+html.dark-mode .sidebar .sidebar-bottom-actions {
+  background: transparent !important;
+}
+
+html.dark-mode .sidebar .nav-item,
+html.dark-mode .sidebar .sidebar-action {
+  color: #aebbb5 !important;
+  background: transparent !important;
+}
+
+html.dark-mode .sidebar .nav-item:hover,
+html.dark-mode .sidebar .sidebar-action:hover {
+  background: #27312d !important;
+  color: #eef5f1 !important;
+}
+
+html.dark-mode .sidebar .nav-item.active {
+  background: #2f8f69 !important;
+  color: #fff !important;
+}
+
+html.dark-mode .sidebar .theme-sidebar-action {
+  background: #202925 !important;
+  color: #c9d8d1 !important;
+}
+
+html.dark-mode .sidebar .sidebar-motivation-card {
+  background: #20382f !important;
+  border: 1px solid #35594b !important;
+  color: #e8f2ed !important;
+}
+
+html.dark-mode .sidebar-menu-button,
+html.dark-mode .mobile-top-menu-button {
+  background: #2f8f69 !important;
+  color: #fff !important;
+  border-color: #3ba77c !important;
+}
+
+html.dark-mode .search {
+  background: #202925 !important;
+  border-color: #36443d !important;
+}
+
+html.dark-mode .search input {
+  color: #eef5f1 !important;
+}
+
+html.dark-mode .profile,
+html.dark-mode .top-actions {
+  color: #dce7e1 !important;
+}
+
+html.dark-mode .mobile-menu-overlay {
+  background: rgba(0,0,0,.48) !important;
+}
