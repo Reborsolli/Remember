@@ -2293,3 +2293,53 @@ html.dark-mode .app-shell > .sidebar .sidebar-motivation-card * {
 html.dark-mode .app-shell > .main-area > .topbar {
   background: #202624 !important;
 }
+
+/* =========================================================
+   MODO NOITE — SHELL SEM ÁREAS BRANCAS
+   ========================================================= */
+html.dark-mode,
+html.dark-mode body {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+html.dark-mode .app-shell,
+html.dark-mode .main-area,
+html.dark-mode .page-content {
+  background: #151b19 !important;
+}
+
+html.dark-mode .sidebar,
+html.dark-mode .sidebar.mobile-open {
+  background: #151b19 !important;
+  border-right: 1px solid #303a35 !important;
+  color: #eaf1ed !important;
+}
+
+html.dark-mode .sidebar .navigation,
+html.dark-mode .sidebar .sidebar-bottom-actions {
+  background: transparent !important;
+}
+
+html.dark-mode .sidebar .nav-item,
+html.dark-mode .sidebar .sidebar-action,
+html.dark-mode .sidebar .section-title {
+  background: transparent !important;
+  color: #aebbb5 !important;
+}
+
+html.dark-mode .sidebar .nav-item.active {
+  background: #2f8f69 !important;
+  color: #ffffff !important;
+}
+
+html.dark-mode .sidebar .sidebar-motivation-card {
+  background: #20382f !important;
+  border: 1px solid #35594b !important;
+  color: #e8f2ed !important;
+}
+
+html.dark-mode .topbar {
+  background: #151b19 !important;
+  border-bottom: 1px solid #303a35 !important;
+}
