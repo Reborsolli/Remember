@@ -2083,29 +2083,29 @@ body {
    ACABAMENTO FINAL — MODO NOITE + VOLTAR
    ========================================================= */
 .page-back-button {
-  width: 30px;
-  height: 30px;
-  margin: 0 0 10px 2px;
+  width: 28px;
+  height: 28px;
+  margin: -4px 0 8px 0;
   display: grid;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 8px;
   background: transparent;
-  color: #7b8d87;
+  color: #78908a;
   cursor: pointer;
-  opacity: .72;
-  transition: .18s ease;
+  opacity: .62;
+  transition: background .18s ease, color .18s ease, opacity .18s ease;
 }
 .page-back-button:hover {
-  background: rgba(79,159,131,.09);
+  background: rgba(79,159,131,.08);
   color: #4f9f83;
   opacity: 1;
 }
 .page-back-button mat-icon {
-  width: 17px;
-  height: 17px;
-  font-size: 17px;
+  width: 19px;
+  height: 19px;
+  font-size: 19px;
 }
 
 html.dark-mode .page-content {
