@@ -8725,3 +8725,66 @@ html.dark-mode .dashboard .timeline .event-card {
   border-color: #4d5a53 !important;
   color: #eef3f0 !important;
 }
+
+/* =========================================================
+   DARK MODE — PATCH FINAL HOME
+   Corrige os blocos que ainda ficavam claros no modo noite.
+   ========================================================= */
+html.dark-mode .dashboard .welcome {
+  background: #151b19 !important;
+  color: #eef5f1 !important;
+}
+
+html.dark-mode .dashboard .agenda-panel {
+  background: #202825 !important;
+  border-color: #3d4943 !important;
+  color: #eef5f1 !important;
+}
+
+html.dark-mode .dashboard .agenda-header {
+  background: #29322f !important;
+  border-color: #414d47 !important;
+}
+
+html.dark-mode .dashboard .agenda-top-cards {
+  background: transparent !important;
+}
+
+html.dark-mode .dashboard .priorities-note,
+html.dark-mode .dashboard .recurring-agenda {
+  background: #29322f !important;
+  border-color: #46534c !important;
+  color: #dce7e1 !important;
+}
+
+html.dark-mode .dashboard .priorities-note *,
+html.dark-mode .dashboard .recurring-agenda * {
+  color: #dce7e1 !important;
+}
+
+html.dark-mode .dashboard .priorities-note input,
+html.dark-mode .dashboard .priority-add input {
+  background: #202624 !important;
+  border-color: #4d5a53 !important;
+  color: #eef3f0 !important;
+}
+
+html.dark-mode .dashboard .priorities-note input::placeholder,
+html.dark-mode .dashboard .priority-add input::placeholder {
+  color: #91a099 !important;
+}
+
+html.dark-mode .dashboard .timeline {
+  background: #202825 !important;
+  border-color: #3d4943 !important;
+}
+
+html.dark-mode .dashboard .timeline .hour-line,
+html.dark-mode .dashboard .timeline .time-row {
+  border-color: #3b4741 !important;
+}
+
+html.dark-mode .dashboard .timeline .time-label,
+html.dark-mode .dashboard .timeline .hour-label {
+  color: #aebcb5 !important;
+}
