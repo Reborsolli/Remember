@@ -2639,3 +2639,76 @@ html.dark-mode .app-shell > .main-area > .topbar {
 html.dark-mode .page-content > * {
   background-color: transparent;
 }
+
+
+/* =========================================================
+   NOITE — ÚLTIMA CAMADA: ZERO FAIXAS BRANCAS
+   A classe dark-mode é aplicada no .app-shell em runtime.
+   ========================================================= */
+.app-shell.dark-mode,
+.app-shell.dark-mode *,
+body.dark-mode,
+body.dark-mode app-root {
+  scrollbar-color: #46534d #151b19;
+}
+
+.app-shell.dark-mode,
+.app-shell.dark-mode .main-area,
+.app-shell.dark-mode .page-content,
+.app-shell.dark-mode .topbar,
+.app-shell.dark-mode .sidebar,
+.app-shell.dark-mode .brand,
+.app-shell.dark-mode .navigation,
+.app-shell.dark-mode .nav-section,
+.app-shell.dark-mode .sidebar-bottom-actions,
+.app-shell.dark-mode .sidebar-motivation-card {
+  background-color: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+.app-shell.dark-mode .topbar {
+  background: #151b19 !important;
+  border-bottom-color: #303a35 !important;
+}
+
+.app-shell.dark-mode .sidebar {
+  background: #151b19 !important;
+  border-right-color: #303a35 !important;
+}
+
+.app-shell.dark-mode .page-content {
+  background: #151b19 !important;
+}
+
+/* Nunca deixar uma regra de página voltar para branco no modo noite. */
+.app-shell.dark-mode .page-content > * {
+  background-color: transparent;
+}
+
+/* Menu aberto: o drawer também é escuro. */
+.app-shell.dark-mode .sidebar.mobile-open {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+/* =========================================================
+   NOITE — SUPERFÍCIES CLARAS DO SHELL
+   ========================================================= */
+.app-shell.dark-mode .search,
+.app-shell.dark-mode .search-results,
+.app-shell.dark-mode .theme-toggle {
+  background: #202925 !important;
+  border-color: #36443d !important;
+  color: #eaf1ed !important;
+}
+
+.app-shell.dark-mode .sidebar-action:first-child {
+  background: #202925 !important;
+}
+
+.app-shell.dark-mode .mobile-top-menu-button,
+.app-shell.dark-mode .sidebar-menu-button {
+  background: #2f8f69 !important;
+  color: #fff !important;
+}
+
