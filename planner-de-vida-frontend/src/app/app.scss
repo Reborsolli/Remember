@@ -3081,3 +3081,53 @@ html.dark-mode .page-back-button,
     margin: 0 auto !important;
   }
 }
+
+
+/* =========================================================
+   FIX FINAL — MODO NOITE SEM FUNDOS BRANCOS
+   ========================================================= */
+html.dark-mode,
+html.dark-mode body,
+html.dark-mode app-root,
+html.dark-mode .app-shell,
+html.dark-mode .app-shell .main-area,
+html.dark-mode .app-shell .page-content {
+  background: #151b19 !important;
+  background-color: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+html.dark-mode .app-shell .sidebar,
+html.dark-mode .app-shell .sidebar *,
+html.dark-mode .app-shell .topbar {
+  background-color: #151b19 !important;
+}
+
+html.dark-mode .app-shell .sidebar {
+  border-right-color: #303a35 !important;
+}
+
+html.dark-mode .page-content > *,
+html.dark-mode .page-content > *::before,
+html.dark-mode .page-content > *::after {
+  background-color: transparent;
+}
+
+html.dark-mode .page-content app-today,
+html.dark-mode .page-content app-weekly-planner,
+html.dark-mode .page-content app-monthly-planner,
+html.dark-mode .page-content app-notes,
+html.dark-mode .page-content app-habits,
+html.dark-mode .page-content app-medications,
+html.dark-mode .page-content app-metric {
+  display: block;
+  background: #151b19 !important;
+  background-color: #151b19 !important;
+}
+
+@media (max-width: 700px) {
+  html.dark-mode .app-shell .sidebar {
+    background: #151b19 !important;
+    color: #eaf1ed !important;
+  }
+}
