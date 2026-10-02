@@ -187,9 +187,13 @@
                   <span class="event-icon">{{ item.icon || '📌' }}</span>
                   <span class="event-copy">
                     <strong>{{ item.title }}</strong>
-                    @if (item.description) { <small>{{ item.description }}</small> }
+                    @if (item.description) {
+                      <small>{{ item.description }}</small>
+                    }
                   </span>
-                  <span class="event-time">{{ formatTime(item.startTime) }}@if (item.endTime) { · {{ formatTime(item.endTime) }} }</span>
+                  <span class="event-time">
+                    {{ formatTime(item.startTime) }}{{ item.endTime ? ' · ' + formatTime(item.endTime) : '' }}
+                  </span>
                   <mat-icon>chevron_right</mat-icon>
                 </button>
               }
@@ -380,7 +384,11 @@
       </div>
 
       <div class="modal-footer">
-        @if (editingEvent) { <button class="delete-event" type="button" (click)="deleteEvent()" [disabled]="savingEvent"><mat-icon>delete_outline</mat-icon>Excluir</button> }
+        @if (editingEvent) {
+          <button class="delete-event" type="button" (click)="deleteEvent()" [disabled]="savingEvent">
+            <mat-icon>delete_outline</mat-icon>Excluir
+          </button>
+        }
         <div class="footer-actions"><button class="cancel" type="button" (click)="closeEventModal()" [disabled]="savingEvent">Cancelar</button><button class="save-event" type="button" (click)="saveEvent()" [disabled]="savingEvent || !eventForm.title.trim() || !eventForm.eventDate"><mat-icon>{{ savingEvent ? 'hourglass_top' : 'check' }}</mat-icon>{{ savingEvent ? 'Salvando...' : 'Salvar compromisso' }}</button></div>
       </div>
     </section>
