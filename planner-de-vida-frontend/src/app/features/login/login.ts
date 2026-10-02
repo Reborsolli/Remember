@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
@@ -11,18 +11,26 @@ import { finalize, timeout } from 'rxjs/operators';
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })
-export class Login {
+export class Login implements AfterViewInit {
   private router = inject(Router);
   private api = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
-  loading = false;
 
+  @ViewChild('googleButton', { static: false })
+  googleButton?: ElementRef<HTMLDivElement>;
+
+  loading = false;
+  googleLoading = false;
   email = '';
   password = '';
   rememberMe = true;
   error = '';
   popupMessage = '';
   popupType: 'user' | 'password' | 'connection' = 'user';
+
+  ngAfterViewInit() {
+    this.setupGoogle();
+  }
 
   submit() {
     if (this.loading) return;
@@ -44,48 +52,128 @@ export class Login {
       })
     ).subscribe({
       next: result => {
-        if (!result.authenticated) {
-          const message = result.message === 'USER_NOT_FOUND'
-            ? 'Usuário não existe.'
-            : 'Senha incorreta.';
-          const type = result.message === 'USER_NOT_FOUND' ? 'user' : 'password';
-          this.showPopup(message, type);
+        if (!result.authenticated || !result.token || !result.user) {
+          this.showPopup(
+            result.message === 'USER_NOT_FOUND' ? 'Usuário não existe.' : 'Senha incorreta.',
+            result.message === 'USER_NOT_FOUND' ? 'user' : 'password'
+          );
           return;
         }
 
-        if (!('token' in result) || !('user' in result) || !result.token || !result.user) {
-          this.showPopup('Não foi possível concluir o login. Tente novamente.', 'connection');
-          return;
-        }
-
-        const token = result.token;
-        const user = result.user;
-
-        if (typeof window !== 'undefined') {
-          window.localStorage.setItem('remember-auth', 'true');
-          window.localStorage.setItem('remember-auth-token', token);
-          window.localStorage.setItem('remember-user-email', user.email);
-          window.localStorage.setItem('remember-user-name', user.name);
-        }
-        this.cdr.detectChanges();
-        this.router.navigateByUrl('/today');
+        this.finishLogin(result.token, result.user);
       },
       error: error => {
         console.error('[LOGIN] Falha na autenticação:', error);
         const code = error?.error?.message;
+        const type = code === 'USER_NOT_FOUND' ? 'user' : error?.status === 401 ? 'password' : 'connection';
         const message = code === 'USER_NOT_FOUND'
           ? 'Usuário não existe.'
           : error?.status === 401
             ? 'Senha incorreta.'
             : 'Não foi possível conectar ao servidor.';
-        const type = code === 'USER_NOT_FOUND'
-          ? 'user'
-          : error?.status === 401
-            ? 'password'
-            : 'connection';
         this.showPopup(message, type);
       }
-    });;;
+    });
+  }
+
+  private setupGoogle() {
+    this.api.googleConfig().subscribe({
+      next: config => {
+        if (!config.clientId) {
+          this.googleLoading = false;
+          return;
+        }
+        this.waitForGoogle(config.clientId, 0);
+      },
+      error: () => {
+        this.googleLoading = false;
+      }
+    });
+  }
+
+  private waitForGoogle(clientId: string, attempt: number) {
+    const googleApi = (window as any).google;
+    if (googleApi?.accounts?.id && this.googleButton?.nativeElement) {
+      googleApi.accounts.id.initialize({
+        client_id: clientId,
+        callback: (response: { credential: string }) => this.handleGoogleCredential(response.credential),
+        ux_mode: 'popup'
+      });
+
+      this.googleButton.nativeElement.innerHTML = '';
+      googleApi.accounts.id.renderButton(this.googleButton.nativeElement, {
+        type: 'standard',
+        theme: 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'rectangular',
+        width: Math.min(400, this.googleButton.nativeElement.clientWidth || 400),
+        locale: 'pt-BR'
+      });
+      this.googleLoading = false;
+      this.cdr.detectChanges();
+      return;
+    }
+
+    if (attempt < 100) {
+      window.setTimeout(() => this.waitForGoogle(clientId, attempt + 1), 50);
+    } else {
+      this.googleLoading = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  private handleGoogleCredential(credential: string) {
+    if (!credential || this.loading) return;
+
+    this.googleLoading = true;
+
+    this.api.googleLogin(credential).pipe(
+      timeout(10000),
+      finalize(() => {
+        this.googleLoading = false;
+        this.cdr.detectChanges();
+      })
+    ).subscribe({
+      next: result => {
+        if (!result.authenticated || !result.token || !result.user) {
+          this.showPopup(
+            result.message === 'GOOGLE_NOT_CONFIGURED'
+              ? 'O login com Google ainda não foi configurado no servidor.'
+              : 'Não foi possível validar sua conta Google.',
+            'connection'
+          );
+          return;
+        }
+
+        this.finishLogin(result.token, result.user);
+      },
+      error: error => {
+        console.error('[GOOGLE LOGIN]', error);
+        this.showPopup(
+          error?.error?.message === 'GOOGLE_NOT_CONFIGURED'
+            ? 'O login com Google ainda não foi configurado no servidor.'
+            : 'Não foi possível entrar com o Google.',
+          'connection'
+        );
+      }
+    });
+  }
+
+  private finishLogin(token: string, user: { id: number; name: string; email: string }) {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('remember-auth', 'true');
+      window.localStorage.setItem('remember-auth-token', token);
+      window.localStorage.setItem('remember-user-email', user.email);
+      window.localStorage.setItem('remember-user-name', user.name);
+    }
+
+    this.cdr.detectChanges();
+    this.router.navigateByUrl('/today');
+  }
+
+  goToSignup() {
+    this.router.navigateByUrl('/signup');
   }
 
   private showPopup(message: string, type: 'user' | 'password' | 'connection') {
@@ -94,5 +182,8 @@ export class Login {
     this.loading = false;
     this.cdr.detectChanges();
   }
-  closePopup() { this.popupMessage = ''; }
+
+  closePopup() {
+    this.popupMessage = '';
+  }
 }
