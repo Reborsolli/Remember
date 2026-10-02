@@ -9173,3 +9173,94 @@
     overflow-x: hidden !important;
   }
 }
+
+
+/* =========================================================
+   NOITE — REGRAS EXPLÍCITAS FINAIS
+   ========================================================= */
+html.dark-mode .dashboard,
+html.dark-mode .dashboard .main-layout {
+  background: transparent !important;
+}
+
+html.dark-mode .agenda-panel,
+html.dark-mode .agenda-panel.panel {
+  background: #202624 !important;
+  border-color: #343f3a !important;
+  color: #edf3f0 !important;
+}
+
+html.dark-mode .agenda-panel .agenda-header {
+  background: #252e2b !important;
+  border-color: #35413b !important;
+}
+
+html.dark-mode .agenda-panel .agenda-top-cards .agenda-notes,
+html.dark-mode .agenda-panel .agenda-top-cards .agenda-note,
+html.dark-mode .agenda-panel .priorities-note {
+  background: #29322f !important;
+  border-color: #3e4b45 !important;
+  color: #dbe7e1 !important;
+}
+
+html.dark-mode .agenda-panel .priority-lines > span,
+html.dark-mode .agenda-panel .priority-item,
+html.dark-mode .agenda-panel .note-label {
+  color: #dbe7e1 !important;
+}
+
+html.dark-mode .agenda-panel .priority-add input {
+  background: #1a211f !important;
+  border-color: #3c4943 !important;
+  color: #edf3f0 !important;
+}
+
+html.dark-mode .agenda-panel .priority-add button {
+  background: #79bfa2 !important;
+  color: #173128 !important;
+}
+
+html.dark-mode .agenda-panel .recurring-agenda {
+  background: #252e2b !important;
+  border-color: #3b4942 !important;
+}
+
+html.dark-mode .agenda-panel .recurring-agenda-head mat-icon {
+  background: #303a35 !important;
+  border-color: #4b5b53 !important;
+  color: #72c49f !important;
+}
+
+html.dark-mode .agenda-panel .agenda-rule,
+html.dark-mode .agenda-panel .time-line {
+  border-color: #35423c !important;
+}
+
+html.dark-mode .agenda-panel .time-label {
+  color: #9eaca5 !important;
+}
+
+html.dark-mode .agenda-panel .add-slot {
+  background: #29342f !important;
+  border-color: #415048 !important;
+  color: #76c6a1 !important;
+}
+
+html.dark-mode .agenda-panel .agenda-event {
+  background: #2c3632 !important;
+  border-color: #3f4d46 !important;
+  color: #e8f0ec !important;
+}
+
+html.dark-mode .agenda-panel .agenda-event .event-icon {
+  background: #eef4f1 !important;
+  color: #26332e !important;
+}
+
+html.dark-mode .agenda-panel .agenda-event-urgent {
+  background: #3b292c !important;
+}
+
+html.dark-mode .agenda-panel .agenda-event-attention {
+  background: #393529 !important;
+}
