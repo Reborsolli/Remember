@@ -2433,3 +2433,80 @@ html.dark-mode .top-actions {
 html.dark-mode .mobile-menu-overlay {
   background: rgba(0,0,0,.48) !important;
 }
+
+/* =========================================================
+   CORREÇÃO DEFINITIVA — MENU SEM BRANCO NO MODO NOITE
+   O tema também fica no próprio app-shell para garantir que
+   o menu receba o tema mesmo em qualquer viewport.
+   ========================================================= */
+.app-shell.dark-mode,
+.app-shell.dark-mode .main-area,
+.app-shell.dark-mode .page-content {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+.app-shell.dark-mode > .sidebar,
+.app-shell.dark-mode > .sidebar.mobile-open {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+  border-right: 1px solid #303a35 !important;
+  box-shadow: none !important;
+}
+
+.app-shell.dark-mode > .main-area > .topbar {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+  border-bottom: 1px solid #303a35 !important;
+}
+
+.app-shell.dark-mode .brand-name,
+.app-shell.dark-mode .brand-subtitle,
+.app-shell.dark-mode .section-title,
+.app-shell.dark-mode .nav-item,
+.app-shell.dark-mode .sidebar-action,
+.app-shell.dark-mode .profile {
+  color: #dce7e1 !important;
+}
+
+.app-shell.dark-mode .section-title {
+  color: #81918a !important;
+}
+
+.app-shell.dark-mode .nav-item:hover,
+.app-shell.dark-mode .sidebar-action:hover {
+  background: #27312d !important;
+  color: #eef5f1 !important;
+}
+
+.app-shell.dark-mode .nav-item.active {
+  background: #2f8f69 !important;
+  color: #ffffff !important;
+}
+
+.app-shell.dark-mode .sidebar-action.theme-sidebar-action {
+  background: #202925 !important;
+  color: #dce7e1 !important;
+}
+
+.app-shell.dark-mode .sidebar-motivation-card {
+  background: #20382f !important;
+  border: 1px solid #35594b !important;
+  color: #e8f2ed !important;
+}
+
+.app-shell.dark-mode .sidebar-menu-button,
+.app-shell.dark-mode .mobile-top-menu-button {
+  background: #2f8f69 !important;
+  color: #ffffff !important;
+  border-color: #3ba77c !important;
+}
+
+.app-shell.dark-mode .search {
+  background: #202925 !important;
+  border-color: #36443d !important;
+}
+
+.app-shell.dark-mode .search input {
+  color: #eef5f1 !important;
+}
