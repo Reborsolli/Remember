@@ -25,7 +25,7 @@ public class AuthService {
         UserService.AuthenticationResult result = users.authenticate(email, password);
 
         if (result != UserService.AuthenticationResult.SUCCESS) {
-            return new LoginAttempt(result, null);
+            return new LoginAttempt(result.name(), null);
         }
 
         User user = users.findByEmail(email);
