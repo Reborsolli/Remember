@@ -2712,3 +2712,173 @@ body.dark-mode app-root {
   color: #fff !important;
 }
 
+
+
+/* =========================================================
+   MODO NOITE — CAMADA FINAL UNIFICADA
+   Todas as telas do app ficam escuras, sem cartões/áreas
+   brancas herdadas de estilos antigos.
+   ========================================================= */
+
+html.dark-mode,
+html.dark-mode body,
+html.dark-mode app-root {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+html.dark-mode .app-shell,
+html.dark-mode .main-area,
+html.dark-mode .page-content {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+html.dark-mode .app-shell > .sidebar,
+html.dark-mode .app-shell > .sidebar.mobile-open {
+  background: #151b19 !important;
+  background-color: #151b19 !important;
+  color: #eaf1ed !important;
+  border-right: 1px solid #303a35 !important;
+}
+
+html.dark-mode .app-shell > .sidebar .brand,
+html.dark-mode .app-shell > .sidebar .navigation,
+html.dark-mode .app-shell > .sidebar .nav-section,
+html.dark-mode .app-shell > .sidebar .sidebar-bottom-actions {
+  background: transparent !important;
+}
+
+html.dark-mode .app-shell > .sidebar .nav-item,
+html.dark-mode .app-shell > .sidebar .sidebar-action {
+  background: transparent !important;
+  color: #b9c7c0 !important;
+  border-color: transparent !important;
+}
+
+html.dark-mode .app-shell > .sidebar .nav-item:hover,
+html.dark-mode .app-shell > .sidebar .sidebar-action:hover {
+  background: #202925 !important;
+  color: #eef5f1 !important;
+}
+
+html.dark-mode .app-shell > .sidebar .nav-item.active {
+  background: #2f8f69 !important;
+  color: #fff !important;
+}
+
+html.dark-mode .app-shell > .sidebar .theme-sidebar-action {
+  background: #202925 !important;
+  color: #dce7e1 !important;
+}
+
+html.dark-mode .app-shell > .sidebar .sidebar-motivation-card {
+  background: #20382f !important;
+  border-color: #35594b !important;
+  color: #e8f2ed !important;
+}
+
+html.dark-mode .app-shell > .sidebar .sidebar-menu-button {
+  background: #2f8f69 !important;
+  color: #fff !important;
+  border-color: #3ba77c !important;
+}
+
+html.dark-mode .topbar,
+html.dark-mode .main-area > .topbar {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+  border-bottom-color: #303a35 !important;
+}
+
+/* Fundos principais das páginas. */
+html.dark-mode .page-content > *,
+html.dark-mode .page-content app-today,
+html.dark-mode .page-content app-weekly-planner,
+html.dark-mode .page-content app-monthly-planner,
+html.dark-mode .page-content app-notes,
+html.dark-mode .page-content app-habits,
+html.dark-mode .page-content app-medications,
+html.dark-mode .page-content app-metric {
+  background-color: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+/* Cartões e painéis que ainda possam herdar #fff. */
+html.dark-mode .page-content .panel,
+html.dark-mode .page-content .agenda-panel,
+html.dark-mode .page-content .agenda-header,
+html.dark-mode .page-content .agenda-note,
+html.dark-mode .page-content .priorities-note,
+html.dark-mode .page-content .recurring-agenda,
+html.dark-mode .page-content .recurring-box,
+html.dark-mode .page-content .timeline,
+html.dark-mode .page-content .weekly-board,
+html.dark-mode .page-content .week-board,
+html.dark-mode .page-content .day-column,
+html.dark-mode .page-content .folders-section,
+html.dark-mode .page-content .folder-view,
+html.dark-mode .page-content .folder-card,
+html.dark-mode .page-content .note-card,
+html.dark-mode .page-content .empty-note,
+html.dark-mode .page-content .habits-page .habit-tracker,
+html.dark-mode .page-content .medications-page .medication-card,
+html.dark-mode .page-content .metric-card {
+  background: #202925 !important;
+  color: #eaf1ed !important;
+  border-color: #3d4943 !important;
+  box-shadow: none !important;
+}
+
+/* Prioridades: nunca mais cartão branco no modo noite. */
+html.dark-mode .page-content .priorities-note,
+html.dark-mode .page-content .agenda-note.priorities-note {
+  background: #202925 !important;
+  color: #dce7e1 !important;
+  border: 1px solid #3d4943 !important;
+}
+
+html.dark-mode .page-content .priorities-note *,
+html.dark-mode .page-content .recurring-agenda * {
+  color: #dce7e1 !important;
+}
+
+html.dark-mode .page-content input,
+html.dark-mode .page-content textarea,
+html.dark-mode .page-content select {
+  background: #202925 !important;
+  color: #eef5f1 !important;
+  border-color: #46534c !important;
+}
+
+html.dark-mode .page-content input::placeholder,
+html.dark-mode .page-content textarea::placeholder {
+  color: #91a19a !important;
+}
+
+html.dark-mode .page-content button:not(.nav-item):not(.sidebar-action) {
+  border-color: #46534c;
+}
+
+html.dark-mode .page-content .folder-icon,
+html.dark-mode .page-content .note-icon {
+  background: #dceee5 !important;
+}
+
+html.dark-mode .page-content .event-card,
+html.dark-mode .page-content .agenda-event,
+html.dark-mode .page-content .magnet-card,
+html.dark-mode .page-content .recurring-magnet,
+html.dark-mode .page-content .board-tool,
+html.dark-mode .page-content .med-row {
+  background: #29322f !important;
+  color: #eef3f0 !important;
+  border-color: #46534c !important;
+}
+
+/* Remove faixas claras criadas por margens/hosts dos componentes. */
+html.dark-mode .page-content,
+html.dark-mode .page-content::before,
+html.dark-mode .page-content::after {
+  background-color: #151b19 !important;
+}
