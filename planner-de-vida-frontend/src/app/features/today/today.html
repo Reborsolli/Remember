@@ -14,9 +14,13 @@
 
 @if (loading) {
   <div class="loading">Carregando seu dia...</div>
-} @else if (error) {
+}
+
+@if (!loading && error) {
   <div class="error">{{ error }}</div>
-} @else if (data) {
+}
+
+@if (!loading && !error && data) {
 <div class="dashboard" [class.board-first]="screenPreferences.homeOrder === 'board'" [class.weekly-first]="screenPreferences.homeOrder === 'weekly'" [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId" [class.compact-agenda]="!screenPreferences.medications && !screenPreferences.habits">
   <section class="welcome">
     <div class="welcome-identity">
