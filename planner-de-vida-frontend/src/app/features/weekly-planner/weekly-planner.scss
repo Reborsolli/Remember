@@ -1087,3 +1087,53 @@ html.dark-mode .board-tool,
     grid-template-columns: 42px minmax(0,1fr) 42px !important;
   }
 }
+
+
+/* =========================================================
+   NOITE — MINHA SEMANA: ZERO CARDS BRANCOS
+   ========================================================= */
+:host-context(.dark-mode) .weekly-page,
+:host-context(.dark-mode) .weekly-board,
+:host-context(.dark-mode) .week-board,
+:host-context(.dark-mode) .day-column,
+:host-context(.dark-mode) .magnet-card,
+:host-context(.dark-mode) .recurring-magnet,
+:host-context(.dark-mode) .board-tool,
+:host-context(.dark-mode) .recurring-box {
+  background: #202925 !important;
+  color: #eaf1ed !important;
+  border-color: #3d4943 !important;
+}
+
+:host-context(.dark-mode) .day-column {
+  background: #29322f !important;
+}
+
+:host-context(.dark-mode) .magnet-card,
+:host-context(.dark-mode) .recurring-magnet,
+:host-context(.dark-mode) .board-tool {
+  background: #2f3733 !important;
+}
+
+:host-context(.dark-mode) .day-add,
+:host-context(.dark-mode) .week-actions button {
+  background: #29322f !important;
+  color: #eaf1ed !important;
+  border-color: #536059 !important;
+}
+
+:host-context(.dark-mode) .event-modal,
+:host-context(.dark-mode) .modal-head > button {
+  background: #2b332f !important;
+  color: #eaf1ed !important;
+  border-color: #46534c !important;
+}
+
+:host-context(.dark-mode) .event-form input,
+:host-context(.dark-mode) .event-form textarea,
+:host-context(.dark-mode) .event-form select {
+  background: #202925 !important;
+  color: #eef5f1 !important;
+  border-color: #536059 !important;
+}
+
