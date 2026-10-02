@@ -52,12 +52,13 @@
 
       <div class="login-divider"><span>ou</span></div>
 
-      <button type="button" class="google-button">
-        <span class="google-mark">G</span>
-        Continuar com Google
-      </button>
+      <div class="google-button-wrap" #googleButton aria-label="Continuar com Google">
+        @if (googleLoading) {
+          <span class="google-loading">Conectando ao Google...</span>
+        }
+      </div>
 
-      <p class="signup-text">Ainda não tem uma conta? <button type="button">Criar conta</button></p>
+      <p class="signup-text">Ainda não tem uma conta? <button type="button" (click)="goToSignup()">Criar conta</button></p>
     </div>
 
     <small class="login-footer">Ré•Member · Sua vida, organizada com mais leveza.</small>
