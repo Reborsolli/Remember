@@ -3098,19 +3098,13 @@ html.dark-mode .app-shell .page-content {
 }
 
 html.dark-mode .app-shell .sidebar,
-html.dark-mode .app-shell .sidebar *,
 html.dark-mode .app-shell .topbar {
+  background: #151b19 !important;
   background-color: #151b19 !important;
 }
 
 html.dark-mode .app-shell .sidebar {
   border-right-color: #303a35 !important;
-}
-
-html.dark-mode .page-content > *,
-html.dark-mode .page-content > *::before,
-html.dark-mode .page-content > *::after {
-  background-color: transparent;
 }
 
 html.dark-mode .page-content app-today,
