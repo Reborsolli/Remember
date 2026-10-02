@@ -3125,3 +3125,159 @@ html.dark-mode .page-content app-metric {
     color: #eaf1ed !important;
   }
 }
+
+
+/* =========================================================
+   FIX FINAL — MODO NOITE: ZERO FUNDOS BRANCOS + MENU ESCURO
+   A classe dark-mode fica no .app-shell, então estas regras
+   não dependem de html.dark-mode.
+   ========================================================= */
+.app-shell.dark-mode,
+.app-shell.dark-mode body,
+.app-shell.dark-mode .main-area,
+.app-shell.dark-mode .page-content,
+.app-shell.dark-mode .page-content > app-today,
+.app-shell.dark-mode .page-content > app-weekly-planner,
+.app-shell.dark-mode .page-content > app-monthly-planner,
+.app-shell.dark-mode .page-content > app-notes,
+.app-shell.dark-mode .page-content > app-habits,
+.app-shell.dark-mode .page-content > app-medications,
+.app-shell.dark-mode .page-content > app-metric {
+  background: #151b19 !important;
+  background-color: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+.app-shell.dark-mode .sidebar,
+.app-shell.dark-mode .sidebar.mobile-open,
+.app-shell.dark-mode .sidebar .brand,
+.app-shell.dark-mode .sidebar .navigation,
+.app-shell.dark-mode .sidebar .nav-section,
+.app-shell.dark-mode .sidebar .sidebar-bottom-actions {
+  background: #151b19 !important;
+  background-color: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+.app-shell.dark-mode .sidebar .nav-item,
+.app-shell.dark-mode .sidebar .sidebar-action {
+  background: transparent !important;
+  color: #b9c7c0 !important;
+}
+
+.app-shell.dark-mode .sidebar .nav-item.active {
+  background: #2f8f69 !important;
+  color: #ffffff !important;
+}
+
+.app-shell.dark-mode .sidebar .theme-sidebar-action {
+  background: #202925 !important;
+  color: #dce7e1 !important;
+}
+
+.app-shell.dark-mode .sidebar .sidebar-motivation-card {
+  background: #20382f !important;
+  color: #e8f2ed !important;
+  border-color: #35594b !important;
+}
+
+/* Home/agenda: remove os cartões claros herdados do tema claro. */
+.app-shell.dark-mode .page-content .dashboard,
+.app-shell.dark-mode .page-content .welcome,
+.app-shell.dark-mode .page-content .main-layout,
+.app-shell.dark-mode .page-content .agenda-column,
+.app-shell.dark-mode .page-content .dashboard-grid,
+.app-shell.dark-mode .page-content .home-weekly-planner {
+  background: transparent !important;
+  color: #eaf1ed !important;
+}
+
+.app-shell.dark-mode .page-content .agenda-panel {
+  background: #202624 !important;
+  color: #edf3f0 !important;
+  border-color: #343f3a !important;
+}
+
+.app-shell.dark-mode .page-content .agenda-header {
+  background: #252e2b !important;
+  color: #edf3f0 !important;
+}
+
+.app-shell.dark-mode .page-content .agenda-note,
+.app-shell.dark-mode .page-content .priorities-note,
+.app-shell.dark-mode .page-content .recurring-agenda,
+.app-shell.dark-mode .page-content .recurring-box {
+  background: #202925 !important;
+  color: #dce7e1 !important;
+  border-color: #3d4943 !important;
+}
+
+.app-shell.dark-mode .page-content .priority-add input,
+.app-shell.dark-mode .page-content input,
+.app-shell.dark-mode .page-content textarea,
+.app-shell.dark-mode .page-content select {
+  background: #202925 !important;
+  color: #eef5f1 !important;
+  border-color: #46534c !important;
+}
+
+.app-shell.dark-mode .page-content .agenda-event,
+.app-shell.dark-mode .page-content .med-row,
+.app-shell.dark-mode .page-content .panel {
+  background: #202925 !important;
+  color: #eaf1ed !important;
+  border-color: #3d4943 !important;
+}
+
+/* Seta delicada para voltar à tela anterior, sempre dentro do conteúdo. */
+.app-shell .page-content {
+  position: relative !important;
+}
+
+.page-back-button {
+  position: absolute !important;
+  left: 12px !important;
+  top: 12px !important;
+  width: 28px !important;
+  height: 28px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: #82928b !important;
+  box-shadow: none !important;
+  opacity: .72 !important;
+  backdrop-filter: none !important;
+}
+
+.page-back-button:hover {
+  background: rgba(72, 121, 101, .10) !important;
+  color: #69ad8d !important;
+  opacity: 1 !important;
+  transform: translateX(-1px) !important;
+}
+
+.app-shell.dark-mode .page-back-button {
+  background: transparent !important;
+  color: #91a39b !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.app-shell.dark-mode .page-back-button:hover {
+  background: rgba(105, 173, 141, .10) !important;
+  color: #82cda9 !important;
+}
+
+@media (max-width: 700px) {
+  .page-back-button {
+    left: 7px !important;
+    top: 8px !important;
+    width: 26px !important;
+    height: 26px !important;
+  }
+
+  .app-shell.dark-mode .sidebar.mobile-open {
+    background: #151b19 !important;
+    background-color: #151b19 !important;
+  }
+}
