@@ -1137,3 +1137,43 @@ html.dark-mode .board-tool,
   border-color: #536059 !important;
 }
 
+
+
+/* NOITE — planner semanal sem fundos brancos */
+html.dark-mode .weekly-page {
+  color: #edf3f0 !important;
+  background: transparent !important;
+}
+html.dark-mode .weekly-page .weekly-heading h1,
+html.dark-mode .weekly-page .weekly-heading p,
+html.dark-mode .weekly-page .week-actions span {
+  color: #edf3f0 !important;
+}
+html.dark-mode .weekly-page .week-actions button {
+  background: #2c3531 !important;
+  border-color: #4a5750 !important;
+  color: #dce9e2 !important;
+}
+html.dark-mode .weekly-page .weekly-board {
+  background: #252c29 !important;
+  border-color: #414c47 !important;
+}
+html.dark-mode .weekly-page .day-column {
+  background: #202623 !important;
+  border-color: #4b5751 !important;
+}
+html.dark-mode .weekly-page .today-column {
+  background: #26332d !important;
+  border-color: #72b995 !important;
+}
+html.dark-mode .weekly-page .magnet-card,
+html.dark-mode .weekly-page .recurring-magnet,
+html.dark-mode .weekly-page .board-tool {
+  background: #303834 !important;
+  border-color: #4c5852 !important;
+}
+html.dark-mode .weekly-page .magnet-card strong,
+html.dark-mode .weekly-page .recurring-magnet strong,
+html.dark-mode .weekly-page .board-tool b {
+  color: #edf3f0 !important;
+}
