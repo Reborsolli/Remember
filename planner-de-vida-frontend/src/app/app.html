@@ -1,7 +1,7 @@
 @if (isLoginPage) {
   <router-outlet></router-outlet>
 } @else {
-  <div class="app-shell">
+  <div class="app-shell" [class.dark-mode]="darkMode">
     @if (mobileMenuOpen) { <button class="mobile-menu-overlay" type="button" aria-label="Fechar menu" (click)="closeMobileMenu(); sidebarCollapsed = false"></button> }
     <aside class="sidebar" [class.mobile-open]="mobileMenuOpen" [class.sidebar-collapsed]="sidebarCollapsed">
       <div class="brand">
