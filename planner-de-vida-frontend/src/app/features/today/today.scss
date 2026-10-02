@@ -9133,3 +9133,43 @@
   background: transparent !important;
   border-color: #303a35 !important;
 }
+
+
+/* =========================================================
+   ÚLTIMA CAMADA — HOST DA PÁGINA SEM FAIXAS CLARAS
+   ========================================================= */
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+:host-context(.dark-mode) {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+}
+
+:host-context(.dark-mode) .dashboard,
+:host-context(.dark-mode) .welcome,
+:host-context(.dark-mode) .main-layout,
+:host-context(.dark-mode) .agenda-column,
+:host-context(.dark-mode) .agenda-panel,
+:host-context(.dark-mode) .dashboard-grid,
+:host-context(.dark-mode) .home-weekly-planner {
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+:host-context(.dark-mode) .dashboard {
+  background: #151b19 !important;
+}
+
+@media (max-width: 700px) {
+  :host-context(.dark-mode) .dashboard,
+  :host-context(.dark-mode) .welcome,
+  :host-context(.dark-mode) .main-layout,
+  :host-context(.dark-mode) .home-weekly-planner {
+    width: 100% !important;
+    overflow-x: hidden !important;
+  }
+}
