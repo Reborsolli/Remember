@@ -8788,3 +8788,51 @@ html.dark-mode .dashboard .timeline .time-label,
 html.dark-mode .dashboard .timeline .hour-label {
   color: #aebcb5 !important;
 }
+
+/* =========================================================
+   DARK MODE — SEM BORDAS/PAINÉIS BRANCOS NA AGENDA
+   ========================================================= */
+html.dark-mode .dashboard,
+html.dark-mode .dashboard .welcome,
+html.dark-mode .dashboard .agenda-panel,
+html.dark-mode .dashboard .agenda-top-cards,
+html.dark-mode .dashboard .timeline {
+  background: #151b19 !important;
+  border-color: #303a35 !important;
+  color: #e7efeb !important;
+}
+
+html.dark-mode .dashboard .agenda-panel {
+  border: 1px solid #303a35 !important;
+  box-shadow: none !important;
+}
+
+html.dark-mode .dashboard .agenda-header {
+  background: #202925 !important;
+  border: 1px solid #303a35 !important;
+  color: #eef5f1 !important;
+}
+
+html.dark-mode .dashboard .priorities-note,
+html.dark-mode .dashboard .recurring-agenda {
+  background: #202925 !important;
+  border: 1px solid #3d4943 !important;
+  color: #dce7e1 !important;
+}
+
+html.dark-mode .dashboard .priority-add input {
+  background: #202925 !important;
+  border: 1px solid #46534c !important;
+  color: #eef3f0 !important;
+}
+
+html.dark-mode .dashboard .timeline .hour-line,
+html.dark-mode .dashboard .timeline .time-row {
+  border-color: #303a35 !important;
+}
+
+html.dark-mode .dashboard .event-card {
+  background: #29322f !important;
+  border-color: #46534c !important;
+  color: #eef3f0 !important;
+}
