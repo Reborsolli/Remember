@@ -17,6 +17,9 @@ public class User {
     @Column(name="password_hash", length=500)
     private String passwordHash;
 
+    @Column(name="google_subject", unique=true, length=255)
+    private String googleSubject;
+
     public User() {}
 
     public User(String name, String email) {
@@ -32,4 +35,6 @@ public class User {
     public void setName(String v){name=v;}
     public void setEmail(String v){email=v;}
     public void setPasswordHash(String v){passwordHash=v;}
+    public String getGoogleSubject(){return googleSubject;}
+    public void setGoogleSubject(String v){googleSubject=v;}
 }
