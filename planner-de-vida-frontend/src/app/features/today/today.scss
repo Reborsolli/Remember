@@ -8960,3 +8960,56 @@ html.dark-mode .dashboard .med-row {
   background: transparent !important;
   color: #eaf1ed !important;
 }
+
+
+/* =========================================================
+   CORREÇÃO DEFINITIVA — AGENDA DIÁRIA SEM FUNDOS BRANCOS
+   ========================================================= */
+html.dark-mode .dashboard .agenda-top-cards .priorities-note,
+html.dark-mode .dashboard .agenda-top-cards .recurring-agenda,
+html.dark-mode .dashboard .agenda-top-cards .agenda-note,
+html.dark-mode .dashboard .agenda-top-cards .priority-card,
+html.dark-mode .dashboard .agenda-top-cards .priority-box {
+  background: #202925 !important;
+  border-color: #3d4943 !important;
+  color: #dce7e1 !important;
+}
+
+html.dark-mode .dashboard .agenda-top-cards .priorities-note *,
+html.dark-mode .dashboard .agenda-top-cards .recurring-agenda *,
+html.dark-mode .dashboard .agenda-top-cards .agenda-note * {
+  color: #dce7e1 !important;
+}
+
+html.dark-mode .dashboard .agenda-top-cards .priorities-note input,
+html.dark-mode .dashboard .agenda-top-cards .priority-add input {
+  background: #202624 !important;
+  border-color: #46534c !important;
+  color: #eef3f0 !important;
+}
+
+html.dark-mode .dashboard .agenda-top-cards .priorities-note input::placeholder,
+html.dark-mode .dashboard .agenda-top-cards .priority-add input::placeholder {
+  color: #91a19a !important;
+}
+
+html.dark-mode .dashboard .agenda-top-cards .priority-add button {
+  background: #a9d1c0 !important;
+  color: #ffffff !important;
+}
+
+html.dark-mode .dashboard .agenda-panel,
+html.dark-mode .dashboard .agenda-header,
+html.dark-mode .dashboard .timeline,
+html.dark-mode .dashboard .main-layout,
+html.dark-mode .dashboard .agenda-column {
+  box-shadow: none !important;
+}
+
+html.dark-mode .dashboard .agenda-panel::before,
+html.dark-mode .dashboard .agenda-panel::after,
+html.dark-mode .dashboard .agenda-top-cards::before,
+html.dark-mode .dashboard .agenda-top-cards::after {
+  background: transparent !important;
+  border-color: transparent !important;
+}
