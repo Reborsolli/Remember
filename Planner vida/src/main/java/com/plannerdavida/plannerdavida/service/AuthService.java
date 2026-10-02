@@ -1,53 +1,104 @@
 package com.plannerdavida.plannerdavida.service;
 
 import com.plannerdavida.plannerdavida.entity.User;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
-import java.time.Duration;
-import java.time.Instant;
 import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class AuthService {
-    private static final Duration TOKEN_TTL = Duration.ofHours(24);
-    private record Session(Long userId, Instant expiresAt) {}
     private final UserService users;
-    private final Map<String, Session> sessions = new ConcurrentHashMap<>();
+    private final SessionService sessions;
+    private final RestClient restClient = RestClient.create();
 
-    public AuthService(UserService users) { this.users = users; }
+    @Value("${app.google.client-id:}")
+    private String googleClientId;
+
+    public AuthService(UserService users, SessionService sessions) {
+        this.users = users;
+        this.sessions = sessions;
+    }
 
     public LoginAttempt login(String email, String password) {
         UserService.AuthenticationResult result = users.authenticate(email, password);
+
         if (result != UserService.AuthenticationResult.SUCCESS) {
             return new LoginAttempt(result, null);
         }
 
         User user = users.findByEmail(email);
-        String token = UUID.randomUUID().toString();
-        sessions.put(token, new Session(user.getId(), Instant.now().plus(TOKEN_TTL)));
+        return success(user);
+    }
+
+    public LoginAttempt register(String name, String email, String password) {
+        try {
+            User user = users.register(name, email, password);
+            return success(user);
+        } catch (IllegalArgumentException ex) {
+            return new LoginAttempt(ex.getMessage(), null);
+        }
+    }
+
+    public LoginAttempt loginWithGoogle(String credential) {
+        if (googleClientId == null || googleClientId.isBlank()) {
+            return new LoginAttempt("GOOGLE_NOT_CONFIGURED", null);
+        }
+
+        try {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> payload = restClient.get()
+                    .uri("https://oauth2.googleapis.com/tokeninfo?id_token={credential}", credential)
+                    .retrieve()
+                    .body(Map.class);
+
+            if (payload == null) {
+                return new LoginAttempt("INVALID_GOOGLE_TOKEN", null);
+            }
+
+            String audience = String.valueOf(payload.getOrDefault("aud", ""));
+            String issuer = String.valueOf(payload.getOrDefault("iss", ""));
+            String email = String.valueOf(payload.getOrDefault("email", ""));
+            String subject = String.valueOf(payload.getOrDefault("sub", ""));
+            String name = String.valueOf(payload.getOrDefault("name", ""));
+            boolean emailVerified = Boolean.parseBoolean(String.valueOf(payload.getOrDefault("email_verified", "false")));
+
+            if (!googleClientId.equals(audience)
+                    || !("accounts.google.com".equals(issuer) || "https://accounts.google.com".equals(issuer))
+                    || subject.isBlank()
+                    || email.isBlank()
+                    || !emailVerified) {
+                return new LoginAttempt("INVALID_GOOGLE_TOKEN", null);
+            }
+
+            User user = users.findOrCreateGoogleUser(name, email, subject);
+            return success(user);
+        } catch (Exception ex) {
+            return new LoginAttempt("INVALID_GOOGLE_TOKEN", null);
+        }
+    }
+
+    public String googleClientId() {
+        return googleClientId == null ? "" : googleClientId;
+    }
+
+    private LoginAttempt success(User user) {
+        String token = sessions.create(user);
         return new LoginAttempt(
-            UserService.AuthenticationResult.SUCCESS,
-            new LoginResult(token, user.getId(), user.getName(), user.getEmail())
+                UserService.AuthenticationResult.SUCCESS.name(),
+                new LoginResult(token, user.getId(), user.getName(), user.getEmail())
         );
     }
 
     public Long validate(String token) {
-        if (token == null || token.isBlank()) return null;
-        Session session = sessions.get(token);
-        if (session == null) return null;
-        if (session.expiresAt().isBefore(Instant.now())) {
-            sessions.remove(token);
-            return null;
-        }
-        return session.userId();
+        return sessions.validate(token);
     }
 
     public void logout(String token) {
-        if (token != null) sessions.remove(token);
+        sessions.logout(token);
     }
 
     public record LoginResult(String token, Long userId, String name, String email) {}
-    public record LoginAttempt(UserService.AuthenticationResult status, LoginResult result) {}
+    public record LoginAttempt(String status, LoginResult result) {}
 }
