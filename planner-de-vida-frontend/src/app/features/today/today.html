@@ -210,9 +210,18 @@
       @if (screenPreferences.medications) {
       <article class="panel">
         <div class="panel-title"><h2>💊 Medicamentos</h2><a>Ver todos</a></div>
-        @for (m of data.medications; track m.id) {
-          <button class="med-row" (click)="toggleMedication(m)"><strong>{{ formatTime(m.time) }}</strong><span>{{ m.name }}</span><span class="check" [class.taken]="m.taken">{{ m.taken ? '✓' : '□' }}</span><small>{{ m.taken ? 'Tomei' : 'Tomar' }}</small></button>
-        } @empty { <div class="empty">Nenhum medicamento cadastrado.</div> }
+        @if (data.medications.length > 0) {
+          @for (m of data.medications; track m.id) {
+            <button class="med-row" (click)="toggleMedication(m)">
+              <strong>{{ formatTime(m.time) }}</strong>
+              <span>{{ m.name }}</span>
+              <span class="check" [class.taken]="m.taken">{{ m.taken ? '✓' : '□' }}</span>
+              <small>{{ m.taken ? 'Tomei' : 'Tomar' }}</small>
+            </button>
+          }
+        } @else {
+          <div class="empty">Nenhum medicamento cadastrado.</div>
+        }
       </article>
       }
     </div>
@@ -235,12 +244,14 @@
         <div class="habit-tracker-shell">
           <div class="habit-labels">
             <div class="habit-name-head">HÁBITO</div>
-            @for (h of data.habits; track h.id; let i = $index) {
-              <div class="habit-tracker-name">
-                <span class="habit-mini-dot" [style.--habit-color]="habitColor(i)"></span>
-                <button type="button" (click)="toggleHabit(h)">{{ h.name }}</button>
-              </div>
-            } @empty {
+            @if (data.habits.length > 0) {
+              @for (h of data.habits; track h.id; let i = $index) {
+                <div class="habit-tracker-name">
+                  <span class="habit-mini-dot" [style.--habit-color]="habitColor(i)"></span>
+                  <button type="button" (click)="toggleHabit(h)">{{ h.name }}</button>
+                </div>
+              }
+            } @else {
               <div class="empty">Nenhum hábito cadastrado.</div>
             }
           </div>
