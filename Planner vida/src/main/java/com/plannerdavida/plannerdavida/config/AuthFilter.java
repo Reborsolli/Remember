@@ -21,6 +21,9 @@ public class AuthFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         return "OPTIONS".equalsIgnoreCase(request.getMethod())
             || path.equals("/api/auth/login")
+            || path.equals("/api/auth/register")
+            || path.equals("/api/auth/google")
+            || path.equals("/api/auth/google/config")
             || path.equals("/api/auth/logout");
     }
 
