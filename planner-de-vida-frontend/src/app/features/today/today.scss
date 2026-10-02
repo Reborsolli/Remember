@@ -8836,3 +8836,127 @@ html.dark-mode .dashboard .event-card {
   border-color: #46534c !important;
   color: #eef3f0 !important;
 }
+
+/* =========================================================
+   CORREÇÃO FINAL — AGENDA DIÁRIA SEM ÁREAS BRANCAS
+   ========================================================= */
+html.dark-mode .dashboard,
+html.dark-mode .dashboard .welcome,
+html.dark-mode .dashboard .main-layout,
+html.dark-mode .dashboard .agenda-column,
+html.dark-mode .dashboard .agenda-panel,
+html.dark-mode .dashboard .agenda-top-cards,
+html.dark-mode .dashboard .timeline,
+html.dark-mode .dashboard .dashboard-grid {
+  background: #151b19 !important;
+  color: #eaf1ed !important;
+  border-color: #303a35 !important;
+}
+
+html.dark-mode .dashboard .agenda-panel {
+  border: 1px solid #303a35 !important;
+  box-shadow: none !important;
+}
+
+html.dark-mode .dashboard .agenda-header {
+  background: #202925 !important;
+  border: 1px solid #303a35 !important;
+  color: #eef5f1 !important;
+}
+
+html.dark-mode .dashboard .agenda-calendar {
+  background: #343e39 !important;
+  border-color: #536059 !important;
+  color: #eef5f1 !important;
+}
+
+html.dark-mode .dashboard .agenda-day-info h1,
+html.dark-mode .dashboard .agenda-day-info p,
+html.dark-mode .dashboard .agenda-day-info,
+html.dark-mode .dashboard .agenda-header .eyebrow {
+  color: #eef5f1 !important;
+}
+
+html.dark-mode .dashboard .agenda-day-info p {
+  color: #aebbb5 !important;
+}
+
+html.dark-mode .dashboard .agenda-day-nav {
+  background: #29322f !important;
+  border: 1px solid #536059 !important;
+  color: #eef5f1 !important;
+}
+
+html.dark-mode .dashboard .agenda-day-nav:hover {
+  background: #34413b !important;
+  border-color: #68b994 !important;
+}
+
+html.dark-mode .dashboard .add-event {
+  background: linear-gradient(135deg,#5798bd,#4f9f83) !important;
+  color: #fff !important;
+}
+
+html.dark-mode .dashboard .priorities-note,
+html.dark-mode .dashboard .recurring-agenda {
+  background: #202925 !important;
+  border: 1px solid #3d4943 !important;
+  color: #dce7e1 !important;
+}
+
+html.dark-mode .dashboard .priority-add input {
+  background: #202925 !important;
+  border: 1px solid #46534c !important;
+  color: #eef3f0 !important;
+}
+
+html.dark-mode .dashboard .priority-add input::placeholder {
+  color: #91a19a !important;
+}
+
+html.dark-mode .dashboard .priority-add button {
+  background: #a9d1c0 !important;
+  color: #fff !important;
+}
+
+html.dark-mode .dashboard .agenda-rule,
+html.dark-mode .dashboard .time-row,
+html.dark-mode .dashboard .time-line {
+  border-color: #303a35 !important;
+}
+
+html.dark-mode .dashboard .time-label {
+  color: #9eada6 !important;
+}
+
+html.dark-mode .dashboard .agenda-event {
+  background: #29332f !important;
+  border-color: #46534c !important;
+  color: #eef3f0 !important;
+}
+
+html.dark-mode .dashboard .agenda-event strong {
+  color: #eef3f0 !important;
+}
+
+html.dark-mode .dashboard .agenda-event small,
+html.dark-mode .dashboard .event-time {
+  color: #aebbb5 !important;
+}
+
+html.dark-mode .dashboard .panel {
+  background: #202925 !important;
+  border-color: #3d4943 !important;
+  color: #eaf1ed !important;
+}
+
+html.dark-mode .dashboard .panel-title,
+html.dark-mode .dashboard .med-row,
+html.dark-mode .dashboard .habit-tracker-shell {
+  border-color: #3d4943 !important;
+}
+
+html.dark-mode .dashboard .med-row {
+  background: transparent !important;
+  color: #eaf1ed !important;
+}
