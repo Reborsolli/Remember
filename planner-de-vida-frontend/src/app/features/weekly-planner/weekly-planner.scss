@@ -943,3 +943,49 @@ html.dark-mode .weekly-page .week-actions button:hover,
   border-color: #68b994 !important;
   color: #ffffff !important;
 }
+
+/* =========================================================
+   DARK MODE — ÁREA SEMANAL SEM FAIXAS BRANCAS
+   ========================================================= */
+:host-context(.dark-mode) {
+  display: block;
+  background: #151b19 !important;
+  color: #e7efeb !important;
+}
+
+html.dark-mode .weekly-page,
+:host-context(.dark-mode) .weekly-page {
+  width: 100% !important;
+  max-width: 1500px !important;
+  margin-inline: auto !important;
+  background: #151b19 !important;
+  color: #e7efeb !important;
+  text-align: center !important;
+}
+
+html.dark-mode .weekly-heading,
+:host-context(.dark-mode) .weekly-heading {
+  text-align: center !important;
+  align-items: center !important;
+}
+
+html.dark-mode .weekly-heading h1,
+html.dark-mode .weekly-heading p,
+:host-context(.dark-mode) .weekly-heading h1,
+:host-context(.dark-mode) .weekly-heading p {
+  text-align: center !important;
+}
+
+html.dark-mode .weekly-page .week-actions button,
+:host-context(.dark-mode) .weekly-page .week-actions button {
+  background: #29322f !important;
+  border: 1px solid #46534c !important;
+  color: #eaf1ed !important;
+  box-shadow: none !important;
+}
+
+html.dark-mode .weekly-page .weekly-board,
+:host-context(.dark-mode) .weekly-page .weekly-board {
+  background: #202925 !important;
+  border-color: #3d4943 !important;
+}
