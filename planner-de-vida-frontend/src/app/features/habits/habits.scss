@@ -1063,3 +1063,28 @@
     overflow-y: auto !important;
   }
 }
+
+
+/* =========================================================
+   NOITE — HÁBITOS: BASE SEM FAIXAS CLARAS
+   ========================================================= */
+:host-context(.dark-mode) .habits-page,
+:host-context(.dark-mode) .habit-board,
+:host-context(.dark-mode) .habit-tracker-shell,
+:host-context(.dark-mode) .habit-labels,
+:host-context(.dark-mode) .habit-tracker-scroll {
+  background: #202925 !important;
+  color: #eef3f0 !important;
+}
+
+:host-context(.dark-mode) .habit-dot.future,
+:host-context(.dark-mode) .habit-dot {
+  background: #323a36 !important;
+  border-color: #66736c !important;
+}
+
+:host-context(.dark-mode) .habit-dot.completed {
+  background: var(--habit-color) !important;
+  border-color: var(--habit-color) !important;
+}
+
