@@ -65,7 +65,9 @@ public class AuthService {
             String email = String.valueOf(payload.getOrDefault("email", ""));
             String subject = String.valueOf(payload.getOrDefault("sub", ""));
             String name = String.valueOf(payload.getOrDefault("name", ""));
-            boolean emailVerified = Boolean.parseBoolean(String.valueOf(payload.getOrDefault("email_verified", "false")));
+            boolean emailVerified = Boolean.parseBoolean(
+                    String.valueOf(payload.getOrDefault("email_verified", "false"))
+            );
 
             if (!googleClientId.equals(audience)
                     || !("accounts.google.com".equals(issuer) || "https://accounts.google.com".equals(issuer))
@@ -75,12 +77,19 @@ public class AuthService {
                 return new LoginAttempt("INVALID_GOOGLE_TOKEN", null);
             }
 
-            UserService.GoogleUserResult googleUser = users.findOrCreateGoogleUser(name, email, subject);
+            UserService.GoogleUserResult googleUser =
+                    users.findOrCreateGoogleUser(name, email, subject);
 
+            // O e-mail de boas-vindas é enviado SOMENTE quando o Google
+            // cria a conta pela primeira vez. Nos próximos logins, não envia novamente.
             if (googleUser.created()) {
-                emailService.sendAccountCreated(googleUser.user().getName(), googleUser.user().getEmail());
+                emailService.sendWelcomeEmail(
+                        googleUser.user().getName(),
+                        googleUser.user().getEmail()
+                );
             }
 
+            // O login segue normalmente após o cadastro/e-mail.
             return success(googleUser.user());
         } catch (Exception ex) {
             return new LoginAttempt("INVALID_GOOGLE_TOKEN", null);
