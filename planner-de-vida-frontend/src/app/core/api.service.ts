@@ -44,6 +44,10 @@ export class ApiService {
       token?: string;
       user?: { id: number; name: string; email: string };
       message?: string;
+      verificationRequired?: boolean;
+      verificationToken?: string;
+      email?: string;
+      retryAfterSeconds?: number;
     }>(`${this.base}/auth/login`, { email, password }).pipe(
       catchError(error => {
         if (error?.status === 401) {
@@ -52,6 +56,10 @@ export class ApiService {
             token?: string;
             user?: { id: number; name: string; email: string };
             message?: string;
+      verificationRequired?: boolean;
+      verificationToken?: string;
+      email?: string;
+      retryAfterSeconds?: number;
           }>(subscriber => {
             subscriber.next({
               authenticated: false,
@@ -71,6 +79,10 @@ export class ApiService {
       token?: string;
       user?: { id: number; name: string; email: string };
       message?: string;
+      verificationRequired?: boolean;
+      verificationToken?: string;
+      email?: string;
+      retryAfterSeconds?: number;
     }>(`${this.base}/auth/register`, { name, email, password });
   }
 
@@ -84,7 +96,31 @@ export class ApiService {
       token?: string;
       user?: { id: number; name: string; email: string };
       message?: string;
+      verificationRequired?: boolean;
+      verificationToken?: string;
+      email?: string;
+      retryAfterSeconds?: number;
     }>(`${this.base}/auth/google`, { credential });
+  }
+
+  verifyEmail(token: string, code: string) {
+    return this.http.post<{
+      authenticated: boolean;
+      token?: string;
+      user?: { id: number; name: string; email: string };
+      message?: string;
+    }>(`${this.base}/auth/email/verify`, { token, code });
+  }
+
+  resendEmailVerification(token: string) {
+    return this.http.post<{
+      authenticated: boolean;
+      verificationRequired?: boolean;
+      verificationToken?: string;
+      email?: string;
+      retryAfterSeconds?: number;
+      message?: string;
+    }>(`${this.base}/auth/email/resend`, { token });
   }
 
   logout() {
