@@ -52,9 +52,22 @@
 
       <div class="login-divider"><span>ou</span></div>
 
-      <div class="google-button-wrap" #googleButton aria-label="Continuar com Google">
-        @if (googleLoading) {
-          <span class="google-loading">Conectando ao Google...</span>
+      <div class="google-login-area" aria-label="Login com Google">
+        <div
+          class="google-button-wrap"
+          #googleButton
+          [class.google-rendered]="googleReady">
+        </div>
+
+        @if (!googleReady) {
+          <button
+            type="button"
+            class="google-fallback-button"
+            (click)="connectGoogle()"
+            [disabled]="googleLoading">
+            <span class="google-g-mark">G</span>
+            <span>{{ googleLoading ? 'Conectando ao Google...' : 'Continuar com Google' }}</span>
+          </button>
         }
       </div>
 
