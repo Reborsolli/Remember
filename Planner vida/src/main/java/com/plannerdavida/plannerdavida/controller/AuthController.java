@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestController
@@ -20,28 +21,41 @@ public class AuthController {
     public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest request) {
         var attempt = auth.login(request.email(), request.password());
 
-        if (!"SUCCESS".equals(attempt.status())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("authenticated", false, "message", attempt.status()));
+        if ("SUCCESS".equals(attempt.status())) {
+            return ResponseEntity.ok(successBody(attempt.result()));
         }
 
-        return ResponseEntity.ok(successBody(attempt.result()));
+        if ("VERIFICATION_REQUIRED".equals(attempt.status())) {
+            return ResponseEntity.ok(verificationBody(attempt));
+        }
+
+        if ("EMAIL_SEND_FAILED".equals(attempt.status())) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(errorBody(attempt.status()));
+        }
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(errorBody(attempt.status()));
     }
 
     @PostMapping("/register")
     public ResponseEntity<Map<String, Object>> register(@RequestBody RegisterRequest request) {
         var attempt = auth.register(request.name(), request.email(), request.password());
 
-        if (!"SUCCESS".equals(attempt.status())) {
-            HttpStatus status = "EMAIL_ALREADY_EXISTS".equals(attempt.status())
-                    ? HttpStatus.CONFLICT
-                    : HttpStatus.BAD_REQUEST;
-
-            return ResponseEntity.status(status)
-                    .body(Map.of("authenticated", false, "message", attempt.status()));
+        if ("VERIFICATION_REQUIRED".equals(attempt.status())) {
+            return ResponseEntity.status(HttpStatus.CREATED).body(verificationBody(attempt));
         }
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(successBody(attempt.result()));
+        if ("EMAIL_SEND_FAILED".equals(attempt.status())) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(errorBody(attempt.status()));
+        }
+
+        HttpStatus status = "EMAIL_ALREADY_EXISTS".equals(attempt.status())
+                ? HttpStatus.CONFLICT
+                : HttpStatus.BAD_REQUEST;
+
+        return ResponseEntity.status(status).body(errorBody(attempt.status()));
     }
 
     @GetMapping("/google/config")
@@ -53,16 +67,56 @@ public class AuthController {
     public ResponseEntity<Map<String, Object>> google(@RequestBody GoogleRequest request) {
         var attempt = auth.loginWithGoogle(request.credential());
 
-        if (!"SUCCESS".equals(attempt.status())) {
-            HttpStatus status = "GOOGLE_NOT_CONFIGURED".equals(attempt.status())
-                    ? HttpStatus.SERVICE_UNAVAILABLE
-                    : HttpStatus.UNAUTHORIZED;
-
-            return ResponseEntity.status(status)
-                    .body(Map.of("authenticated", false, "message", attempt.status()));
+        if ("SUCCESS".equals(attempt.status())) {
+            return ResponseEntity.ok(successBody(attempt.result()));
         }
 
-        return ResponseEntity.ok(successBody(attempt.result()));
+        if ("VERIFICATION_REQUIRED".equals(attempt.status())) {
+            return ResponseEntity.ok(verificationBody(attempt));
+        }
+
+        if ("EMAIL_SEND_FAILED".equals(attempt.status())) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(errorBody(attempt.status()));
+        }
+
+        HttpStatus status = "GOOGLE_NOT_CONFIGURED".equals(attempt.status())
+                ? HttpStatus.SERVICE_UNAVAILABLE
+                : HttpStatus.UNAUTHORIZED;
+
+        return ResponseEntity.status(status).body(errorBody(attempt.status()));
+    }
+
+    @PostMapping("/email/verify")
+    public ResponseEntity<Map<String, Object>> verifyEmail(@RequestBody VerifyEmailRequest request) {
+        var attempt = auth.verifyEmail(request.token(), request.code());
+
+        if ("SUCCESS".equals(attempt.status())) {
+            return ResponseEntity.ok(successBody(attempt.result()));
+        }
+
+        return ResponseEntity.badRequest().body(errorBody(attempt.status()));
+    }
+
+    @PostMapping("/email/resend")
+    public ResponseEntity<Map<String, Object>> resendVerification(@RequestBody ResendVerificationRequest request) {
+        var attempt = auth.resendVerification(request.token());
+
+        if ("VERIFICATION_REQUIRED".equals(attempt.status())) {
+            return ResponseEntity.ok(verificationBody(attempt));
+        }
+
+        if ("RESEND_TOO_SOON".equals(attempt.status())) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body(verificationBody(attempt));
+        }
+
+        if ("EMAIL_SEND_FAILED".equals(attempt.status())) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(errorBody(attempt.status()));
+        }
+
+        return ResponseEntity.badRequest().body(errorBody(attempt.status()));
     }
 
     @PostMapping("/logout")
@@ -83,6 +137,32 @@ public class AuthController {
         );
     }
 
+    private Map<String, Object> verificationBody(AuthService.LoginAttempt attempt) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("authenticated", false);
+        body.put("verificationRequired", true);
+        body.put("message", attempt.status());
+
+        if (attempt.verification() != null) {
+            if (attempt.verification().token() != null) {
+                body.put("verificationToken", attempt.verification().token());
+            }
+            if (attempt.verification().email() != null) {
+                body.put("email", attempt.verification().email());
+            }
+            body.put("retryAfterSeconds", attempt.verification().retryAfterSeconds());
+        }
+
+        return body;
+    }
+
+    private Map<String, Object> errorBody(String status) {
+        return Map.of(
+                "authenticated", false,
+                "message", status
+        );
+    }
+
     private String extractToken(String authorization) {
         if (authorization == null || !authorization.startsWith("Bearer ")) return null;
         return authorization.substring(7).trim();
@@ -91,4 +171,6 @@ public class AuthController {
     public record LoginRequest(String email, String password) {}
     public record RegisterRequest(String name, String email, String password) {}
     public record GoogleRequest(String credential) {}
+    public record VerifyEmailRequest(String token, String code) {}
+    public record ResendVerificationRequest(String token) {}
 }
