@@ -557,17 +557,66 @@ input::placeholder { color: #a0b0b3; }
 }
 
 
+.google-login-area {
+  width: 100%;
+}
+
 .google-button-wrap {
   width: 100%;
   min-height: 46px;
-  display: grid;
+  display: none;
   place-items: center;
   overflow: hidden;
   border-radius: 13px;
 }
+
+.google-button-wrap.google-rendered {
+  display: grid;
+}
+
 .google-button-wrap > div {
   max-width: 100%;
 }
+
+.google-fallback-button {
+  width: 100%;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #dce7e9;
+  border-radius: 13px;
+  background: #fff;
+  color: #50656a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .18s ease;
+}
+
+.google-fallback-button:hover:not(:disabled) {
+  border-color: #c5dadd;
+  box-shadow: 0 6px 16px rgba(61, 106, 116, .08);
+  transform: translateY(-1px);
+}
+
+.google-fallback-button:disabled {
+  opacity: .7;
+  cursor: default;
+}
+
+.google-g-mark {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #4285f4;
+  font-size: 17px;
+  font-weight: 900;
+}
+
 .google-loading {
   color: #718589;
   font-size: 11px;
