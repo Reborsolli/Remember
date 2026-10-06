@@ -55,6 +55,7 @@ public class UserService {
     public enum AuthenticationResult { SUCCESS, USER_NOT_FOUND, INVALID_PASSWORD }
 
     public User findByEmail(String email) {
+        if (email == null || email.isBlank()) return null;
         return repository.findFirstByEmailIgnoreCase(email.trim()).orElse(null);
     }
 
@@ -73,6 +74,8 @@ public class UserService {
 
         User user = new User(cleanName, cleanEmail);
         user.setPasswordHash(hashPassword(cleanPassword));
+        user.setEmailVerified(false);
+        user.setWelcomeEmailSent(false);
         return repository.save(user);
     }
 
@@ -89,6 +92,8 @@ public class UserService {
                     (name == null || name.isBlank()) ? "Usuária Google" : name.trim(),
                     email.trim().toLowerCase()
             );
+            user.setEmailVerified(false);
+            user.setWelcomeEmailSent(false);
             created = true;
         }
 
