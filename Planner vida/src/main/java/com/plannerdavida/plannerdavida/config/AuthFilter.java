@@ -24,6 +24,8 @@ public class AuthFilter extends OncePerRequestFilter {
             || path.equals("/api/auth/register")
             || path.equals("/api/auth/google")
             || path.equals("/api/auth/google/config")
+            || path.equals("/api/auth/email/verify")
+            || path.equals("/api/auth/email/resend")
             || path.equals("/api/auth/logout");
     }
 
