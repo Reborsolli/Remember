@@ -52,6 +52,11 @@ export class Login implements AfterViewInit {
       })
     ).subscribe({
       next: result => {
+        if (result.verificationRequired && result.verificationToken) {
+          this.startEmailVerification(result.verificationToken, result.email || this.email.trim());
+          return;
+        }
+
         if (!result.authenticated || !result.token || !result.user) {
           this.showPopup(
             result.message === 'USER_NOT_FOUND' ? 'Usuário não existe.' : 'Senha incorreta.',
@@ -136,6 +141,11 @@ export class Login implements AfterViewInit {
       })
     ).subscribe({
       next: result => {
+        if (result.verificationRequired && result.verificationToken) {
+          this.startEmailVerification(result.verificationToken, result.email || '');
+          return;
+        }
+
         if (!result.authenticated || !result.token || !result.user) {
           this.showPopup(
             result.message === 'GOOGLE_NOT_CONFIGURED'
@@ -158,6 +168,14 @@ export class Login implements AfterViewInit {
         );
       }
     });
+  }
+
+  private startEmailVerification(token: string, email: string) {
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem('remember-verification-token', token);
+      window.sessionStorage.setItem('remember-verification-email', email);
+    }
+    this.router.navigateByUrl('/confirm-email');
   }
 
   private finishLogin(token: string, user: { id: number; name: string; email: string }) {
