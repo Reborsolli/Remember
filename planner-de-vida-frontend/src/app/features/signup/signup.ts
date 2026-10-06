@@ -70,6 +70,11 @@ export class Signup implements AfterViewInit {
       })
     ).subscribe({
       next: result => {
+        if (result.verificationRequired && result.verificationToken) {
+          this.startEmailVerification(result.verificationToken, result.email || email);
+          return;
+        }
+
         if (!result.authenticated || !result.token || !result.user) {
           this.error = 'Não foi possível criar a conta.';
           return;
@@ -144,6 +149,11 @@ export class Signup implements AfterViewInit {
       })
     ).subscribe({
       next: result => {
+        if (result.verificationRequired && result.verificationToken) {
+          this.startEmailVerification(result.verificationToken, result.email || '');
+          return;
+        }
+
         if (!result.authenticated || !result.token || !result.user) {
           this.error = result.message === 'GOOGLE_NOT_CONFIGURED'
             ? 'O login com Google ainda não foi configurado no servidor.'
@@ -163,6 +173,14 @@ export class Signup implements AfterViewInit {
           : 'Não foi possível entrar com o Google.';
       }
     });
+  }
+
+  private startEmailVerification(token: string, email: string) {
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem('remember-verification-token', token);
+      window.sessionStorage.setItem('remember-verification-email', email);
+    }
+    this.router.navigateByUrl('/confirm-email');
   }
 
   backToLogin() {
