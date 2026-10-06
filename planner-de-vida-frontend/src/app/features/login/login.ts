@@ -21,6 +21,8 @@ export class Login implements AfterViewInit {
 
   loading = false;
   googleLoading = false;
+  googleReady = false;
+  private googleClientId = '';
   email = '';
   password = '';
   rememberMe = true;
@@ -82,18 +84,53 @@ export class Login implements AfterViewInit {
   }
 
   private setupGoogle() {
+    this.googleLoading = true;
     this.api.googleConfig().subscribe({
       next: config => {
-        if (!config.clientId) {
+        this.googleClientId = config.clientId || '';
+        if (!this.googleClientId) {
           this.googleLoading = false;
+          this.googleReady = false;
+          this.cdr.detectChanges();
           return;
         }
-        this.waitForGoogle(config.clientId, 0);
+        this.waitForGoogle(this.googleClientId, 0);
       },
       error: () => {
         this.googleLoading = false;
+        this.googleReady = false;
+        this.cdr.detectChanges();
       }
     });
+  }
+
+  connectGoogle() {
+    if (this.googleReady) return;
+
+    if (!this.googleClientId) {
+      this.api.googleConfig().subscribe({
+        next: config => {
+          this.googleClientId = config.clientId || '';
+          if (!this.googleClientId) {
+            this.showPopup(
+              'O login com Google ainda não foi configurado no servidor.',
+              'connection'
+            );
+            return;
+          }
+          this.waitForGoogle(this.googleClientId, 0);
+        },
+        error: () => {
+          this.showPopup(
+            'Não foi possível carregar o login com Google.',
+            'connection'
+          );
+        }
+      });
+      return;
+    }
+
+    this.waitForGoogle(this.googleClientId, 0);
   }
 
   private waitForGoogle(clientId: string, attempt: number) {
@@ -115,6 +152,7 @@ export class Login implements AfterViewInit {
         width: Math.min(400, this.googleButton.nativeElement.clientWidth || 400),
         locale: 'pt-BR'
       });
+      this.googleReady = true;
       this.googleLoading = false;
       this.cdr.detectChanges();
       return;
