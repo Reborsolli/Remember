@@ -29,8 +29,9 @@ public class HabitController {
 
     @GetMapping
     public List<HabitResponse> all() {
+        Long userId = users.defaultUser().getId();
         return repository
-                .findAllByOrderByIdAsc()
+                .findByUserIdAndActiveTrueOrderByIdAsc(userId)
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -45,7 +46,10 @@ public class HabitController {
 
     @PutMapping("/{id}")
     public HabitResponse update(@PathVariable Long id, @RequestBody Habit data) {
-        Habit habit = repository.findById(id).orElseThrow();
+        Long userId = users.defaultUser().getId();
+        Habit habit = repository.findById(id)
+                .filter(item -> item.getUser() != null && item.getUser().getId().equals(userId))
+                .orElseThrow();
         habit.setName(data.getName());
         habit.setDescription(data.getDescription());
         habit.setActive(data.isActive());
