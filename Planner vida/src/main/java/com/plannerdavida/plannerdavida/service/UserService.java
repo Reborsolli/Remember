@@ -92,12 +92,22 @@ public class UserService {
                     (name == null || name.isBlank()) ? "Usuária Google" : name.trim(),
                     email.trim().toLowerCase()
             );
-            user.setEmailVerified(false);
             user.setWelcomeEmailSent(false);
             created = true;
         }
 
         user.setGoogleSubject(googleSubject);
+
+        // O Google já confirmou que o e-mail é dessa pessoa (email_verified=true no token),
+        // então não precisa pedir o código de 6 dígitos por e-mail.
+        if (!user.isEmailVerified()) {
+            user.setEmailVerified(true);
+            user.setEmailVerificationTokenHash(null);
+            user.setEmailVerificationCodeHash(null);
+            user.setEmailVerificationExpiresAt(null);
+            user.setEmailVerificationAttempts(0);
+            user.setEmailVerificationLastSentAt(null);
+        }
 
         if (user.getName() == null || user.getName().isBlank()) {
             user.setName(name == null || name.isBlank() ? "Usuária Google" : name.trim());
@@ -107,6 +117,11 @@ public class UserService {
     }
 
     public record GoogleUserResult(User user, boolean created) {}
+
+    public void markWelcomeEmailSent(User user) {
+        user.setWelcomeEmailSent(true);
+        repository.save(user);
+    }
 
     public User findById(Long id) {
         return repository.findById(id).orElse(null);

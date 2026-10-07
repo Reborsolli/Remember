@@ -1,6 +1,8 @@
 package com.plannerdavida.plannerdavida.service;
 
 import com.plannerdavida.plannerdavida.entity.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -9,9 +11,12 @@ import java.util.Map;
 
 @Service
 public class AuthService {
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
+
     private final UserService users;
     private final SessionService sessions;
     private final EmailVerificationService verification;
+    private final EmailService emailService;
     private final RestClient restClient = RestClient.create();
 
     @Value("${app.google.client-id:}")
@@ -20,11 +25,13 @@ public class AuthService {
     public AuthService(
             UserService users,
             SessionService sessions,
-            EmailVerificationService verification
+            EmailVerificationService verification,
+            EmailService emailService
     ) {
         this.users = users;
         this.sessions = sessions;
         this.verification = verification;
+        this.emailService = emailService;
     }
 
     public LoginAttempt login(String email, String password) {
@@ -81,18 +88,28 @@ public class AuthService {
                     || subject.isBlank()
                     || email.isBlank()
                     || !emailVerifiedByGoogle) {
+                log.warn("Token do Google rejeitado. aud confere com GOOGLE_CLIENT_ID? {} | iss={} | email_verified={}",
+                        googleClientId.equals(audience), issuer, emailVerifiedByGoogle);
                 return new LoginAttempt("INVALID_GOOGLE_TOKEN", null, null);
             }
 
             UserService.GoogleUserResult googleUser =
                     users.findOrCreateGoogleUser(name, email, subject);
 
-            if (!googleUser.user().isEmailVerified()) {
-                return requestVerification(googleUser.user());
+            User user = googleUser.user();
+
+            // Boas-vindas: tenta enviar uma vez. Se o envio falhar, NÃO bloqueia o login;
+            // como welcome_email_sent continua false, tenta de novo no próximo login.
+            if (!user.isWelcomeEmailSent()) {
+                boolean welcomeSent = emailService.sendWelcomeEmail(user.getName(), user.getEmail());
+                if (welcomeSent) {
+                    users.markWelcomeEmailSent(user);
+                }
             }
 
-            return success(googleUser.user());
+            return success(user);
         } catch (Exception ex) {
+            log.error("Falha no login com Google", ex);
             return new LoginAttempt("INVALID_GOOGLE_TOKEN", null, null);
         }
     }
