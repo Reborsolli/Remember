@@ -52,7 +52,7 @@ public class DashboardController {
 
         var habitList = habits.findByUserIdAndActiveTrueOrderByIdAsc(uid);
         var done = new HashSet<>(
-                completions.findCompletedHabitIdsByDate(d)
+                completions.findCompletedHabitIdsByDate(d, uid)
         );
 
         var medicationList = medications.findByUserIdAndActiveTrueOrderByTimeAsc(uid);
