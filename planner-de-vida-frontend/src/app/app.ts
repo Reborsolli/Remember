@@ -23,6 +23,11 @@ export class App {
   isLoginPage = false;
   showBackButton = false;
   dailyPhrase = '';
+  userName = 'Usuário';
+
+  get userInitial(): string {
+    return (this.userName.trim().charAt(0) || 'U').toUpperCase();
+  }
   private readonly dailyPhrases = [
     'Grandes sonhos começam com pequenos passos.',
     'Um passo de cada vez também é progresso.',
@@ -42,6 +47,7 @@ export class App {
     this.isLoginPage = this.isAuthPage();
     this.updateBackButton();
     this.dailyPhrase = this.getDailyPhrase();
+    this.loadUserName();
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
       this.isLoginPage = this.isAuthPage();
       this.updateBackButton();
@@ -75,6 +81,12 @@ export class App {
       return;
     }
     this.router.navigateByUrl('/today');
+  }
+
+  private loadUserName() {
+    if (typeof window === 'undefined') return;
+    const storedName = window.localStorage.getItem('remember-user-name')?.trim();
+    if (storedName) this.userName = storedName;
   }
 
   private getDailyPhrase(): string {
