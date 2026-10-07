@@ -16,7 +16,6 @@ public class AuthService {
     private final UserService users;
     private final SessionService sessions;
     private final EmailVerificationService verification;
-    private final EmailService emailService;
     private final RestClient restClient = RestClient.create();
 
     @Value("${app.google.client-id:}")
@@ -25,13 +24,11 @@ public class AuthService {
     public AuthService(
             UserService users,
             SessionService sessions,
-            EmailVerificationService verification,
-            EmailService emailService
+            EmailVerificationService verification
     ) {
         this.users = users;
         this.sessions = sessions;
         this.verification = verification;
-        this.emailService = emailService;
     }
 
     public LoginAttempt login(String email, String password) {
@@ -98,13 +95,10 @@ public class AuthService {
 
             User user = googleUser.user();
 
-            // Boas-vindas: tenta enviar uma vez. Se o envio falhar, NÃO bloqueia o login;
-            // como welcome_email_sent continua false, tenta de novo no próximo login.
-            if (!user.isWelcomeEmailSent()) {
-                boolean welcomeSent = emailService.sendWelcomeEmail(user.getName(), user.getEmail());
-                if (welcomeSent) {
-                    users.markWelcomeEmailSent(user);
-                }
+            // Primeiro cadastro Google: exige confirmação do e-mail com o código
+            // enviado pela Rê.Member antes de liberar o planner.
+            if (!user.isEmailVerified()) {
+                return requestVerification(user);
             }
 
             return success(user);
