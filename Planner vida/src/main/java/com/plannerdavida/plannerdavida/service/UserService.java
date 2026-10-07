@@ -92,16 +92,16 @@ public class UserService {
                     (name == null || name.isBlank()) ? "Usuária Google" : name.trim(),
                     email.trim().toLowerCase()
             );
+            // Primeiro cadastro Google ainda precisa confirmar o e-mail
+            // com o código enviado pela Rê.Member.
+            user.setEmailVerified(false);
             user.setWelcomeEmailSent(false);
             created = true;
         }
 
         user.setGoogleSubject(googleSubject);
 
-        // O Google já confirmou que o e-mail é dessa pessoa (email_verified=true no token),
-        // então não precisa pedir o código de 6 dígitos por e-mail.
         if (!user.isEmailVerified()) {
-            user.setEmailVerified(true);
             user.setEmailVerificationTokenHash(null);
             user.setEmailVerificationCodeHash(null);
             user.setEmailVerificationExpiresAt(null);
@@ -154,7 +154,7 @@ public class UserService {
 
     private boolean verifyPassword(String password, String stored) {
         try {
-            String[] parts = stored.split("\\$");
+            String[] parts = stored.split("\$");
             if (parts.length != 3) return false;
 
             int iterations = Integer.parseInt(parts[0]);
