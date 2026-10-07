@@ -59,7 +59,12 @@ public class HabitController {
     @DeleteMapping("/{id}")
     @Transactional
     public void delete(@PathVariable Long id) {
-        if (!repository.existsById(id)) {
+        Long userId = users.defaultUser().getId();
+        Habit habit = repository.findById(id)
+                .filter(item -> item.getUser() != null && item.getUser().getId().equals(userId))
+                .orElse(null);
+
+        if (habit == null) {
             return;
         }
 
