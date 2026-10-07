@@ -32,7 +32,7 @@ public class HabitCompletionController {
     @GetMapping("/completions")
     public List<CompletionResponse> day(@RequestParam LocalDate date) {
         return completions
-                .findByCompletionDate(date)
+                .findByCompletionDate(date, users.defaultUser().getId())
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -44,7 +44,7 @@ public class HabitCompletionController {
             @RequestParam LocalDate end
     ) {
         return completions
-                .findByCompletionDateBetween(start, end)
+                .findByCompletionDateBetween(start, end, users.defaultUser().getId())
                 .stream()
                 .map(this::toResponse)
                 .toList();
@@ -75,14 +75,17 @@ public class HabitCompletionController {
             throw new IllegalArgumentException("Não é permitido marcar hábitos em dias futuros.");
         }
 
-        var existing = completions.findByHabitIdAndCompletionDate(id, date);
+        Long userId = users.defaultUser().getId();
+        var existing = completions.findByHabitIdAndCompletionDateAndHabitUserId(id, date, userId);
 
         if (existing.isPresent()) {
             completions.delete(existing.get());
             return null;
         }
 
-        Habit habit = habits.findById(id).orElseThrow();
+        Habit habit = habits.findById(id)
+                .filter(item -> item.getUser() != null && item.getUser().getId().equals(userId))
+                .orElseThrow();
 
         HabitCompletion completion = new HabitCompletion();
         completion.setHabit(habit);
