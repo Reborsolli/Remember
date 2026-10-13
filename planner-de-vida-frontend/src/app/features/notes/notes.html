@@ -129,7 +129,10 @@
               </span>
             </button>
             @if (isRecording) {
-              <span class="recording-dot" aria-label="Gravando"></span>
+              <span class="recording-indicator" role="status">
+                <span class="recording-dot" aria-hidden="true"></span>
+                GRAVANDO
+              </span>
             }
           </div>
           <small class="voice-status">{{ voiceStatus }}</small>
