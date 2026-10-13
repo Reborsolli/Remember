@@ -22,6 +22,8 @@ export class Notes {
   voiceStatus = 'Pronto para ouvir';
   private recognition: any = null;
   private voiceBaseContent = '';
+  private voiceSessionFinalContent = '';
+  private voiceSessionInterimContent = '';
   private keepVoiceListening = false;
   private readonly foldersKey = 'remember-note-folders';
   private readonly noteFoldersKey = 'remember-note-folder-map';
@@ -139,38 +141,45 @@ export class Notes {
     this.speechSupported = true;
     this.recognition = new SpeechRecognition();
     this.recognition.lang = 'pt-BR';
-    // Uma frase por vez é mais confiável no Chrome. Quando o reconhecimento
-    // termina sozinho, reiniciamos automaticamente enquanto o usuário estiver gravando.
+    // Resultados provisórios fazem as palavras aparecerem enquanto a pessoa fala.
+    // O Chrome pode encerrar uma sessão; nesse caso reiniciamos sem perder o texto final.
     this.recognition.continuous = false;
-    this.recognition.interimResults = false;
+    this.recognition.interimResults = true;
 
     this.recognition.onstart = () => {
       this.voiceError = '';
       this.voiceStatus = 'Microfone ativo — fale agora';
-      this.voiceBaseContent = this.modalContent.trim();
       this.isRecording = true;
     };
     this.recognition.onaudiostart = () => {
       this.voiceStatus = 'Microfone captando áudio…';
     };
     this.recognition.onspeechstart = () => {
-      this.voiceStatus = 'Entendi sua voz…';
+      this.voiceStatus = 'Transcrevendo sua fala em tempo real…';
     };
     this.recognition.onend = () => {
+      // Guarda apenas o texto confirmado. Trechos provisórios não devem ser
+      // repetidos quando o Chrome iniciar uma nova sessão de reconhecimento.
+      const finalText = this.voiceSessionFinalContent.trim();
+      if (finalText) {
+        this.voiceBaseContent = [this.voiceBaseContent, finalText].filter(Boolean).join(' ').trim();
+      }
+      this.voiceSessionFinalContent = '';
+      this.voiceSessionInterimContent = '';
+      this.modalContent = this.voiceBaseContent;
+
       if (!this.keepVoiceListening) {
         this.isRecording = false;
         this.voiceStatus = 'Gravação parada';
         return;
       }
 
-      // Chrome pode encerrar o reconhecimento depois de alguns segundos.
-      // Reinicia para permitir ditado contínuo sem duplicar o texto.
       window.setTimeout(() => {
         if (!this.keepVoiceListening || !this.recognition) return;
         try {
           this.recognition.start();
         } catch {
-          // Se já estiver iniciando, o próximo ciclo continuará normalmente.
+          // Ignora o caso em que o navegador já esteja iniciando o reconhecimento.
         }
       }, 120);
     };
@@ -197,21 +206,28 @@ export class Notes {
     };
     this.recognition.onresult = (event: any) => {
       const finalParts: string[] = [];
+      const interimParts: string[] = [];
 
-      // Só adiciona resultados FINALIZADOS. Os resultados "interim" são
-      // provisórios e podem ser reenviados pelo navegador, causando duplicação.
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        if (event.results[i].isFinal) {
-          const transcript = String(event.results[i][0]?.transcript ?? '').trim();
-          if (transcript) finalParts.push(transcript);
-        }
+      // Percorre todos os resultados da sessão para montar a frase sem duplicar
+      // palavras quando o navegador atualiza um resultado provisório.
+      for (let i = 0; i < event.results.length; i++) {
+        const transcript = String(event.results[i][0]?.transcript ?? '').trim();
+        if (!transcript) continue;
+        if (event.results[i].isFinal) finalParts.push(transcript);
+        else interimParts.push(transcript);
       }
 
-      if (!finalParts.length) return;
+      this.voiceSessionFinalContent = finalParts.join(' ').replace(/\\s+/g, ' ').trim();
+      this.voiceSessionInterimContent = interimParts.join(' ').replace(/\\s+/g, ' ').trim();
+      this.modalContent = [
+        this.voiceBaseContent,
+        this.voiceSessionFinalContent,
+        this.voiceSessionInterimContent
+      ].filter(Boolean).join(' ').replace(/\\s+/g, ' ').trim();
 
-      const spoken = finalParts.join(' ').replace(/\s+/g, ' ').trim();
-      this.modalContent = (this.voiceBaseContent ? this.voiceBaseContent + ' ' : '') + spoken;
-      this.voiceBaseContent = this.modalContent.trim();
+      this.voiceStatus = this.voiceSessionInterimContent
+        ? 'Sua fala está aparecendo na nota…'
+        : 'Texto reconhecido — pode continuar falando';
     };
   }
 
@@ -231,6 +247,9 @@ export class Notes {
 
     this.voiceError = '';
     this.voiceStatus = 'Iniciando microfone…';
+    this.voiceBaseContent = this.modalContent.trim();
+    this.voiceSessionFinalContent = '';
+    this.voiceSessionInterimContent = '';
     this.keepVoiceListening = true;
     try {
       this.recognition.start();
