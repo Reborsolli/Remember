@@ -104,7 +104,7 @@
   }
 
   @if (modal) {
-    <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal-backdrop">
       <section class="note-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
         <button type="button" class="modal-close" (click)="closeModal()" aria-label="Fechar">×</button>
         <div class="modal-icon">{{ modal === 'folder' ? '📁' : '📝' }}</div>
