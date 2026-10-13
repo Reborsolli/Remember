@@ -1,4 +1,4 @@
-import { Component, inject, NgZone } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, NgZone } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, Note } from '../../core/api.service';
 
@@ -8,6 +8,7 @@ interface NoteFolder { id: string; name: string; fixed: boolean; }
 export class Notes {
   api = inject(ApiService);
   private zone = inject(NgZone);
+  private changeDetector = inject(ChangeDetectorRef);
   items: Note[] = [];
   folders: NoteFolder[] = [];
   selectedFolderId: string | null = null;
@@ -231,6 +232,9 @@ export class Notes {
       this.voiceStatus = this.voiceSessionInterimContent
         ? 'Sua fala está aparecendo na nota…'
         : 'Texto reconhecido — pode continuar falando';
+
+      // Força a atualização visual do campo mesmo em aplicações Angular sem Zone.js.
+      this.changeDetector.detectChanges();
     });
   }
 
