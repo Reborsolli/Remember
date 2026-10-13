@@ -158,7 +158,7 @@ export class Notes {
     this.recognition.onspeechstart = () => this.zone.run(() => {
       this.voiceStatus = 'Transcrevendo sua fala em tempo real…';
     });
-    this.recognition.onend = () => {
+    this.recognition.onend = () => this.zone.run(() => {
       // Guarda apenas o texto confirmado. Trechos provisórios não devem ser
       // repetidos quando o Chrome iniciar uma nova sessão de reconhecimento.
       const finalText = this.voiceSessionFinalContent.trim();
@@ -183,8 +183,8 @@ export class Notes {
           // Ignora o caso em que o navegador já esteja iniciando o reconhecimento.
         }
       }, 120);
-    };
-    this.recognition.onerror = (event: any) => {
+    });
+    this.recognition.onerror = (event: any) => this.zone.run(() => {
       const error = String(event?.error ?? '');
       if (error === 'not-allowed' || error === 'service-not-allowed') {
         this.keepVoiceListening = false;
@@ -204,7 +204,7 @@ export class Notes {
         this.voiceStatus = 'Não ouvi uma frase';
         this.voiceError = 'Não consegui entender o áudio. Tente falar novamente mais perto do microfone.';
       }
-    };
+    });
     this.recognition.onresult = (event: any) => this.zone.run(() => {
       const finalParts: string[] = [];
       const interimParts: string[] = [];
