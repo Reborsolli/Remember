@@ -144,7 +144,7 @@ export class Notes {
     this.recognition.lang = 'pt-BR';
     // Resultados provisórios fazem as palavras aparecerem enquanto a pessoa fala.
     // O Chrome pode encerrar uma sessão; nesse caso reiniciamos sem perder o texto final.
-    this.recognition.continuous = false;
+    this.recognition.continuous = true;
     this.recognition.interimResults = true;
 
     this.recognition.onstart = () => this.zone.run(() => {
@@ -162,8 +162,10 @@ export class Notes {
       // Guarda apenas o texto confirmado. Trechos provisórios não devem ser
       // repetidos quando o Chrome iniciar uma nova sessão de reconhecimento.
       const finalText = this.voiceSessionFinalContent.trim();
-      if (finalText) {
-        this.voiceBaseContent = [this.voiceBaseContent, finalText].filter(Boolean).join(' ').trim();
+      const interimText = this.voiceSessionInterimContent.trim();
+      const recognizedText = [finalText, interimText].filter(Boolean).join(' ').trim();
+      if (recognizedText) {
+        this.voiceBaseContent = [this.voiceBaseContent, recognizedText].filter(Boolean).join(' ').trim();
       }
       this.voiceSessionFinalContent = '';
       this.voiceSessionInterimContent = '';
@@ -218,13 +220,13 @@ export class Notes {
         else interimParts.push(transcript);
       }
 
-      this.voiceSessionFinalContent = finalParts.join(' ').replace(/\\s+/g, ' ').trim();
-      this.voiceSessionInterimContent = interimParts.join(' ').replace(/\\s+/g, ' ').trim();
+      this.voiceSessionFinalContent = finalParts.join(' ').replace(/\s+/g, ' ').trim();
+      this.voiceSessionInterimContent = interimParts.join(' ').replace(/\s+/g, ' ').trim();
       this.modalContent = [
         this.voiceBaseContent,
         this.voiceSessionFinalContent,
         this.voiceSessionInterimContent
-      ].filter(Boolean).join(' ').replace(/\\s+/g, ' ').trim();
+      ].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
 
       this.voiceStatus = this.voiceSessionInterimContent
         ? 'Sua fala está aparecendo na nota…'
