@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, NgZone } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, Note } from '../../core/api.service';
 
@@ -7,6 +7,7 @@ interface NoteFolder { id: string; name: string; fixed: boolean; }
 @Component({ selector: 'app-notes', standalone: true, imports: [FormsModule], templateUrl: './notes.html', styleUrl: './notes.scss' })
 export class Notes {
   api = inject(ApiService);
+  private zone = inject(NgZone);
   items: Note[] = [];
   folders: NoteFolder[] = [];
   selectedFolderId: string | null = null;
@@ -146,17 +147,17 @@ export class Notes {
     this.recognition.continuous = false;
     this.recognition.interimResults = true;
 
-    this.recognition.onstart = () => {
+    this.recognition.onstart = () => this.zone.run(() => {
       this.voiceError = '';
       this.voiceStatus = 'Microfone ativo — fale agora';
       this.isRecording = true;
-    };
-    this.recognition.onaudiostart = () => {
+    });
+    this.recognition.onaudiostart = () => this.zone.run(() => {
       this.voiceStatus = 'Microfone captando áudio…';
-    };
-    this.recognition.onspeechstart = () => {
+    });
+    this.recognition.onspeechstart = () => this.zone.run(() => {
       this.voiceStatus = 'Transcrevendo sua fala em tempo real…';
-    };
+    });
     this.recognition.onend = () => {
       // Guarda apenas o texto confirmado. Trechos provisórios não devem ser
       // repetidos quando o Chrome iniciar uma nova sessão de reconhecimento.
@@ -204,7 +205,7 @@ export class Notes {
         this.voiceError = 'Não consegui entender o áudio. Tente falar novamente mais perto do microfone.';
       }
     };
-    this.recognition.onresult = (event: any) => {
+    this.recognition.onresult = (event: any) => this.zone.run(() => {
       const finalParts: string[] = [];
       const interimParts: string[] = [];
 
@@ -228,7 +229,7 @@ export class Notes {
       this.voiceStatus = this.voiceSessionInterimContent
         ? 'Sua fala está aparecendo na nota…'
         : 'Texto reconhecido — pode continuar falando';
-    };
+    });
   }
 
   toggleVoiceNote() {
