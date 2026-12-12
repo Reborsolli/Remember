@@ -131,10 +131,24 @@ export class App {
   }
 
   openScreenPreferences() {
-    if (typeof window !== 'undefined') {
+    if (typeof window === 'undefined') return;
+
+    this.closeMobileMenu();
+    const openPreferences = () => {
       window.dispatchEvent(new CustomEvent('open-screen-preferences'));
-      this.closeMobileMenu();
+    };
+
+    // A janela de personalização é renderizada pela tela Diário. Se o usuário
+    // clicar no menu enquanto estiver no Mensal/Semana, primeiro ativa o Diário
+    // e só então dispara o evento, evitando que ele seja perdido sem um ouvinte.
+    if (this.router.url !== '/today') {
+      this.router.navigateByUrl('/today').then(navigated => {
+        if (navigated) openPreferences();
+      });
+      return;
     }
+
+    openPreferences();
   }
 
   toggleDarkMode() {

@@ -1,5 +1,7 @@
-import { n as _defineProperty, t as _objectSpread2 } from "./objectSpread2-weooBxVk.js";
+import { i as init_defineProperty, n as init_objectSpread2, r as _defineProperty, t as _objectSpread2 } from "./objectSpread2-DIgJmy24.js";
 //#region node_modules/zone.js/fesm2015/zone.js
+init_defineProperty();
+init_objectSpread2();
 /**
 * @license Angular v<unknown>
 * (c) 2010-2025 Google LLC. https://angular.io/

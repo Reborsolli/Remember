@@ -1,16 +1,20 @@
-import { n as _defineProperty, t as _objectSpread2 } from "./objectSpread2-weooBxVk.js";
-import { $n as Output, $o as ɵɵloadQuery, Ac as INTERNAL_APPLICATION_ERROR_HANDLER, Bc as NgZone, Bo as ɵɵinjectAttribute, Bt as computed, Cc as EnvironmentInjector, Cl as provideEnvironmentInitializer, Di as provideAppInitializer, Dl as signal, Ei as performanceMarkFeature, En as ElementRef, Er as ViewContainerRef, Fn as Injectable, Il as ɵɵinject, In as Input, Jc as RuntimeError, Kc as PendingTasksInternal, Ls as ɵɵsanitizeUrlOrResourceUrl, Mc as Injector, Mi as publishNonCoreGlobalUtil, Ml as ɵɵdefineInjectable, Mn as IS_HYDRATION_DOM_REUSE_ENABLED, Mr as afterNextRender, Nl as ɵɵdefineInjector, O as booleanAttribute, Oa as ɵɵcontentQuery, Qc as Version, Qo as ɵɵlistener, Tc as EventEmitter, Tl as runInInjectionContext, Wi as setClassMetadata, Wt as linkedSignal, X as input, Yn as NgModuleFactory$1, Yt as APP_BOOTSTRAP_LISTENER, Zo as ɵɵinvalidFactory, _l as isStandalone, a as ContentChildren, an as ChangeDetectionStrategy, ao as ɵɵdefineNgModule, bc as DestroyRef, cn as Component, co as ɵɵdirectiveInject, dr as Service, et as maybeUnwrapDefaultExport, f as HostAttributeToken, fn as Console, ft as reflectComponentType, hl as isInjectable, io as ɵɵdefineDirective, ir as Renderer2, jc as InjectionToken, jn as IS_ENABLED_BLOCKING_INITIAL_NAVIGATION, kn as HostListener, la as ɵɵNgOnChangesFeature, nl as assertInInjectionContext, nn as Attribute, ol as effect, on as Compiler, pc as _asyncToGenerator, pl as inject, pt as resourceFromSnapshots, qn as NgModule, qr as createEnvironmentInjector, qt as untracked, r as ChangeDetectorRef, ro as ɵɵdefineComponent, sl as formatRuntimeError, so as ɵɵdefineService, tn as ApplicationRef, vi as isNgModule, vo as ɵɵelement, wn as Directive, xc as ENVIRONMENT_INITIALIZER, xl as promiseWithResolvers, xs as ɵɵqueryRefresh, ya as ɵɵattribute, yc as DOCUMENT, yi as isPromise, yl as makeEnvironmentProviders } from "./core-aVJqpbtS.js";
+import { i as init_defineProperty, n as init_objectSpread2, r as _defineProperty, t as _objectSpread2 } from "./objectSpread2-DIgJmy24.js";
+import { $n as Output, $o as ɵɵloadQuery, Ac as Injector, Al as ɵɵdefineInjectable, Bo as ɵɵinjectAttribute, Bt as computed, Cc as EventEmitter, Cl as runInInjectionContext, Di as provideAppInitializer, Ei as performanceMarkFeature, En as ElementRef, Er as ViewContainerRef, Fn as Injectable, In as Input, Kc as RuntimeError, Ls as ɵɵsanitizeUrlOrResourceUrl, Mi as publishNonCoreGlobalUtil, Mn as IS_HYDRATION_DOM_REUSE_ENABLED, Mr as afterNextRender, O as booleanAttribute, Oa as ɵɵcontentQuery, Oc as INTERNAL_APPLICATION_ERROR_HANDLER, Pl as ɵɵinject, Qo as ɵɵlistener, Rc as NgZone, Tl as signal, Wc as PendingTasksInternal, Wi as setClassMetadata, Wt as linkedSignal, X as input, Xc as Version, Yn as NgModuleFactory$1, Yt as APP_BOOTSTRAP_LISTENER, Zo as ɵɵinvalidFactory, _c as DOCUMENT, _l as makeEnvironmentProviders, a as ContentChildren, al as formatRuntimeError, an as ChangeDetectionStrategy, ao as ɵɵdefineNgModule, cn as Component, co as ɵɵdirectiveInject, dl as inject, dr as Service, el as assertInInjectionContext, et as maybeUnwrapDefaultExport, f as HostAttributeToken, fn as Console, ft as reflectComponentType, hl as isStandalone, il as effect, io as ɵɵdefineDirective, ir as Renderer2, jl as ɵɵdefineInjector, jn as IS_ENABLED_BLOCKING_INITIAL_NAVIGATION, kc as InjectionToken, kn as HostListener, la as ɵɵNgOnChangesFeature, nn as Attribute, on as Compiler, pl as isInjectable, pt as resourceFromSnapshots, qn as NgModule, qr as createEnvironmentInjector, qt as untracked, r as ChangeDetectorRef, ro as ɵɵdefineComponent, so as ɵɵdefineService, tn as ApplicationRef, vc as DestroyRef, vi as isNgModule, vo as ɵɵelement, wn as Directive, xc as EnvironmentInjector, xl as provideEnvironmentInitializer, xs as ɵɵqueryRefresh, ya as ɵɵattribute, yc as ENVIRONMENT_INITIALIZER, yi as isPromise, yl as promiseWithResolvers } from "./core-8nfROWGs.js";
 import { Cn as from, Et as take, Ft as concatMap, Ht as catchError, Pn as EMPTY, Qt as filter, S as startWith, Sn as of, Un as BehaviorSubject, Wn as Subject, Xn as pipe, Yn as Observable, _ as takeUntil, cn as combineLatest, fn as map, h as tap, in as concat, lt as finalize, on as mergeAll, ot as first, rr as Subscription, rt as takeLast, sn as mergeMap, vn as EmptyError, x as switchMap, xn as throwError } from "./zipWith-llrjS8GZ.js";
 import { m as defer, y as isObservable } from "./esm5-ZXh7Ahry.js";
-import { n as LOCATION_INITIALIZED, r as PlatformLocation } from "./_platform_location-chunk-jBM9xYGZ.js";
-import { a as PlatformNavigation, c as LocationStrategy, i as PRECOMMIT_HANDLER_SUPPORTED, l as PathLocationStrategy, r as ViewportScroller, s as Location, t as NavigationAdapterForLocation } from "./common-BItKMJzC.js";
-import { E as HashLocationStrategy, s as Title } from "./platform-browser-Dj-Hip6z.js";
+import { i as init_asyncToGenerator, r as _asyncToGenerator } from "./objectWithoutProperties-DwfYJC9M.js";
+import { n as LOCATION_INITIALIZED, r as PlatformLocation } from "./_platform_location-chunk-DV3tWvP_.js";
+import { a as PlatformNavigation, c as LocationStrategy, i as PRECOMMIT_HANDLER_SUPPORTED, l as PathLocationStrategy, r as ViewportScroller, s as Location, t as NavigationAdapterForLocation } from "./common-Dxs8a4mr.js";
+import { E as HashLocationStrategy, s as Title } from "./platform-browser-ytfyu33I.js";
 //#region node_modules/@angular/router/fesm2022/_router-chunk.mjs
 /**
 * @license Angular v22.2.0
 * (c) 2010-2026 Google LLC. https://angular.dev/
 * License: MIT
 */
+init_defineProperty();
+init_objectSpread2();
+init_asyncToGenerator();
 var _UrlSerializer;
 var _ChildrenOutletContexts;
 var _RouterOutlet;
@@ -3882,6 +3886,9 @@ function validateCommands(commands) {
 * (c) 2010-2026 Google LLC. https://angular.dev/
 * License: MIT
 */
+init_objectSpread2();
+init_defineProperty();
+init_asyncToGenerator();
 var _ReactiveRouterState;
 var _RouterLink;
 var _RouterLinkActive;

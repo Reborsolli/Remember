@@ -1,13 +1,14 @@
-import { n as _defineProperty } from "./objectSpread2-weooBxVk.js";
-import { Bc as NgZone, Ei as performanceMarkFeature, Fn as Injectable, Jc as RuntimeError, Mc as Injector, Ml as ɵɵdefineInjectable, Wi as setClassMetadata, Zo as ɵɵinvalidFactory, ar as RendererFactory2, jc as InjectionToken, mc as ANIMATION_MODULE_TYPE, pl as inject, vc as ChangeDetectionScheduler, yc as DOCUMENT, yl as makeEnvironmentProviders } from "./core-aVJqpbtS.js";
-import "./common-BItKMJzC.js";
-import { r as DomRendererFactory2 } from "./_dom_renderer-chunk-BL-tNo5F.js";
+import { i as init_defineProperty, r as _defineProperty } from "./objectSpread2-DIgJmy24.js";
+import { Ac as Injector, Al as ɵɵdefineInjectable, Ei as performanceMarkFeature, Fn as Injectable, Kc as RuntimeError, Rc as NgZone, Wi as setClassMetadata, Zo as ɵɵinvalidFactory, _c as DOCUMENT, _l as makeEnvironmentProviders, ar as RendererFactory2, dl as inject, fc as ANIMATION_MODULE_TYPE, gc as ChangeDetectionScheduler, kc as InjectionToken } from "./core-8nfROWGs.js";
+import "./common-Dxs8a4mr.js";
+import { r as DomRendererFactory2 } from "./_dom_renderer-chunk-CvRm7cTC.js";
 //#region node_modules/@angular/platform-browser/fesm2022/animations-async.mjs
 /**
 * @license Angular v22.2.0
 * (c) 2010-2026 Google LLC. https://angular.dev/
 * License: MIT
 */
+init_defineProperty();
 var _AsyncAnimationRendererFactory;
 var ANIMATION_PREFIX = "@";
 var AsyncAnimationRendererFactory = class {
@@ -35,7 +36,7 @@ var AsyncAnimationRendererFactory = class {
 	loadImpl() {
 		const loadFn = () => {
 			var _this$moduleImpl;
-			return (_this$moduleImpl = this.moduleImpl) !== null && _this$moduleImpl !== void 0 ? _this$moduleImpl : import("./browser-BudSU3vG.js").then((m) => m);
+			return (_this$moduleImpl = this.moduleImpl) !== null && _this$moduleImpl !== void 0 ? _this$moduleImpl : import("./browser-BCwYaK0j.js").then((m) => m);
 		};
 		let moduleImplPromise;
 		if (this.loadingSchedulerFn) moduleImplPromise = this.loadingSchedulerFn(loadFn);
