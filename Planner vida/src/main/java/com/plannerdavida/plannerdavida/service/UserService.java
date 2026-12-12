@@ -154,7 +154,7 @@ public class UserService {
 
     private boolean verifyPassword(String password, String stored) {
         try {
-            String[] parts = stored.split("\$");
+            String[] parts = stored.split("\\$");
             if (parts.length != 3) return false;
 
             int iterations = Integer.parseInt(parts[0]);
