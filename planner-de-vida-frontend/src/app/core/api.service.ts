@@ -35,7 +35,9 @@ export class ApiService {
   private resolveBaseUrl(): string {
     if (typeof window === 'undefined') return 'http://localhost:8080/api';
     const host = window.location.hostname;
-    return host === 'localhost' || host === '127.0.0.1' ? 'http://localhost:8080/api' : 'https://planner-api.onrender.com/api';
+    return host === 'localhost' || host === '127.0.0.1'
+        ? 'http://localhost:8080/api'
+        : 'https://planner-api-mesh.onrender.com/api';
   }
 
   login(email: string, password: string) {
