@@ -16,7 +16,11 @@
             "browser": "src/main.ts",
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
-            "assets": ["src/favicon.ico", "src/assets"],
+            "assets": [
+              "src/favicon.ico",
+              "src/assets",
+              { "glob": "_headers", "input": "src", "output": "/" }
+            ],
             "styles": ["src/styles.scss"]
           },
           "configurations": {
