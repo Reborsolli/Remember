@@ -24,12 +24,9 @@ export class Notes {
   voiceStatus = 'Pronto para ouvir';
   private recognition: any = null;
   private voiceBaseContent = '';
-  private voiceSessionFinalContent = '';
   private voiceSessionInterimContent = '';
   private voiceFinalResults = new Map<number, string>();
   private voiceInterimResults = new Map<number, string>();
-  private voiceResultOffset = 0;
-  private voiceLastResultCount = 0;
   private keepVoiceListening = false;
   private voiceRestartTimer: number | null = null;
   private readonly foldersKey = 'remember-note-folders';
@@ -165,20 +162,19 @@ export class Notes {
       this.voiceStatus = 'Transcrevendo sua fala em tempo real…';
     });
     this.recognition.onend = () => this.zone.run(() => {
-      // Guarda apenas o texto confirmado. Trechos provisórios não devem ser
-      // repetidos quando o Chrome iniciar uma nova sessão de reconhecimento.
-      const finalText = this.voiceSessionFinalContent.trim();
-      const interimText = this.voiceSessionInterimContent.trim();
-      const recognizedText = [finalText, interimText].filter(Boolean).join(' ').trim();
+      const resultIndexes = new Set([...this.voiceFinalResults.keys(), ...this.voiceInterimResults.keys()]);
+      const recognizedText = this.formatVoicePunctuation([...resultIndexes]
+        .sort((left, right) => left - right)
+        .map(index => this.voiceFinalResults.get(index) ?? this.voiceInterimResults.get(index) ?? '')
+        .filter(Boolean)
+        .join(' ')
+        .trim());
       if (recognizedText) {
         this.voiceBaseContent = [this.voiceBaseContent, recognizedText].filter(Boolean).join(' ').trim();
       }
-      this.voiceSessionFinalContent = '';
       this.voiceSessionInterimContent = '';
       this.voiceFinalResults.clear();
       this.voiceInterimResults.clear();
-      this.voiceResultOffset = 0;
-      this.voiceLastResultCount = 0;
       this.modalContent = this.voiceBaseContent;
 
       if (!this.keepVoiceListening) {
@@ -210,6 +206,14 @@ export class Notes {
         this.changeDetector.detectChanges();
         return;
       }
+      if (error === 'network') {
+        this.keepVoiceListening = false;
+        this.isRecording = false;
+        this.voiceStatus = 'Reconhecimento interrompido';
+        this.voiceError = 'A conexão com o serviço de reconhecimento foi interrompida. O texto capturado foi mantido; tente novamente quando a conexão estiver estável.';
+        this.changeDetector.detectChanges();
+        return;
+      }
       if (error !== 'no-speech') {
         this.voiceStatus = 'Não ouvi uma frase';
         this.voiceError = 'Não consegui entender o áudio. Tente falar novamente mais perto do microfone.';
@@ -217,32 +221,27 @@ export class Notes {
       this.changeDetector.detectChanges();
     });
     this.recognition.onresult = (event: any) => this.zone.run(() => {
-      const resultIndex = Number.isInteger(event.resultIndex) ? event.resultIndex : 0;
-      if (resultIndex === 0 && this.voiceFinalResults.size > 0 && event.results.length <= this.voiceLastResultCount) {
-        this.voiceResultOffset = Math.max(...this.voiceFinalResults.keys()) + 1;
-        this.voiceInterimResults.clear();
-      }
-      this.voiceLastResultCount = event.results.length;
+      const resultIndex = Number.isInteger(event.resultIndex)
+        ? Math.max(0, Math.min(event.resultIndex, event.results.length))
+        : 0;
 
       for (let i = resultIndex; i < event.results.length; i++) {
-        const index = this.voiceResultOffset + i;
+        const index = i;
         const transcript = String(event.results[i][0]?.transcript ?? '').trim();
         if (!transcript) continue;
 
         if (event.results[i].isFinal) {
           this.voiceFinalResults.set(index, transcript);
           this.voiceInterimResults.delete(index);
-        } else {
+        } else if (!this.voiceFinalResults.has(index)) {
           this.voiceInterimResults.set(index, transcript);
         }
       }
 
-      this.voiceSessionFinalContent = [...this.voiceFinalResults.entries()]
-        .sort(([left], [right]) => left - right)
-        .map(([, transcript]) => transcript)
-        .join(' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+      const resultIndexes = new Set([...this.voiceFinalResults.keys(), ...this.voiceInterimResults.keys()]);
+      const orderedResults = [...resultIndexes]
+        .sort((left, right) => left - right)
+        .map(index => this.voiceFinalResults.get(index) ?? this.voiceInterimResults.get(index) ?? '');
       this.voiceSessionInterimContent = [...this.voiceInterimResults.entries()]
         .sort(([left], [right]) => left - right)
         .map(([, transcript]) => transcript)
@@ -251,8 +250,7 @@ export class Notes {
         .trim();
       this.modalContent = [
         this.voiceBaseContent,
-        this.voiceSessionFinalContent,
-        this.voiceSessionInterimContent
+        this.formatVoicePunctuation(orderedResults.join(' ').replace(/\s+/g, ' ').trim())
       ].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
 
       this.voiceStatus = this.voiceSessionInterimContent
@@ -262,6 +260,31 @@ export class Notes {
       // Força a atualização visual do campo mesmo em aplicações Angular sem Zone.js.
       this.changeDetector.detectChanges();
     });
+  }
+
+  private formatVoicePunctuation(text: string): string {
+    const punctuation: Record<string, string> = {
+      'vírgula': ',',
+      'virgula': ',',
+      'ponto': '.',
+      'ponto final': '.',
+      'ponto e vírgula': ';',
+      'dois pontos': ':',
+      'interrogação': '?',
+      'ponto de interrogação': '?',
+      'exclamação': '!',
+      'ponto de exclamação': '!'
+    };
+    const commands = Object.keys(punctuation).sort((left, right) => right.length - left.length).join('|');
+
+    return text
+      .replace(new RegExp(`(^|\\s)(${commands})(?=\\s|$)`, 'gi'), (_match, prefix: string, command: string) =>
+        `${prefix}${punctuation[command.toLocaleLowerCase('pt-BR')] ?? punctuation[command.toLowerCase()]}`
+      )
+      .replace(/\s+([,.;:!?])/g, '$1')
+      .replace(/([,;:!?])(?=\S)/g, '$1 ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   private restartVoiceRecognition(attempt = 0) {
@@ -284,7 +307,7 @@ export class Notes {
         this.voiceError = 'O navegador interrompeu a escuta. O texto reconhecido foi mantido; toque no microfone para continuar.';
         this.changeDetector.detectChanges();
       }
-    }, attempt === 0 ? 250 : 500);
+    }, attempt === 0 ? 50 : 250);
   }
 
   private clearVoiceRestartTimer() {
@@ -314,12 +337,9 @@ export class Notes {
     this.voiceStatus = 'Iniciando microfone…';
     this.clearVoiceRestartTimer();
     this.voiceBaseContent = this.modalContent.trim();
-    this.voiceSessionFinalContent = '';
     this.voiceSessionInterimContent = '';
     this.voiceFinalResults.clear();
     this.voiceInterimResults.clear();
-    this.voiceResultOffset = 0;
-    this.voiceLastResultCount = 0;
     this.keepVoiceListening = true;
     try {
       this.recognition.start();

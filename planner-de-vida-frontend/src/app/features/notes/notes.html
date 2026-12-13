@@ -125,7 +125,7 @@
               <span class="voice-button-icon">{{ isRecording ? '⏹' : '🎙️' }}</span>
               <span>
                 <strong>{{ isRecording ? 'Parar gravação' : 'Adicionar por voz' }}</strong>
-                <small>{{ isRecording ? 'Estou ouvindo… fale normalmente' : (speechSupported ? 'Toque e fale; sua voz vira texto' : 'Seu navegador não oferece transcrição por voz') }}</small>
+                <small>{{ isRecording ? 'Estou ouvindo… diga “vírgula” ou “ponto final” para pontuar' : (speechSupported ? 'Toque e fale; diga “vírgula” ou “ponto final” para pontuar' : 'Seu navegador não oferece transcrição por voz') }}</small>
               </span>
             </button>
             @if (isRecording) {
