@@ -64,6 +64,22 @@
         </label>
         @if (recipeImage) { <img class="recipe-preview" [src]="recipeImage" alt="Prévia da receita"> }
         @if (ocrMessage) { <div class="ocr-message">{{ ocrMessage }}</div> }
+        @if (recipeSuggestions[recipeSuggestionIndex] && !recipeSuggestions[recipeSuggestionIndex].time) {
+          <div class="recipe-time-note">A receita informa um intervalo, mas não define a hora da primeira dose. Escolha o horário antes de salvar.</div>
+        }
+        @if (recipeSuggestions.length > 1) {
+          <div class="recipe-items" aria-live="polite">
+            <strong>Itens encontrados ({{ recipeSuggestionIndex + 1 }}/{{ recipeSuggestions.length }})</strong>
+            <ol>
+              @for (suggestion of recipeSuggestions; track $index; let i = $index) {
+                <li [class.current]="i === recipeSuggestionIndex" [class.saved]="i < recipeSuggestionIndex">
+                  <span>{{ i + 1 }}. {{ suggestion.name }} {{ suggestion.dosage }}</span>
+                  <small>{{ i < recipeSuggestionIndex ? 'Salvo' : i === recipeSuggestionIndex ? 'Em revisão' : 'Pendente' }}</small>
+                </li>
+              }
+            </ol>
+          </div>
+        }
 
         <div class="form-grid">
           <label><span>Medicamento *</span><input [(ngModel)]="form.name" placeholder="Ex.: Amoxicilina"></label>
@@ -88,7 +104,7 @@
         @if (error) { <div class="modal-error"><mat-icon>error_outline</mat-icon><span>{{ error }}</span></div> }
         <div class="modal-actions">
           <button type="button" class="modal-cancel" (click)="closeModal()">Cancelar</button>
-          <button type="button" class="modal-save" [disabled]="!form.name.trim() || !form.time || saving" (click)="save()">{{ saving ? 'Salvando…' : 'Confirmar medicamento' }}</button>
+          <button type="button" class="modal-save" [disabled]="!form.name.trim() || !form.time || saving" (click)="save()">{{ saving ? 'Salvando…' : recipeSuggestions.length > 1 && recipeSuggestionIndex < recipeSuggestions.length - 1 ? 'Salvar e próximo' : 'Confirmar medicamento' }}</button>
         </div>
       </section>
     </div>

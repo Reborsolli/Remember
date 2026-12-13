@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService, Medication } from '../../core/api.service';
+import { parseRecipeText, RecipeSuggestion } from './recipe-parser';
 import { timeout, finalize } from 'rxjs/operators';
 
 type NotificationType = 'browser' | 'whatsapp' | 'call' | 'whatsapp-call';
@@ -26,6 +27,8 @@ export class Medications implements OnInit {
   recipeText = '';
   recipeImage = '';
   ocrMessage = '';
+  recipeSuggestions: RecipeSuggestion[] = [];
+  recipeSuggestionIndex = -1;
   notificationPermission = typeof Notification !== 'undefined' ? Notification.permission : 'default';
 
   form: Medication = {
@@ -75,16 +78,19 @@ export class Medications implements OnInit {
   openNew() {
     this.form = this.emptyForm();
     this.recipeText = ''; this.recipeImage = ''; this.ocrMessage = '';
+    this.clearRecipeSuggestions();
     this.modalOpen = true;
   }
 
   closeModal() {
     this.modalOpen = false; this.readingRecipe = false; this.saving = false;
+    this.clearRecipeSuggestions();
   }
 
   edit(item: Medication) {
     this.form = { ...item, id: item.id, notificationType: item.notificationType ?? 'browser' };
     this.recipeText = ''; this.recipeImage = ''; this.ocrMessage = '';
+    this.clearRecipeSuggestions();
     this.modalOpen = true;
   }
 
@@ -117,8 +123,19 @@ export class Medications implements OnInit {
     ).subscribe({
       next: saved => {
         console.log('[MEDICATION] Cadastro concluído:', saved);
-        this.closeModal();
         this.load();
+
+        const nextIndex = this.recipeSuggestionIndex + 1;
+        if (this.recipeSuggestions.length > 1 && nextIndex < this.recipeSuggestions.length) {
+          this.recipeSuggestionIndex = nextIndex;
+          this.applyRecipeSuggestion(nextIndex);
+          this.error = '';
+          this.ocrMessage = `Medicamento salvo. Confira o item ${nextIndex + 1} de ${this.recipeSuggestions.length} antes de continuar.`;
+          this.cdr.detectChanges();
+          return;
+        }
+
+        this.closeModal();
       },
       error: e => {
         console.error('[MEDICATION] Falha ao salvar:', e);
@@ -143,6 +160,7 @@ export class Medications implements OnInit {
     this.readingRecipe = true;
     this.ocrMessage = 'Preparando a leitura da receita…';
     this.error = '';
+    this.clearRecipeSuggestions();
 
     let worker: any = null;
 
@@ -173,11 +191,16 @@ export class Medications implements OnInit {
         timeoutPromise
       ]);
 
-      this.fillFromRecipeText(this.recipeText);
-
-      this.ocrMessage = this.recipeText
-        ? 'Confira os dados abaixo. A leitura da receita é uma sugestão e precisa ser confirmada por você.'
-        : 'Não consegui ler o texto. Você pode preencher os campos manualmente.';
+      this.recipeSuggestions = parseRecipeText(this.recipeText);
+      if (this.recipeSuggestions.length > 0) {
+        this.recipeSuggestionIndex = 0;
+        this.applyRecipeSuggestion(0);
+        this.ocrMessage = this.recipeSuggestions.length === 1
+          ? 'Confira os dados abaixo. A leitura é uma sugestão e precisa ser confirmada por você.'
+          : `Encontrei ${this.recipeSuggestions.length} itens. Confira cada um e salve-os um por vez.`;
+      } else {
+        this.ocrMessage = 'Não encontrei medicamentos identificáveis. Você pode preencher os campos manualmente.';
+      }
     } catch (e) {
       console.error('[MEDICATION][OCR] Falha ao ler receita:', e);
 
@@ -201,37 +224,22 @@ export class Medications implements OnInit {
     }
   }
 
-  private fillFromRecipeText(text: string) {
-    const lines = text.split(/\r?\n/).map(line => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    const clean = lines.join(' ');
-    if (!clean) return;
+  private clearRecipeSuggestions() {
+    this.recipeSuggestions = [];
+    this.recipeSuggestionIndex = -1;
+  }
 
-    const dosagePattern = /\b\d+(?:[,.]\d+)?\s*(?:mg\/ml|mg|g|mcg|µg|ml)\b/i;
-    const dosage = clean.match(dosagePattern);
-    if (dosage && !this.form.dosage) this.form.dosage = dosage[0];
-
-    if (!this.form.name) {
-      const dosageLine = lines.find(line => dosagePattern.test(line));
-      const dosageInLine = dosageLine?.match(dosagePattern);
-      if (dosageLine && dosageInLine?.index !== undefined) {
-        const name = dosageLine.slice(0, dosageInLine.index)
-          .replace(/^\s*\d+[\s.)-]*/, '')
-          .replace(/^\s*(?:medicamento|nome(?: do medicamento)?)\s*[:\-]?\s*/i, '')
-          .replace(/^\s*(?:uso\s+(?:oral|externo|tópico))\s*[:\-]?\s*/i, '')
-          .replace(/[\s,:;.-]+$/, '')
-          .trim();
-        if (name && !/^(?:receita|prescrição|prescricao)$/i.test(name)) this.form.name = name;
-      }
-    }
-
-    const time = clean.match(/\b(?:[01]?\d|2[0-3])[:h][0-5]\d\b/);
-    if (time) this.form.time = time[0].replace('h', ':');
-
-    const every = clean.match(/(?:a cada|de)\s+(\d+)\s*(?:h|horas)/i);
-    if (every) this.form.frequency = 'A cada ' + every[1] + ' horas';
-
-    const qty = clean.match(/\b(\d+)\s*(?:comprimido(?:s)?|cápsula(?:s)?|gotas?)\b/i);
-    if (qty) this.form.quantity = qty[1] + ' ' + qty[0].split(' ').slice(1).join(' ');
+  private applyRecipeSuggestion(index: number) {
+    const suggestion = this.recipeSuggestions[index];
+    this.form = {
+      ...this.emptyForm(),
+      name: suggestion.name,
+      dosage: suggestion.dosage,
+      quantity: suggestion.quantity,
+      frequency: suggestion.frequency,
+      time: suggestion.time,
+      notes: suggestion.instructions
+    };
   }
 
   private scheduleBrowserNotifications() {
