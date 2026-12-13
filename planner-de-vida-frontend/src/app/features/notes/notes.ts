@@ -399,6 +399,7 @@ export class Notes {
     this.isSavingNote = false;
     this.load();
     this.closeModal();
+    this.changeDetector.detectChanges();
   }
 
   private handleAudioSaveError(error: unknown) {
