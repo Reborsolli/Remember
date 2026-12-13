@@ -125,7 +125,7 @@ export class Medications implements OnInit {
     console.log('[MEDICATION] Enviando cadastro para o backend:', payload);
     const request = this.form.id ? this.api.updateMedication(this.form.id, payload) : this.api.createMedication(payload);
     request.pipe(
-      timeout(8000),
+      timeout(60000),
       finalize(() => { this.saving = false; })
     ).subscribe({
       next: saved => {
@@ -136,7 +136,7 @@ export class Medications implements OnInit {
       error: e => {
         console.error('[MEDICATION] Falha ao salvar:', e);
         this.error = e?.name === 'TimeoutError'
-          ? 'O servidor não respondeu em 8 segundos. Veja a aba Network do navegador e o terminal do Spring.'
+          ? 'O servidor não respondeu em 60 segundos. Verifique sua conexão e tente novamente.'
           : 'Não foi possível salvar. Veja o erro no Console e no terminal do Spring.';
       }
     });

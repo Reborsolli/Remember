@@ -187,7 +187,7 @@ export class ApiService {
   medications(): Observable<Medication[]> {
     if (!this.medicationsCache$) {
       this.medicationsCache$ = this.http.get<Medication[]>(`${this.base}/medications`).pipe(
-        timeout(10000),
+        timeout(60000),
         catchError(error => {
           this.medicationsCache$ = undefined;
           return throwError(() => error);
@@ -198,8 +198,8 @@ export class ApiService {
     return this.medicationsCache$;
   }
   private clearMedicationsCache() { this.medicationsCache$ = undefined; }
-  createMedication(v:Partial<Medication>){return this.http.post<Medication>(`${this.base}/medications`,v).pipe(timeout(10000), tap(() => this.clearMedicationsCache()));}
-  updateMedication(id:number,v:Partial<Medication>){return this.http.put<Medication>(`${this.base}/medications/${id}`,v).pipe(timeout(10000), tap(() => this.clearMedicationsCache()));}
+  createMedication(v:Partial<Medication>){return this.http.post<Medication>(`${this.base}/medications`,v).pipe(timeout(60000), tap(() => this.clearMedicationsCache()));}
+  updateMedication(id:number,v:Partial<Medication>){return this.http.put<Medication>(`${this.base}/medications/${id}`,v).pipe(timeout(60000), tap(() => this.clearMedicationsCache()));}
   deleteMedication(id:number){return this.http.delete<void>(`${this.base}/medications/${id}`).pipe(tap(() => this.clearMedicationsCache()));}
   medicationTaken(date=this.isoToday()): Observable<number[]> {
     return this.http.get<{ medication: { id: number } }[]>(`${this.base}/medications/taken`, { params: { date } }).pipe(
