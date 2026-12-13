@@ -10,6 +10,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   if (typeof window === 'undefined') return next(req);
 
+  const router = inject(Router);
   const token = window.localStorage.getItem('remember-auth-token');
   const request = token
     ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
@@ -23,7 +24,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         window.localStorage.removeItem('remember-user-email');
         window.localStorage.removeItem('remember-user-name');
 
-        inject(Router).navigateByUrl('/login');
+        router.navigateByUrl('/login');
       }
 
       return throwError(() => error);
