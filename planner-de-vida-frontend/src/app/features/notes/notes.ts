@@ -26,6 +26,10 @@ export class Notes {
   private voiceBaseContent = '';
   private voiceSessionFinalContent = '';
   private voiceSessionInterimContent = '';
+  private voiceFinalResults = new Map<number, string>();
+  private voiceInterimResults = new Map<number, string>();
+  private voiceResultOffset = 0;
+  private voiceLastResultCount = 0;
   private keepVoiceListening = false;
   private voiceRestartTimer: number | null = null;
   private readonly foldersKey = 'remember-note-folders';
@@ -171,6 +175,10 @@ export class Notes {
       }
       this.voiceSessionFinalContent = '';
       this.voiceSessionInterimContent = '';
+      this.voiceFinalResults.clear();
+      this.voiceInterimResults.clear();
+      this.voiceResultOffset = 0;
+      this.voiceLastResultCount = 0;
       this.modalContent = this.voiceBaseContent;
 
       if (!this.keepVoiceListening) {
@@ -209,20 +217,38 @@ export class Notes {
       this.changeDetector.detectChanges();
     });
     this.recognition.onresult = (event: any) => this.zone.run(() => {
-      const finalParts: string[] = [];
-      const interimParts: string[] = [];
+      const resultIndex = Number.isInteger(event.resultIndex) ? event.resultIndex : 0;
+      if (resultIndex === 0 && this.voiceFinalResults.size > 0 && event.results.length <= this.voiceLastResultCount) {
+        this.voiceResultOffset = Math.max(...this.voiceFinalResults.keys()) + 1;
+        this.voiceInterimResults.clear();
+      }
+      this.voiceLastResultCount = event.results.length;
 
-      // Percorre todos os resultados da sessão para montar a frase sem duplicar
-      // palavras quando o navegador atualiza um resultado provisório.
-      for (let i = 0; i < event.results.length; i++) {
+      for (let i = resultIndex; i < event.results.length; i++) {
+        const index = this.voiceResultOffset + i;
         const transcript = String(event.results[i][0]?.transcript ?? '').trim();
         if (!transcript) continue;
-        if (event.results[i].isFinal) finalParts.push(transcript);
-        else interimParts.push(transcript);
+
+        if (event.results[i].isFinal) {
+          this.voiceFinalResults.set(index, transcript);
+          this.voiceInterimResults.delete(index);
+        } else {
+          this.voiceInterimResults.set(index, transcript);
+        }
       }
 
-      this.voiceSessionFinalContent = finalParts.join(' ').replace(/\s+/g, ' ').trim();
-      this.voiceSessionInterimContent = interimParts.join(' ').replace(/\s+/g, ' ').trim();
+      this.voiceSessionFinalContent = [...this.voiceFinalResults.entries()]
+        .sort(([left], [right]) => left - right)
+        .map(([, transcript]) => transcript)
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      this.voiceSessionInterimContent = [...this.voiceInterimResults.entries()]
+        .sort(([left], [right]) => left - right)
+        .map(([, transcript]) => transcript)
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim();
       this.modalContent = [
         this.voiceBaseContent,
         this.voiceSessionFinalContent,
@@ -290,6 +316,10 @@ export class Notes {
     this.voiceBaseContent = this.modalContent.trim();
     this.voiceSessionFinalContent = '';
     this.voiceSessionInterimContent = '';
+    this.voiceFinalResults.clear();
+    this.voiceInterimResults.clear();
+    this.voiceResultOffset = 0;
+    this.voiceLastResultCount = 0;
     this.keepVoiceListening = true;
     try {
       this.recognition.start();
