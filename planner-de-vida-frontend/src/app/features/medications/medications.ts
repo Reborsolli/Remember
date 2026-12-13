@@ -60,6 +60,7 @@ export class Medications implements OnInit {
         // tomadas para liberar a tela, evitando ficar presa em "Carregando...".
         this.loading = false;
         this.scheduleBrowserNotifications();
+        this.cdr.detectChanges();
         this.loadTakenToday();
       },
       error: error => {
@@ -67,6 +68,7 @@ export class Medications implements OnInit {
         this.items = [];
         this.loading = false;
         this.error = 'Não foi possível carregar seus medicamentos. Verifique se o backend está aberto.';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -78,12 +80,14 @@ export class Medications implements OnInit {
         this.items = this.items.map(item => ({ ...item, taken: taken.has(item.id) }));
         this.loading = false;
         this.scheduleBrowserNotifications();
+        this.cdr.detectChanges();
       },
       error: error => {
         console.error('[MEDICATION] Erro ao carregar doses tomadas:', error);
         this.loading = false;
         // A falha desta consulta não impede a exibição dos medicamentos.
         this.scheduleBrowserNotifications();
+        this.cdr.detectChanges();
       }
     });
   }
@@ -126,7 +130,10 @@ export class Medications implements OnInit {
     const request = this.form.id ? this.api.updateMedication(this.form.id, payload) : this.api.createMedication(payload);
     request.pipe(
       timeout(60000),
-      finalize(() => { this.saving = false; })
+      finalize(() => {
+        this.saving = false;
+        this.cdr.detectChanges();
+      })
     ).subscribe({
       next: saved => {
         console.log('[MEDICATION] Cadastro concluído:', saved);
