@@ -63,7 +63,7 @@ public class NoteController {
         }
 
         NoteAudio audio = audioRepository.findById(id).orElseGet(NoteAudio::new);
-        audio.setNote(note);
+        audio.setNoteId(id);
         audio.setAudioData(file.getBytes());
         audio.setContentType(contentType);
         audio.setSizeBytes((int) file.getSize());

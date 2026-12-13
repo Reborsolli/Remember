@@ -2,11 +2,7 @@ package com.plannerdavida.plannerdavida.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.MapsId;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -15,11 +11,6 @@ public class NoteAudio {
     @Id
     @Column(name = "note_id")
     private Long noteId;
-
-    @MapsId
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "note_id")
-    private Note note;
 
     @Column(name = "audio_data", nullable = false, columnDefinition = "bytea")
     private byte[] audioData;
@@ -34,8 +25,8 @@ public class NoteAudio {
         return noteId;
     }
 
-    public void setNote(Note note) {
-        this.note = note;
+    public void setNoteId(Long noteId) {
+        this.noteId = noteId;
     }
 
     public byte[] getAudioData() {

@@ -47,6 +47,7 @@ class NoteControllerTest {
 
         var saved = org.mockito.ArgumentCaptor.forClass(NoteAudio.class);
         verify(audios).save(saved.capture());
+        assertEquals(12L, saved.getValue().getNoteId());
         assertEquals("audio/webm", saved.getValue().getContentType());
         assertEquals(3, saved.getValue().getSizeBytes());
         assertEquals(3, saved.getValue().getAudioData().length);
