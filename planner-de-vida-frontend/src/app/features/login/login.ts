@@ -22,6 +22,7 @@ export class Login implements AfterViewInit {
   loading = false;
   googleLoading = false;
   googleReady = false;
+  googleError = '';
   private googleClientId = '';
   email = '';
   password = '';
@@ -84,52 +85,55 @@ export class Login implements AfterViewInit {
   }
 
   private setupGoogle() {
-    this.googleLoading = true;
-    this.api.googleConfig().subscribe({
+    this.api.googleConfig().pipe(timeout(60000)).subscribe({
       next: config => {
         this.googleClientId = config.clientId || '';
         if (!this.googleClientId) {
-          this.googleLoading = false;
           this.googleReady = false;
+          this.googleError = 'O login com Google não está configurado neste servidor.';
           this.cdr.detectChanges();
           return;
         }
+        this.googleError = '';
         this.waitForGoogle(this.googleClientId, 0);
       },
-      error: () => {
-        this.googleLoading = false;
+      error: error => {
+        console.error('[GOOGLE CONFIG]', error);
         this.googleReady = false;
+        this.googleError = 'Não foi possível carregar a configuração do Google. Você ainda pode tentar novamente pelo botão.';
         this.cdr.detectChanges();
       }
     });
   }
 
   connectGoogle() {
-    if (this.googleReady) return;
+    if (this.googleReady || this.googleLoading) return;
+    this.googleError = '';
 
     if (!this.googleClientId) {
-      this.api.googleConfig().subscribe({
+      this.googleLoading = true;
+      this.api.googleConfig().pipe(timeout(60000)).subscribe({
         next: config => {
           this.googleClientId = config.clientId || '';
           if (!this.googleClientId) {
-            this.showPopup(
-              'O login com Google ainda não foi configurado no servidor.',
-              'connection'
-            );
+            this.googleLoading = false;
+            this.googleError = 'O login com Google não está configurado neste servidor.';
+            this.cdr.detectChanges();
             return;
           }
           this.waitForGoogle(this.googleClientId, 0);
         },
-        error: () => {
-          this.showPopup(
-            'Não foi possível carregar o login com Google.',
-            'connection'
-          );
+        error: error => {
+          console.error('[GOOGLE CONFIG]', error);
+          this.googleLoading = false;
+          this.googleError = 'Não foi possível conectar ao servidor para iniciar o Google. Tente novamente.';
+          this.cdr.detectChanges();
         }
       });
       return;
     }
 
+    this.googleLoading = true;
     this.waitForGoogle(this.googleClientId, 0);
   }
 
@@ -154,6 +158,7 @@ export class Login implements AfterViewInit {
       });
       this.googleReady = true;
       this.googleLoading = false;
+      this.googleError = '';
       this.cdr.detectChanges();
       return;
     }
@@ -162,6 +167,7 @@ export class Login implements AfterViewInit {
       window.setTimeout(() => this.waitForGoogle(clientId, attempt + 1), 50);
     } else {
       this.googleLoading = false;
+      this.googleError = 'O serviço de login do Google não carregou. Verifique sua conexão e tente novamente.';
       this.cdr.detectChanges();
     }
   }
@@ -170,9 +176,10 @@ export class Login implements AfterViewInit {
     if (!credential || this.loading) return;
 
     this.googleLoading = true;
+    this.googleError = '';
 
     this.api.googleLogin(credential).pipe(
-      timeout(10000),
+      timeout(60000),
       finalize(() => {
         this.googleLoading = false;
         this.cdr.detectChanges();

@@ -69,6 +69,9 @@
             <span>{{ googleLoading ? 'Conectando ao Google...' : 'Continuar com Google' }}</span>
           </button>
         }
+        @if (googleError) {
+          <small class="google-error" role="status">{{ googleError }}</small>
+        }
       </div>
 
       <p class="signup-text">Ainda não tem uma conta? <button type="button" (click)="goToSignup()">Criar conta</button></p>
