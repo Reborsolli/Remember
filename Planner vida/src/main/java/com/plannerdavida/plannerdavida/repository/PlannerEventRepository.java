@@ -6,6 +6,8 @@ import java.time.LocalDate;
 import java.util.*;
 
 public interface PlannerEventRepository extends JpaRepository<PlannerEvent, Long> {
+    Optional<PlannerEvent> findByIdAndUserId(Long id, Long userId);
+
     List<PlannerEvent> findByUserIdAndEventDateOrderByStartTimeAsc(Long userId, LocalDate date);
 List<PlannerEvent> findByUserIdAndEventDateBetweenOrderByEventDateAscStartTimeAsc(Long userId, LocalDate start, LocalDate end);
 }

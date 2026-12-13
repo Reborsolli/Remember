@@ -1,10 +1,9 @@
 package com.plannerdavida.plannerdavida.controller;
 import com.plannerdavida.plannerdavida.entity.*; import com.plannerdavida.plannerdavida.repository.*; import com.plannerdavida.plannerdavida.service.UserService;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.CrossOrigin; import java.time.LocalDate; import java.util.*;
+import org.springframework.http.HttpStatus; import org.springframework.web.bind.annotation.*; import org.springframework.web.server.ResponseStatusException;
+import java.time.LocalDate; import java.util.*;
 
 @RestController
-@CrossOrigin(origins = {"http://localhost:4200", "http://127.0.0.1:4200"})
 @RequestMapping("/api/medications")
 public class MedicationController {
  private final MedicationRepository repo; private final MedicationTakenRepository taken; private final UserService users;
@@ -26,7 +25,7 @@ public class MedicationController {
   System.out.println("[MEDICATION] salvo com id=" + saved.getId());
   return saved;
  }
- @PutMapping("/{id}") public Medication update(@PathVariable Long id,@RequestBody Medication d){var x=repo.findById(id).orElseThrow();x.setName(d.getName());x.setTime(d.getTime());x.setDosage(d.getDosage());x.setQuantity(d.getQuantity());x.setFrequency(d.getFrequency());x.setStartDate(d.getStartDate());x.setEndDate(d.getEndDate());x.setNotes(d.getNotes());x.setNotificationType(d.getNotificationType());x.setActive(d.isActive());return repo.save(x);}
- @DeleteMapping("/{id}") public void delete(@PathVariable Long id){repo.deleteById(id);}
- @PostMapping("/{id}/taken") public MedicationTaken toggle(@PathVariable Long id,@RequestParam LocalDate date){var e=taken.findByMedicationIdAndTakenDate(id,date);if(e.isPresent()){taken.delete(e.get());return null;}var m=repo.findById(id).orElseThrow();var t=new MedicationTaken();t.setMedication(m);t.setTakenDate(date);return taken.save(t);}
+ @PutMapping("/{id}") public Medication update(@PathVariable Long id,@RequestBody Medication d){var x=repo.findByIdAndUserId(id,users.defaultUser().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));x.setName(d.getName());x.setTime(d.getTime());x.setDosage(d.getDosage());x.setQuantity(d.getQuantity());x.setFrequency(d.getFrequency());x.setStartDate(d.getStartDate());x.setEndDate(d.getEndDate());x.setNotes(d.getNotes());x.setNotificationType(d.getNotificationType());x.setActive(d.isActive());return repo.save(x);}
+ @DeleteMapping("/{id}") public void delete(@PathVariable Long id){Medication x=repo.findByIdAndUserId(id,users.defaultUser().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));repo.delete(x);}
+ @PostMapping("/{id}/taken") public MedicationTaken toggle(@PathVariable Long id,@RequestParam LocalDate date){Long userId=users.defaultUser().getId();var m=repo.findByIdAndUserId(id,userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));var e=taken.findByMedicationIdAndTakenDateAndMedicationUserId(id,date,userId);if(e.isPresent()){taken.delete(e.get());return null;}var t=new MedicationTaken();t.setMedication(m);t.setTakenDate(date);return taken.save(t);}
 }

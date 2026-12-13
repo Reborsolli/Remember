@@ -6,5 +6,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 public interface DailyGoalRepository extends JpaRepository<DailyGoal, Long> {
+    Optional<DailyGoal> findByIdAndUserId(Long id, Long userId);
+
     List<DailyGoal> findByUserIdAndGoalDateOrderByIdAsc(Long userId, LocalDate date);
 }

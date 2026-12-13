@@ -5,8 +5,10 @@ import com.plannerdavida.plannerdavida.entity.HabitCompletion;
 import com.plannerdavida.plannerdavida.repository.HabitCompletionRepository;
 import com.plannerdavida.plannerdavida.repository.HabitRepository;
 import com.plannerdavida.plannerdavida.service.UserService;
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -57,10 +59,11 @@ public class HabitCompletionController {
     @DeleteMapping("/completions/clear")
     @Transactional
     public String clearAllCompletions() {
-        long total = completions.count();
+        Long userId = users.defaultUser().getId();
+        long total = completions.countByHabitUserId(userId);
 
         if (total > 0) {
-            completions.deleteAllInBatch();
+            completions.deleteAllByHabitUserId(userId);
         }
 
         return "Marcações removidas: " + total;
@@ -83,9 +86,8 @@ public class HabitCompletionController {
             return null;
         }
 
-        Habit habit = habits.findById(id)
-                .filter(item -> item.getUser() != null && item.getUser().getId().equals(userId))
-                .orElseThrow();
+        Habit habit = habits.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         HabitCompletion completion = new HabitCompletion();
         completion.setHabit(habit);

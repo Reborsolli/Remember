@@ -6,5 +6,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 public interface MetricEntryRepository extends JpaRepository<MetricEntry, Long> {
+    Optional<MetricEntry> findByIdAndUserId(Long id, Long userId);
+
     List<MetricEntry> findByUserIdAndEntryDate(Long userId, LocalDate date);
 }

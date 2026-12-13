@@ -3,6 +3,8 @@ package com.plannerdavida.plannerdavida.service;
 import com.plannerdavida.plannerdavida.entity.User;
 import com.plannerdavida.plannerdavida.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -24,15 +26,11 @@ public class UserService {
 
     public User defaultUser() {
         Long currentUserId = sessions.currentUserId();
-        if (currentUserId != null) {
-            return repository.findById(currentUserId).orElseGet(this::firstUser);
+        if (currentUserId == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
-        return firstUser();
-    }
-
-    private User firstUser() {
-        return repository.findFirstByOrderByIdAsc().orElseGet(
-                () -> repository.save(new User("Ana", "ana@planner.local"))
+        return repository.findById(currentUserId).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.UNAUTHORIZED)
         );
     }
 

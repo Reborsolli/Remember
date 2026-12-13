@@ -63,7 +63,7 @@ export class Signup implements AfterViewInit {
     this.loading = true;
 
     this.api.register(name, email, this.password).pipe(
-      timeout(10000),
+      timeout(20000),
       finalize(() => {
         this.loading = false;
         this.cdr.detectChanges();

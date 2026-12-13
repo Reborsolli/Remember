@@ -55,10 +55,13 @@ host: localhost
 port: 5432
 database: planner_de_vida
 user: postgres
-password: postgres
+password: definida na variável `DB_PASSWORD` (obrigatória)
 ```
 
-Se sua senha for diferente, altere a variável `DB_PASSWORD` ou `application.yml`.
+Configure `DB_PASSWORD` no ambiente antes de iniciar o backend. Na IntelliJ, abra
+**Run → Edit Configurations → Environment variables** e informe, por exemplo,
+`DB_PASSWORD=postgres`. O arquivo `.env.example` serve como referência e não é
+carregado automaticamente pelo Spring Boot.
 
 As migrations criam as tabelas e um usuário inicial `Ana`.
 
@@ -135,9 +138,11 @@ Também há CRUD básico para:
 - metas diárias
 - roda da vida
 
-## Observação
+## Autenticação
 
-Esta versão usa o primeiro usuário cadastrado como usuário atual (`defaultUser`). Não há login/autenticação ainda. Isso deixa o sistema funcional para desenvolvimento local sem bloquear a construção das telas.
+As rotas da API exigem uma sessão válida. O usuário é identificado pelo token
+enviado no cabeçalho `Authorization: Bearer ...`; não há fallback para um
+usuário padrão quando a sessão estiver ausente ou inválida.
 
 
 ## IMPORTANTE AO INTEGRAR COM O PROJETO QUE VOCÊ ENVIOU

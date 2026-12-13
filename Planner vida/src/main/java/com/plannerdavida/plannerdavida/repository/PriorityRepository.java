@@ -6,5 +6,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 public interface PriorityRepository extends JpaRepository<Priority, Long> {
+    Optional<Priority> findByIdAndUserId(Long id, Long userId);
+
     List<Priority> findByUserIdAndPriorityDateOrderByIdAsc(Long userId, LocalDate date);
 }

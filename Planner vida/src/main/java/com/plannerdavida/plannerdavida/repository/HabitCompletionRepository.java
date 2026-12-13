@@ -3,6 +3,7 @@ package com.plannerdavida.plannerdavida.repository;
 import com.plannerdavida.plannerdavida.entity.HabitCompletion;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -10,6 +11,13 @@ import java.time.LocalDate;
 import java.util.*;
 
 public interface HabitCompletionRepository extends JpaRepository<HabitCompletion, Long> {
+
+    @Query("select count(hc) from HabitCompletion hc where hc.habit.user.id = :userId")
+    long countByHabitUserId(@Param("userId") Long userId);
+
+    @Modifying
+    @Query("delete from HabitCompletion hc where hc.habit.user.id = :userId")
+    int deleteAllByHabitUserId(@Param("userId") Long userId);
 
     Optional<HabitCompletion> findByHabitIdAndCompletionDateAndHabitUserId(
             Long habitId,

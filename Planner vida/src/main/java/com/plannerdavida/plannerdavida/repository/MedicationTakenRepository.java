@@ -6,6 +6,10 @@ import java.time.LocalDate;
 import java.util.*;
 
 public interface MedicationTakenRepository extends JpaRepository<MedicationTaken, Long> {
-    Optional<MedicationTaken> findByMedicationIdAndTakenDate(Long medicationId, LocalDate date);
+    Optional<MedicationTaken> findByMedicationIdAndTakenDateAndMedicationUserId(
+            Long medicationId,
+            LocalDate date,
+            Long userId
+    );
 List<MedicationTaken> findByMedicationUserIdAndTakenDate(Long userId, LocalDate date);
 }
