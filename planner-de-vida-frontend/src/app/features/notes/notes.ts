@@ -27,6 +27,7 @@ export class Notes {
   private voiceSessionFinalContent = '';
   private voiceSessionInterimContent = '';
   private keepVoiceListening = false;
+  private voiceRestartTimer: number | null = null;
   private readonly foldersKey = 'remember-note-folders';
   private readonly noteFoldersKey = 'remember-note-folder-map';
 
@@ -175,17 +176,13 @@ export class Notes {
       if (!this.keepVoiceListening) {
         this.isRecording = false;
         this.voiceStatus = 'Gravação parada';
+        this.changeDetector.detectChanges();
         return;
       }
 
-      window.setTimeout(() => {
-        if (!this.keepVoiceListening || !this.recognition) return;
-        try {
-          this.recognition.start();
-        } catch {
-          // Ignora o caso em que o navegador já esteja iniciando o reconhecimento.
-        }
-      }, 120);
+      this.voiceStatus = 'Pausa detectada — continuando a ouvir…';
+      this.changeDetector.detectChanges();
+      this.restartVoiceRecognition();
     });
     this.recognition.onerror = (event: any) => this.zone.run(() => {
       const error = String(event?.error ?? '');
@@ -194,6 +191,7 @@ export class Notes {
         this.isRecording = false;
         this.voiceStatus = 'Microfone bloqueado';
         this.voiceError = 'O Chrome bloqueou o microfone. Clique no cadeado ao lado do endereço e permita o microfone.';
+        this.changeDetector.detectChanges();
         return;
       }
       if (error === 'audio-capture') {
@@ -201,12 +199,14 @@ export class Notes {
         this.isRecording = false;
         this.voiceStatus = 'Microfone indisponível';
         this.voiceError = 'Não consegui acessar o microfone. Verifique se ele está conectado e se nenhum outro programa está usando-o.';
+        this.changeDetector.detectChanges();
         return;
       }
       if (error !== 'no-speech') {
         this.voiceStatus = 'Não ouvi uma frase';
         this.voiceError = 'Não consegui entender o áudio. Tente falar novamente mais perto do microfone.';
       }
+      this.changeDetector.detectChanges();
     });
     this.recognition.onresult = (event: any) => this.zone.run(() => {
       const finalParts: string[] = [];
@@ -238,6 +238,35 @@ export class Notes {
     });
   }
 
+  private restartVoiceRecognition(attempt = 0) {
+    if (this.voiceRestartTimer !== null) window.clearTimeout(this.voiceRestartTimer);
+    this.voiceRestartTimer = window.setTimeout(() => {
+      this.voiceRestartTimer = null;
+      if (!this.keepVoiceListening || !this.recognition) return;
+
+      try {
+        this.recognition.start();
+      } catch {
+        if (attempt < 5) {
+          this.restartVoiceRecognition(attempt + 1);
+          return;
+        }
+
+        this.keepVoiceListening = false;
+        this.isRecording = false;
+        this.voiceStatus = 'Gravação pausada';
+        this.voiceError = 'O navegador interrompeu a escuta. O texto reconhecido foi mantido; toque no microfone para continuar.';
+        this.changeDetector.detectChanges();
+      }
+    }, attempt === 0 ? 250 : 500);
+  }
+
+  private clearVoiceRestartTimer() {
+    if (this.voiceRestartTimer === null) return;
+    window.clearTimeout(this.voiceRestartTimer);
+    this.voiceRestartTimer = null;
+  }
+
   toggleVoiceNote() {
     if (!this.speechSupported || !this.recognition) {
       this.voiceStatus = 'Transcrição por voz indisponível';
@@ -247,13 +276,17 @@ export class Notes {
 
     if (this.isRecording) {
       this.keepVoiceListening = false;
+      this.clearVoiceRestartTimer();
       this.isRecording = false;
+      this.voiceStatus = 'Gravação parada';
+      this.changeDetector.detectChanges();
       try { this.recognition.stop(); } catch {}
       return;
     }
 
     this.voiceError = '';
     this.voiceStatus = 'Iniciando microfone…';
+    this.clearVoiceRestartTimer();
     this.voiceBaseContent = this.modalContent.trim();
     this.voiceSessionFinalContent = '';
     this.voiceSessionInterimContent = '';
@@ -269,6 +302,7 @@ export class Notes {
   }
   closeModal() {
     this.keepVoiceListening = false;
+    this.clearVoiceRestartTimer();
     if (this.recognition && this.isRecording) {
       try { this.recognition.stop(); } catch {}
     }
