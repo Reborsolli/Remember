@@ -41,7 +41,7 @@
 
 .delete-modal-icon{background:#fff2ef!important;box-shadow:inset 0 0 0 1px #f3d8d2!important}.delete-kicker{color:#b66b61!important}.delete-confirm-modal h2{font-size:26px}.delete-confirm-modal strong{color:#33484a}.modal-delete{min-width:120px;height:42px;padding:0 16px;border:0;border-radius:11px;background:#b8665b;color:#fff;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(184,102,91,.18)}.modal-delete:hover{background:#a9574d}
 
-.voice-note-tools{display:flex;align-items:center;gap:8px;margin:12px 0 8px}.voice-button{width:100%;display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid #dce9e6;border-radius:13px;background:#f7fbfa;color:#38565a;text-align:left;cursor:pointer;transition:.18s ease}.voice-button:hover:not(:disabled){border-color:#78b89f;background:#f2faf6;transform:translateY(-1px)}.voice-button:disabled{opacity:.55;cursor:not-allowed}.voice-button.recording{border-color:#e2aaa2;background:#fff6f4}.voice-button-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#e8f7f1;font-size:17px}.voice-button.recording .voice-button-icon{background:#fde8e5}.voice-button strong,.voice-button small{display:block}.voice-button strong{font-size:11px}.voice-button small{margin-top:3px;color:#849592;font-size:9px}.recording-dot{width:8px;height:8px;border-radius:50%;background:#c8665b;box-shadow:0 0 0 5px rgba(200,102,91,.1);animation:voicePulse 1s infinite}@keyframes voicePulse{50%{transform:scale(.65);opacity:.55}}
+.recording-dot{width:8px;height:8px;border-radius:50%;background:#c8665b;box-shadow:0 0 0 5px rgba(200,102,91,.1);animation:voicePulse 1s infinite}@keyframes voicePulse{50%{transform:scale(.65);opacity:.55}}
 
 .audio-note-tools{display:flex;align-items:center;gap:9px;margin:10px 0}
 .audio-record-button{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid #dce9e6;border-radius:13px;background:#f7fbfa;color:#38565a;text-align:left;cursor:pointer;transition:.18s ease}
@@ -303,12 +303,6 @@
   color: #dce6e1;
 }
 
-:host-context(.dark-mode) .voice-button {
-  border-color: #59655f;
-  background: #303733;
-  color: #e5ece8;
-}
-
 :host-context(.dark-mode) .audio-record-button,
 :host-context(.dark-mode) .audio-preview {
   border-color: #59655f;
@@ -319,10 +313,6 @@
 :host-context(.dark-mode) .audio-preview-actions small,
 :host-context(.dark-mode) .audio-record-button small {
   color: #aebbb5;
-}
-
-:host-context(.dark-mode) .voice-button-icon {
-  background: #e8f4ee;
 }
 
 :host-context(.dark-mode) .delete-modal-icon {
@@ -551,7 +541,7 @@ html.dark-mode .folder-arrow {
 
 
 
-/* Ditado por voz: indicador de gravação visível e acessível */
+/* Indicador de gravação de áudio */
 .recording-indicator {
   display: inline-flex;
   flex: 0 0 auto;
@@ -567,14 +557,14 @@ html.dark-mode .folder-arrow {
   letter-spacing: .06em;
   white-space: nowrap;
 }
-.voice-status {
+.note-status {
   display: block;
   margin: 5px 0 8px;
   color: #64847a;
   font-size: 11px;
   line-height: 1.5;
 }
-.voice-error {
+.note-error {
   display: block;
   margin: 5px 0 8px;
   color: #b64f46;
@@ -586,5 +576,5 @@ html.dark-mode .folder-arrow {
   background: #4a302c;
   color: #ffb4aa;
 }
-:host-context(.dark-mode) .voice-status { color: #a9d5bd; }
-:host-context(.dark-mode) .voice-error { color: #ffb4aa; }
+:host-context(.dark-mode) .note-status { color: #a9d5bd; }
+:host-context(.dark-mode) .note-error { color: #ffb4aa; }
