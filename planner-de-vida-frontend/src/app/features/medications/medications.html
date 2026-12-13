@@ -21,16 +21,15 @@
     } @else {
       <div class="medication-list">
         @for (item of items; track item.id) {
-          <article class="medication-card" [class.taken]="item.taken">
-            <button type="button" class="dose-toggle" (click)="toggle(item)" aria-label="Marcar dose">
+          <article class="medication-card">
+            <span class="dose-toggle" aria-hidden="true">
               <span class="med-icon"><mat-icon>medication</mat-icon></span>
-            </button>
-            <button type="button" class="med-main" (click)="toggle(item)">
+            </span>
+            <div class="med-main">
               <strong>{{ item.name }}</strong>
               <small>{{ item.dosage || 'Dosagem não informada' }} · {{ item.quantity || 'Dose não informada' }}</small>
-            </button>
+            </div>
             <span class="med-time">{{ formatTime(item.time) }}</span>
-            <button type="button" class="med-check" (click)="toggle(item)" aria-label="Marcar dose como tomada"><mat-icon>{{ item.taken ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon></button>
             <div class="card-actions">
               <button type="button" (click)="edit(item)" aria-label="Editar"><mat-icon>edit</mat-icon></button>
               <button type="button" (click)="delete(item)" aria-label="Apagar"><mat-icon>delete_outline</mat-icon></button>

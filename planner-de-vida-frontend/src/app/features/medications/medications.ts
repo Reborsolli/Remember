@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { ApiService, Medication, MedicationDay } from '../../core/api.service';
+import { ApiService, Medication } from '../../core/api.service';
 import { timeout, finalize } from 'rxjs/operators';
 
 type NotificationType = 'browser' | 'whatsapp' | 'call' | 'whatsapp-call';
@@ -17,7 +17,7 @@ export class Medications implements OnInit {
   private api = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
   private notificationTimers: number[] = [];
-  items: MedicationDay[] = [];
+  items: Medication[] = [];
   loading = true;
   error = '';
   modalOpen = false;
@@ -55,38 +55,18 @@ export class Medications implements OnInit {
     // outra parte do dashboard não deixa esta página presa em "Carregando...".
     this.api.medications().subscribe({
       next: medications => {
-        this.items = (medications ?? []).map(item => ({ ...item, taken: false }));
+        this.items = medications ?? [];
         // A lista principal já está pronta. Não espere a consulta das doses
         // tomadas para liberar a tela, evitando ficar presa em "Carregando...".
         this.loading = false;
         this.scheduleBrowserNotifications();
         this.cdr.detectChanges();
-        this.loadTakenToday();
       },
       error: error => {
         console.error('[MEDICATION] Erro ao carregar medicamentos:', error);
         this.items = [];
         this.loading = false;
         this.error = 'Não foi possível carregar seus medicamentos. Verifique se o backend está aberto.';
-        this.cdr.detectChanges();
-      }
-    });
-  }
-
-  private loadTakenToday() {
-    this.api.medicationTaken(this.api.isoToday()).subscribe({
-      next: takenIds => {
-        const taken = new Set(takenIds);
-        this.items = this.items.map(item => ({ ...item, taken: taken.has(item.id) }));
-        this.loading = false;
-        this.scheduleBrowserNotifications();
-        this.cdr.detectChanges();
-      },
-      error: error => {
-        console.error('[MEDICATION] Erro ao carregar doses tomadas:', error);
-        this.loading = false;
-        // A falha desta consulta não impede a exibição dos medicamentos.
-        this.scheduleBrowserNotifications();
         this.cdr.detectChanges();
       }
     });
@@ -102,7 +82,7 @@ export class Medications implements OnInit {
     this.modalOpen = false; this.readingRecipe = false; this.saving = false;
   }
 
-  edit(item: MedicationDay) {
+  edit(item: Medication) {
     this.form = { ...item, id: item.id, notificationType: item.notificationType ?? 'browser' };
     this.recipeText = ''; this.recipeImage = ''; this.ocrMessage = '';
     this.modalOpen = true;
@@ -146,14 +126,6 @@ export class Medications implements OnInit {
           ? 'O servidor não respondeu em 60 segundos. Verifique sua conexão e tente novamente.'
           : 'Não foi possível salvar. Veja o erro no Console e no terminal do Spring.';
       }
-    });
-  }
-
-  toggle(item: MedicationDay) {
-    const previous = item.taken; item.taken = !previous;
-    this.api.toggleMedication(item.id).subscribe({
-      next: () => this.loadTakenToday(),
-      error: e => { console.error(e); item.taken = previous; this.error = 'Não foi possível atualizar esta dose.'; }
     });
   }
 

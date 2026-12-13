@@ -80,3 +80,24 @@
     width: 100% !important;
   }
 }
+
+.medication-card .dose-toggle,
+.medication-card .med-main {
+  cursor: default;
+}
+
+.medication-card {
+  grid-template-columns: 42px minmax(0, 1fr) auto auto;
+}
+
+@media (max-width: 850px) {
+  .medication-card {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .medication-card {
+    grid-template-columns: 38px minmax(0, 1fr);
+  }
+}
