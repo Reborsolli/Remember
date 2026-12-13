@@ -106,7 +106,7 @@
   @if (modal) {
     <div class="modal-backdrop">
       <section class="note-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-        <button type="button" class="modal-close" (click)="closeModal()" aria-label="Fechar">×</button>
+        <button type="button" class="modal-close" (click)="closeModal()" [disabled]="isSavingNote || isAudioRecording || isStartingAudioRecording" aria-label="Fechar">×</button>
         <div class="modal-icon">{{ modal === 'folder' ? '📁' : '📝' }}</div>
         <span class="modal-kicker">{{ modal === 'folder' ? 'NOVA PASTA' : (editingNote ? 'EDITAR NOTA' : 'NOVA NOTA') }}</span>
         <h2>{{ modal === 'folder' ? 'Criar uma pasta' : (editingNote ? 'Abrir nota' : 'Começar uma nota') }}</h2>
@@ -114,18 +114,55 @@
         <label class="modal-label" for="note-title">{{ modal === 'folder' ? 'Nome da pasta' : 'Título da nota' }}</label>
         <input id="note-title" class="modal-input" type="text" [(ngModel)]="modalTitle" (keyup.enter)="saveModal()" [placeholder]="modal === 'folder' ? 'Ex.: Estudos, Trabalho, Pessoal...' : 'Ex.: Ideias para o projeto'" autofocus />
         @if (modal === 'note') {
-          <label class="modal-label" for="note-content">Sua nota</label>
+          <label class="modal-label">Áudio da nota</label>
+          <div class="audio-note-tools">
+            <button
+              type="button"
+              class="audio-record-button"
+              [class.recording]="isAudioRecording"
+              [disabled]="isSavingNote || isAudioLoading || isStartingAudioRecording"
+              (click)="toggleAudioRecording()">
+              <span class="audio-record-icon">{{ isAudioRecording ? '■' : '🎙️' }}</span>
+              <span>
+                <strong>{{ isAudioRecording ? 'Parar gravação' : (isStartingAudioRecording ? 'Aguardando microfone…' : 'Gravar áudio') }}</strong>
+                <small>{{ isAudioRecording ? audioDurationLabel : 'Grave e salve a nota para ouvir em outros dispositivos' }}</small>
+              </span>
+            </button>
+            @if (isAudioRecording) {
+              <span class="recording-indicator" role="status">
+                <span class="recording-dot" aria-hidden="true"></span>
+                {{ audioDurationLabel }}
+              </span>
+            }
+          </div>
+          @if (isAudioLoading) {
+            <small class="voice-status">Carregando áudio salvo…</small>
+          }
+          @if (audioPreviewUrl) {
+            <div class="audio-preview">
+              <audio class="audio-player" [src]="audioPreviewUrl" controls preload="metadata"></audio>
+              <div class="audio-preview-actions">
+                <small>{{ audioStatusLabel }}</small>
+                <button type="button" class="audio-remove-button" [disabled]="isSavingNote || isAudioRecording" (click)="removeAudio()">Remover áudio</button>
+              </div>
+            </div>
+          }
+          @if (audioError) {
+            <small class="voice-error">{{ audioError }}</small>
+          }
+          <label class="modal-label" for="note-content">Transcrição ou texto (opcional)</label>
           <div class="voice-note-tools">
             <button
               type="button"
               class="voice-button"
               [class.recording]="isRecording"
+              [disabled]="!speechSupported || isAudioRecording || isStartingAudioRecording || isSavingNote"
               (click)="toggleVoiceNote()"
             >
               <span class="voice-button-icon">{{ isRecording ? '⏹' : '🎙️' }}</span>
               <span>
-                <strong>{{ isRecording ? 'Parar gravação' : 'Adicionar por voz' }}</strong>
-                <small>{{ isRecording ? 'Estou ouvindo… diga “vírgula” ou “ponto final” para pontuar' : (speechSupported ? 'Toque e fale; diga “vírgula” ou “ponto final” para pontuar' : 'Seu navegador não oferece transcrição por voz') }}</small>
+                <strong>{{ isRecording ? 'Parar transcrição' : 'Transcrever fala' }}</strong>
+                <small>{{ isRecording ? 'Sua fala será convertida em texto' : (speechSupported ? 'Opcional — o áudio pode ser salvo sem transcrição' : 'Transcrição indisponível neste navegador; o áudio continua disponível') }}</small>
               </span>
             </button>
             @if (isRecording) {
@@ -139,11 +176,14 @@
           @if (voiceError) {
             <small class="voice-error">{{ voiceError }}</small>
           }
-          <textarea id="note-content" class="modal-textarea" [(ngModel)]="modalContent" placeholder="Escreva aqui o que você está pensando ou use o microfone..."></textarea>
+          <textarea id="note-content" class="modal-textarea" [(ngModel)]="modalContent" placeholder="Escreva ou transcreva aqui, se quiser."></textarea>
+          @if (saveError) {
+            <small class="voice-error">{{ saveError }}</small>
+          }
         }
         <div class="modal-actions">
-          <button type="button" class="modal-cancel" (click)="closeModal()">Cancelar</button>
-          <button type="button" class="modal-save" [disabled]="!modalTitle.trim()" (click)="saveModal()">{{ modal === 'folder' ? 'Criar pasta' : (editingNote ? 'Salvar alterações' : 'Salvar nota') }}</button>
+          <button type="button" class="modal-cancel" [disabled]="isSavingNote || isAudioRecording || isStartingAudioRecording" (click)="closeModal()">Cancelar</button>
+          <button type="button" class="modal-save" [disabled]="!modalTitle.trim() || isSavingNote || isRecording || isAudioRecording || isStartingAudioRecording" (click)="saveModal()">{{ isSavingNote ? 'Salvando...' : (modal === 'folder' ? 'Criar pasta' : (editingNote ? 'Salvar alterações' : 'Salvar nota')) }}</button>
         </div>
       </section>
     </div>

@@ -226,6 +226,18 @@ export class ApiService {
   createNote(v:Partial<Note>){return this.http.post<Note>(`${this.base}/notes`,v).pipe(tap(() => this.clearNotesCache()));}
   updateNote(id:number,v:Partial<Note>){return this.http.put<Note>(`${this.base}/notes/${id}`,v).pipe(tap(() => this.clearNotesCache()));}
   deleteNote(id:number){return this.http.delete<void>(`${this.base}/notes/${id}`).pipe(tap(() => this.clearNotesCache()));}
+  noteAudio(id: number): Observable<Blob> {
+    return this.http.get(`${this.base}/notes/${id}/audio`, { responseType: 'blob' }).pipe(timeout(60000));
+  }
+  saveNoteAudio(id: number, audio: Blob): Observable<void> {
+    const form = new FormData();
+    const extension = audio.type.includes('mp4') ? 'm4a' : audio.type.includes('ogg') ? 'ogg' : 'webm';
+    form.append('file', audio, `nota.${extension}`);
+    return this.http.post<void>(`${this.base}/notes/${id}/audio`, form).pipe(timeout(60000));
+  }
+  deleteNoteAudio(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/notes/${id}/audio`).pipe(timeout(60000));
+  }
   metrics(date=this.isoToday()){return this.http.get<MetricEntry[]>(`${this.base}/metrics`,{params:{date}});}
   createMetric(v:Partial<MetricEntry>){return this.http.post<MetricEntry>(`${this.base}/metrics`,v);}
 

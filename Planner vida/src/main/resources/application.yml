@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: planner-de-vida
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
 
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/planner_de_vida}
