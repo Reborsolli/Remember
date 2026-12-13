@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService, Medication, MedicationDay } from '../../core/api.service';
@@ -15,6 +15,7 @@ type NotificationType = 'browser' | 'whatsapp' | 'call' | 'whatsapp-call';
 })
 export class Medications implements OnInit {
   private api = inject(ApiService);
+  private cdr = inject(ChangeDetectorRef);
   private notificationTimers: number[] = [];
   items: MedicationDay[] = [];
   loading = true;
@@ -174,8 +175,8 @@ export class Medications implements OnInit {
       const ocrPromise = (async () => {
         this.ocrMessage = 'Lendo a receita… isso pode levar alguns segundos.';
 
-        const { createWorker } = await import('tesseract.js');
-        worker = await createWorker('por');
+        const tesseract = await import('tesseract.js');
+        worker = await tesseract.default.createWorker('por');
 
         const result = await worker.recognize(file);
         return result.data.text.trim();
@@ -217,15 +218,32 @@ export class Medications implements OnInit {
       }
 
       this.readingRecipe = false;
+      this.cdr.detectChanges();
     }
   }
 
   private fillFromRecipeText(text: string) {
-    const clean = text.replace(/\s+/g, ' ').trim();
+    const lines = text.split(/\r?\n/).map(line => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const clean = lines.join(' ');
     if (!clean) return;
 
-    const dosage = clean.match(/\b\d+(?:[,.]\d+)?\s*(?:mg|g|mcg|µg|ml|mL|mg\/ml)\b/i);
+    const dosagePattern = /\b\d+(?:[,.]\d+)?\s*(?:mg\/ml|mg|g|mcg|µg|ml)\b/i;
+    const dosage = clean.match(dosagePattern);
     if (dosage && !this.form.dosage) this.form.dosage = dosage[0];
+
+    if (!this.form.name) {
+      const dosageLine = lines.find(line => dosagePattern.test(line));
+      const dosageInLine = dosageLine?.match(dosagePattern);
+      if (dosageLine && dosageInLine?.index !== undefined) {
+        const name = dosageLine.slice(0, dosageInLine.index)
+          .replace(/^\s*\d+[\s.)-]*/, '')
+          .replace(/^\s*(?:medicamento|nome(?: do medicamento)?)\s*[:\-]?\s*/i, '')
+          .replace(/^\s*(?:uso\s+(?:oral|externo|tópico))\s*[:\-]?\s*/i, '')
+          .replace(/[\s,:;.-]+$/, '')
+          .trim();
+        if (name && !/^(?:receita|prescrição|prescricao)$/i.test(name)) this.form.name = name;
+      }
+    }
 
     const time = clean.match(/\b(?:[01]?\d|2[0-3])[:h][0-5]\d\b/);
     if (time) this.form.time = time[0].replace('h', ':');
