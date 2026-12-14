@@ -83,6 +83,9 @@
               </article>
             }
           </div>
+          @if (recurringMagnetsError) {
+            <p class="recurring-error" role="alert">{{ recurringMagnetsError }}</p>
+          }
         </section>
       }
     </section>
@@ -92,18 +95,21 @@
 @if (showEventModal) {
   <div class="modal-backdrop" (click)="closeEventModal()">
     <section class="event-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
-      <div class="modal-head"><div><span class="kicker">{{ editingEvent ? 'EDITAR ÍMÃ' : 'NOVO ÍMÃ' }}</span><h2>{{ editingEvent ? 'Atualize seu planejamento' : 'Planeje este momento' }}</h2></div><button type="button" (click)="closeEventModal()">×</button></div>
+      <div class="modal-head"><div><span class="kicker">{{ editingEvent ? 'EDITAR ÍMÃ' : creatingRecurringMagnet ? 'NOVO ÍMÃ RECORRENTE' : 'NOVO ÍMÃ' }}</span><h2>{{ editingEvent ? 'Atualize seu planejamento' : creatingRecurringMagnet ? 'Criar ímã para reutilizar' : 'Planeje este momento' }}</h2>@if (creatingRecurringMagnet) { <p class="recurring-template-hint">Ele ficará salvo na sua conta para você colocar nos dias que quiser.</p> }</div><button type="button" (click)="closeEventModal()">×</button></div>
       <div class="event-form">
         <label><span>Título</span><input [(ngModel)]="eventForm.title" maxlength="120" placeholder="Ex.: Estudar para a prova"></label>
         <label><span>Descrição</span><textarea [(ngModel)]="eventForm.description" rows="3"></textarea></label>
-        <label><span>🔁 Repetir</span><select [(ngModel)]="eventForm.repeat"><option value="none">Não repetir</option><option value="daily">Todos os dias</option><option value="weekly">Toda semana</option><option value="monthly">Todo mês</option></select></label>
-        @if (eventForm.repeat !== 'none') { <label><span>Repetir até</span><input type="date" [(ngModel)]="eventForm.repeatUntil"></label> }
-        <label><span>Dia</span><input type="date" [(ngModel)]="eventForm.eventDate"></label>
+        @if (!creatingRecurringMagnet) {
+          <label><span>🔁 Repetir</span><select [(ngModel)]="eventForm.repeat"><option value="none">Não repetir</option><option value="daily">Todos os dias</option><option value="weekly">Toda semana</option><option value="monthly">Todo mês</option></select></label>
+          @if (eventForm.repeat !== 'none') { <label><span>Repetir até</span><input type="date" [(ngModel)]="eventForm.repeatUntil"></label> }
+          <label><span>Dia</span><input type="date" [(ngModel)]="eventForm.eventDate"></label>
+        }
         <label><span>Início</span><input type="time" [(ngModel)]="eventForm.startTime"></label>
         <label><span>Fim</span><input type="time" [(ngModel)]="eventForm.endTime"></label>
         <label><span>Importância do compromisso</span><select [(ngModel)]="eventForm.urgency"><option value="good">🟢 De boa</option><option value="attention">🟡 Precisa de atenção</option><option value="no-delay">🔴 Não pode adiar</option></select></label>
         <label><span>Ícone</span><select [(ngModel)]="eventForm.icon">
   <option value="📌">📌 Geral</option>
+  <option value="🧹">🧹 Limpeza</option>
   <option value="📚">📚 Estudos</option>
   <option value="💼">💼 Trabalho</option>
   <option value="🏃">🏃 Exercício</option>
@@ -111,8 +117,11 @@
   <option value="🏥">🏥 Saúde</option>
   <option value="☕">☕ Pausa</option>
 </select></label>
+        @if (recurringMagnetsError) {
+          <small class="recurring-error" role="alert">{{ recurringMagnetsError }}</small>
+        }
       </div>
-      <div class="modal-footer"><button type="button" (click)="closeEventModal()">Cancelar</button><button type="button" (click)="saveEvent()" [disabled]="savingEvent || !eventForm.title.trim() || !eventForm.eventDate">Salvar</button></div>
+      <div class="modal-footer"><button type="button" (click)="closeEventModal()">Cancelar</button><button type="button" (click)="saveEvent()" [disabled]="savingEvent || !eventForm.title.trim() || (!creatingRecurringMagnet && !eventForm.eventDate)">{{ savingEvent ? 'Salvando...' : creatingRecurringMagnet ? 'Salvar ímã recorrente' : 'Salvar' }}</button></div>
     </section>
   </div>
 }

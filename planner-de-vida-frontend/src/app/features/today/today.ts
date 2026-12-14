@@ -11,7 +11,8 @@ import {
   HabitDay,
   MedicationDay,
   PlannerEvent,
-  Priority
+  Priority,
+  RecurringMagnetTemplate
 } from '../../core/api.service';
 
 
@@ -91,6 +92,7 @@ export class Today {
   }
   loading = true;
   error = '';
+  recurringMagnetsError = '';
 
   agendaHours = Array.from({ length: 15 }, (_, i) => i + 7);
   agendaDate = this.api.isoToday();
@@ -218,6 +220,11 @@ export class Today {
   @HostListener('window:planner-events-changed')
   refreshAfterEventChange() {
     this.load();
+  }
+
+  @HostListener('window:planner-recurring-magnets-changed')
+  refreshRecurringMagnets() {
+    this.loadRecurringMagnets();
   }
 
   @HostListener('window:open-screen-preferences')
@@ -808,7 +815,33 @@ export class Today {
     this.loadScreenPreferences();
     this.loadDayMood(this.agendaDate);
     this.load();
+    this.loadRecurringMagnets();
     this.startMedicationAlarmWatcher();
+  }
+
+  private loadRecurringMagnets() {
+    this.api.recurringMagnets().subscribe({
+      next: templates => {
+        const builtIns = this.recurringMagnets.filter(magnet => !magnet.id.startsWith('custom-'));
+        const custom = templates.map(template => ({
+          id: `custom-${template.id}`,
+          title: template.title,
+          description: template.description || 'Ímã recorrente',
+          icon: template.icon || '📌',
+          startTime: template.startTime?.slice(0, 5) ?? '',
+          endTime: template.endTime?.slice(0, 5) ?? '',
+          urgency: template.urgency
+        }));
+        this.recurringMagnets = [...builtIns, ...custom];
+        this.recurringMagnetsError = '';
+        this.cdr.detectChanges();
+      },
+      error: error => {
+        console.error('Erro ao carregar ímãs recorrentes:', error);
+        this.recurringMagnetsError = 'Não foi possível carregar seus ímãs recorrentes.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   private startMedicationAlarmWatcher() {
@@ -1080,6 +1113,7 @@ export class Today {
     this.creatingRecurringMagnet = true;
     this.showUrgencyField = true;
     this.editingEvent = null;
+    this.recurringMagnetsError = '';
     this.eventForm = {
       title: '',
       description: 'Ímã recorrente',
@@ -1102,11 +1136,45 @@ export class Today {
   }
 
   saveEvent() {
-    if (!this.eventForm.title.trim() || !this.eventForm.eventDate) return;
+    const title = this.eventForm.title.trim();
+    if (!title || (!this.creatingRecurringMagnet && !this.eventForm.eventDate)) return;
+
+    if (this.creatingRecurringMagnet && !this.editingEvent) {
+      if (this.recurringMagnets.some(magnet => magnet.title.trim().toLocaleLowerCase() === title.toLocaleLowerCase())) {
+        this.recurringMagnetsError = 'Já existe um ímã recorrente com esse título.';
+        return;
+      }
+
+      const icon = this.eventForm.icon === '📌' && /(limpeza|limpar|faxina)/i.test(title)
+        ? '🧹'
+        : this.eventForm.icon || '📌';
+      this.savingEvent = true;
+      this.recurringMagnetsError = '';
+      this.api.createRecurringMagnet({
+        title,
+        description: this.eventForm.description.trim(),
+        icon,
+        urgency: this.eventForm.urgency,
+        startTime: this.eventForm.startTime || null,
+        endTime: this.eventForm.endTime || null
+      }).subscribe({
+        next: () => {
+          this.savingEvent = false;
+          this.closeEventModal();
+        },
+        error: error => {
+          console.error('Erro ao salvar ímã recorrente:', error);
+          this.savingEvent = false;
+          this.recurringMagnetsError = 'Não foi possível salvar o ímã recorrente na sua conta.';
+          this.cdr.detectChanges();
+        }
+      });
+      return;
+    }
 
     this.savingEvent = true;
     const payload: Partial<PlannerEvent> = {
-      title: this.eventForm.title.trim(),
+      title,
       description: this.eventForm.description.trim(),
       eventDate: this.eventForm.eventDate,
       startTime: this.eventForm.startTime || null,
@@ -1123,29 +1191,6 @@ export class Today {
     request.pipe(timeout(10000)).subscribe({
       next: (created: PlannerEvent) => {
         this.setUrgency(`event-${created.id}`, this.eventForm.urgency);
-        if (this.creatingRecurringMagnet || (!this.editingEvent && !this.eventForm.startTime)) {
-
-        } else if (this.editingEvent && this.eventForm.startTime) {
-
-        }
-
-        if (this.creatingRecurringMagnet && !this.editingEvent) {
-          const exists = this.recurringMagnets.some(x => x.title.trim().toLowerCase() === created.title.trim().toLowerCase());
-          if (!exists) {
-            this.recurringMagnets = [
-              ...this.recurringMagnets,
-              {
-                id: `custom-${created.id}`,
-                title: created.title,
-                icon: created.icon ?? '📌',
-                description: 'Ímã recorrente',
-                startTime: this.isUnscheduledEvent(created.id) ? '' : this.formatTime(created.startTime),
-                endTime: this.isUnscheduledEvent(created.id) ? '' : this.formatTime(created.endTime),
-                urgency: this.eventForm.urgency
-              }
-            ];
-          }
-        }
 
         if (!this.editingEvent && this.eventForm.repeat !== 'none' && this.eventForm.repeatUntil) {
           this.createRepeatSeries(created, this.eventForm.repeat, this.eventForm.repeatUntil);

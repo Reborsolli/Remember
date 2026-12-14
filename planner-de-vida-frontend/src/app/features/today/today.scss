@@ -41,6 +41,21 @@
   text-transform: capitalize;
 }
 
+.recurring-template-hint {
+  margin: 6px 0 0;
+  color: #71817a;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.recurring-error {
+  display: block;
+  margin: 6px 0 0;
+  color: #a24b45;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .quote {
   color: #74817c;
   font-size: 11px;

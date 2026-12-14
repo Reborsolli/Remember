@@ -14,6 +14,15 @@ export interface Dashboard {
   reminders: Reminder[];
 }
 export interface PlannerEvent { id:number; title:string; description?:string; eventDate:string; startTime?:string | null; endTime?:string | null; icon?:string; urgency?:'good'|'attention'|'no-delay'; completed:boolean; }
+export interface RecurringMagnetTemplate {
+  id: number;
+  title: string;
+  description: string;
+  icon: string;
+  urgency: 'good' | 'attention' | 'no-delay';
+  startTime: string | null;
+  endTime: string | null;
+}
 export interface Priority { id:number; title:string; priorityDate:string; completed:boolean; }
 export interface DailyGoal { id:number; title:string; goalDate:string; completed:boolean; }
 export interface Habit { id:number; name:string; description?:string; active:boolean; }
@@ -137,6 +146,14 @@ export class ApiService {
   createEvent(v:Partial<PlannerEvent>){
     return this.http.post<PlannerEvent>(`${this.base}/events`,v).pipe(tap(() => this.notifyEventsChanged()));
   }
+  recurringMagnets() {
+    return this.http.get<RecurringMagnetTemplate[]>(`${this.base}/recurring-magnets`);
+  }
+  createRecurringMagnet(v:Omit<RecurringMagnetTemplate, 'id'>) {
+    return this.http.post<RecurringMagnetTemplate>(`${this.base}/recurring-magnets`,v).pipe(
+      tap(() => this.notifyRecurringMagnetsChanged())
+    );
+  }
   updateEvent(id:number,v:Partial<PlannerEvent>){
     return this.http.put<PlannerEvent>(`${this.base}/events/${id}`,v).pipe(tap(() => this.notifyEventsChanged()));
   }
@@ -147,6 +164,12 @@ export class ApiService {
   private notifyEventsChanged() {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('planner-events-changed'));
+    }
+  }
+
+  private notifyRecurringMagnetsChanged() {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('planner-recurring-magnets-changed'));
     }
   }
 

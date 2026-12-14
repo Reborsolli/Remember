@@ -148,6 +148,9 @@
             </article>
           }
         </div>
+        @if (recurringMagnetsError) {
+          <p class="recurring-error" role="alert">{{ recurringMagnetsError }}</p>
+        }
       </section>
     }
 
@@ -367,32 +370,42 @@
     <section class="event-modal" role="dialog" aria-modal="true" aria-labelledby="event-title" (click)="$event.stopPropagation()">
       <div class="modal-head">
         <div>
-          <span class="modal-kicker">{{ editingEvent ? 'EDITAR COMPROMISSO' : 'NOVO COMPROMISSO' }}</span>
-          <h2 id="event-title">{{ editingEvent ? 'Atualize sua agenda' : 'Planeje este momento' }}</h2>
+          <span class="modal-kicker">{{ editingEvent ? 'EDITAR COMPROMISSO' : creatingRecurringMagnet ? 'NOVO ÍMÃ RECORRENTE' : 'NOVO COMPROMISSO' }}</span>
+          <h2 id="event-title">{{ editingEvent ? 'Atualize sua agenda' : creatingRecurringMagnet ? 'Criar ímã para reutilizar' : 'Planeje este momento' }}</h2>
+          @if (creatingRecurringMagnet) {
+            <p class="recurring-template-hint">Ele ficará salvo na sua conta para você colocar nos dias que quiser.</p>
+          }
         </div>
         <button class="modal-close" type="button" (click)="closeEventModal()" aria-label="Fechar"><mat-icon>close</mat-icon></button>
       </div>
 
       <div class="event-form">
         <label class="field full"><span>Título</span><input [(ngModel)]="eventForm.title" maxlength="120" placeholder="Ex.: Estudar para a prova" autofocus></label>
-        <label class="field full">
-          <span>🔁 Repetir compromisso</span>
-          <select [(ngModel)]="eventForm.repeat">
-            <option value="none">Não repetir</option>
-            <option value="daily">Todos os dias</option>
-            <option value="weekly">Toda semana</option>
-            <option value="monthly">Todo mês</option>
-          </select>
-        </label>
-        @if (eventForm.repeat !== 'none') {
-          <label class="field"><span>Repetir até</span><input type="date" [(ngModel)]="eventForm.repeatUntil"></label>
+        @if (!creatingRecurringMagnet) {
+          <label class="field full">
+            <span>🔁 Repetir compromisso</span>
+            <select [(ngModel)]="eventForm.repeat">
+              <option value="none">Não repetir</option>
+              <option value="daily">Todos os dias</option>
+              <option value="weekly">Toda semana</option>
+              <option value="monthly">Todo mês</option>
+            </select>
+          </label>
+          @if (eventForm.repeat !== 'none') {
+            <label class="field"><span>Repetir até</span><input type="date" [(ngModel)]="eventForm.repeatUntil"></label>
+          }
         }
         <label class="field full"><span>Descrição</span><textarea [(ngModel)]="eventForm.description" rows="3" maxlength="500" placeholder="O que você precisa fazer nesse horário?"></textarea></label>
-        <label class="field"><span>Dia</span><input type="date" [(ngModel)]="eventForm.eventDate"></label>
+        @if (!creatingRecurringMagnet) {
+          <label class="field"><span>Dia</span><input type="date" [(ngModel)]="eventForm.eventDate"></label>
+        }
         <label class="field"><span>Horário de início (opcional)</span><input type="time" [(ngModel)]="eventForm.startTime"></label>
         <label class="field"><span>Horário de fim (opcional)</span><input type="time" [(ngModel)]="eventForm.endTime"></label>
         <label class="field"><span>Importância do compromisso</span><select [(ngModel)]="eventForm.urgency"><option value="good">🟢 De boa</option><option value="attention">🟡 Precisa de atenção</option><option value="no-delay">🔴 Não pode adiar</option></select></label>
-        <label class="field"><span>Ícone</span><select [(ngModel)]="eventForm.icon"><option value="📌">📌 Geral</option><option value="📚">📚 Estudos</option><option value="💼">💼 Trabalho</option><option value="🏃">🏃 Exercício</option><option value="❤️">❤️ Pessoal</option><option value="🏥">🏥 Saúde</option><option value="☕">☕ Pausa</option></select></label>
+        <label class="field"><span>Ícone</span><select [(ngModel)]="eventForm.icon"><option value="📌">📌 Geral</option><option value="🧹">🧹 Limpeza</option><option value="📚">📚 Estudos</option><option value="💼">💼 Trabalho</option><option value="🏃">🏃 Exercício</option><option value="❤️">❤️ Pessoal</option><option value="🏥">🏥 Saúde</option><option value="☕">☕ Pausa</option></select></label>
+        @if (recurringMagnetsError) {
+          <small class="recurring-error" role="alert">{{ recurringMagnetsError }}</small>
+        }
       </div>
 
       <div class="modal-footer">
@@ -401,7 +414,7 @@
             <mat-icon>delete_outline</mat-icon>Excluir
           </button>
         }
-        <div class="footer-actions"><button class="cancel" type="button" (click)="closeEventModal()" [disabled]="savingEvent">Cancelar</button><button class="save-event" type="button" (click)="saveEvent()" [disabled]="savingEvent || !eventForm.title.trim() || !eventForm.eventDate"><mat-icon>{{ savingEvent ? 'hourglass_top' : 'check' }}</mat-icon>{{ savingEvent ? 'Salvando...' : 'Salvar compromisso' }}</button></div>
+        <div class="footer-actions"><button class="cancel" type="button" (click)="closeEventModal()" [disabled]="savingEvent">Cancelar</button><button class="save-event" type="button" (click)="saveEvent()" [disabled]="savingEvent || !eventForm.title.trim() || (!creatingRecurringMagnet && !eventForm.eventDate)"><mat-icon>{{ savingEvent ? 'hourglass_top' : 'check' }}</mat-icon>{{ savingEvent ? 'Salvando...' : creatingRecurringMagnet ? 'Salvar ímã recorrente' : 'Salvar compromisso' }}</button></div>
       </div>
     </section>
   </div>
