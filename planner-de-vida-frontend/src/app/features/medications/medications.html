@@ -5,7 +5,12 @@
       <h1>Medicamentos</h1>
       <p>Organize suas doses e escolha como quer ser lembrada.</p>
     </div>
-    <button type="button" class="primary-action" (click)="openNew()"><mat-icon>add</mat-icon><span>Novo medicamento</span></button>
+    <div class="medications-hero-actions">
+      <button type="button" class="emergency-contact-action" (click)="openEmergencyContactSettings()">
+        <mat-icon>contact_emergency</mat-icon><span>Contato de emergência</span>
+      </button>
+      <button type="button" class="primary-action" (click)="openNew()"><mat-icon>add</mat-icon><span>Novo medicamento</span></button>
+    </div>
   </header>
 
   @if (error) { <div class="status error"><mat-icon>error_outline</mat-icon><span>{{ error }}</span></div> }
@@ -47,7 +52,63 @@
     }
   </section>
 
-  <div class="med-tip"><mat-icon>notifications_active</mat-icon> Você pode usar o alarme/notificação do navegador. WhatsApp e ligações ficam como canais de integração.</div>
+  <div class="med-tip"><mat-icon>notifications_active</mat-icon> As notificações do navegador dependem deste aparelho. Configure alertas automáticos pelo WhatsApp em “Contato de emergência”.</div>
+
+  @if (emergencyContactModalOpen) {
+    <div class="modal-backdrop" (click)="closeEmergencyContactSettings()">
+      <section class="med-modal emergency-contact-modal" role="dialog" aria-modal="true" aria-labelledby="emergency-contact-title" (click)="$event.stopPropagation()">
+        <button type="button" class="modal-close" (click)="closeEmergencyContactSettings()" [disabled]="emergencyContactSaving" aria-label="Fechar">×</button>
+        <span class="modal-kicker">SEGURANÇA</span>
+        <h2 id="emergency-contact-title">Contato de emergência</h2>
+        <p>Os avisos serão genéricos: dose não confirmada ou compromisso importante próximo, sem informar nomes de remédios.</p>
+
+        @if (!emergencyContactLoaded) {
+          <div class="emergency-provider-status" role="status">
+            {{ emergencyContactLoading ? 'Carregando configurações do contato…' : emergencyContactLoadError }}
+            @if (!emergencyContactLoading) {
+              <button type="button" class="emergency-retry" (click)="retryEmergencyContactLoad()">Tentar novamente</button>
+            }
+          </div>
+        }
+
+        @if (emergencyContactLoaded && !emergencyContact.whatsappConfigured) {
+          <div class="emergency-provider-status" role="status">
+            O envio automático está aguardando a configuração segura da WhatsApp Cloud API no servidor. Seus dados ficam salvos, mas nenhuma mensagem será enviada até a integração estar pronta.
+          </div>
+        } @else if (emergencyContactLoaded) {
+          <div class="emergency-provider-status ready" role="status">
+            Credenciais da WhatsApp Cloud API encontradas. O envio também depende de um modelo genérico aprovado pela Meta.
+          </div>
+        }
+
+        <div class="form-grid emergency-contact-form">
+          <label><span>Nome do contato</span><input [(ngModel)]="emergencyContact.contactName" maxlength="120" placeholder="Nome"></label>
+          <label><span>WhatsApp com código do país</span><input [(ngModel)]="emergencyContact.phoneE164" type="tel" autocomplete="tel" placeholder="+55 11 99999-9999"></label>
+          <label><span>Avisar se a dose não for marcada (minutos)</span><input [(ngModel)]="emergencyContact.medicationLateMinutes" type="number" min="5" max="240" step="5"></label>
+          <label><span>Avisar antes de compromisso inadiável (minutos)</span><input [(ngModel)]="emergencyContact.urgentReminderMinutes" type="number" min="5" max="1440" step="5"></label>
+          <label class="full emergency-checkbox">
+            <input [(ngModel)]="emergencyContact.enabled" type="checkbox">
+            <span>Ativar os avisos automáticos quando a integração estiver configurada</span>
+          </label>
+          <label class="full emergency-checkbox">
+            <input [(ngModel)]="emergencyContact.consent" type="checkbox">
+            <span>Confirmo que este contato autorizou receber esses avisos.</span>
+          </label>
+        </div>
+
+        @if (emergencyContactError) {
+          <div class="modal-error"><mat-icon>error_outline</mat-icon><span>{{ emergencyContactError }}</span></div>
+        }
+        <div class="modal-actions emergency-contact-actions">
+          @if (emergencyContact.contactName || emergencyContact.phoneE164) {
+            <button type="button" class="emergency-remove" [disabled]="!emergencyContactLoaded || emergencyContactSaving" (click)="deleteEmergencyContactSettings()">Remover contato</button>
+          }
+          <button type="button" class="modal-cancel" [disabled]="emergencyContactSaving" (click)="closeEmergencyContactSettings()">Cancelar</button>
+          <button type="button" class="modal-save" [disabled]="!emergencyContactLoaded || emergencyContactSaving" (click)="saveEmergencyContactSettings()">{{ emergencyContactSaving ? 'Salvando…' : 'Salvar contato' }}</button>
+        </div>
+      </section>
+    </div>
+  }
 
   @if (modalOpen) {
     <div class="modal-backdrop" (click)="closeModal()">

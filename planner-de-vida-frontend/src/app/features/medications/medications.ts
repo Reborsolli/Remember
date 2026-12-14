@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { ApiService, Medication } from '../../core/api.service';
+import { ApiService, EmergencyContactSettings, Medication } from '../../core/api.service';
 import { parseRecipeText, RecipeSuggestion } from './recipe-parser';
 import { timeout, finalize } from 'rxjs/operators';
 
@@ -31,6 +31,22 @@ export class Medications implements OnInit {
   recipeSuggestions: RecipeSuggestion[] = [];
   recipeSuggestionIndex = -1;
   notificationPermission = typeof Notification !== 'undefined' ? Notification.permission : 'default';
+  emergencyContactModalOpen = false;
+  emergencyContactLoading = false;
+  emergencyContactLoaded = false;
+  emergencyContactSaving = false;
+  emergencyContactError = '';
+  emergencyContactLoadError = '';
+  emergencyContact: EmergencyContactSettings = {
+    contactName: '',
+    phoneE164: '',
+    enabled: false,
+    consent: false,
+    medicationLateMinutes: 30,
+    urgentReminderMinutes: 60,
+    timeZone: '',
+    whatsappConfigured: false
+  };
 
   form: Medication = {
     id: 0, name: '', time: '08:00', dosage: '', quantity: '1 comprimido',
@@ -41,7 +57,114 @@ export class Medications implements OnInit {
   ngOnInit(): void {
     this.form.startDate = this.api.isoToday();
     this.load();
+    this.loadEmergencyContactSettings();
     void this.requestNotificationPermission();
+  }
+
+  private browserTimeZone(): string {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
+  }
+
+  private loadEmergencyContactSettings() {
+    this.emergencyContactLoading = true;
+    this.emergencyContactLoadError = '';
+    this.api.emergencyContactSettings().subscribe({
+      next: settings => {
+        this.emergencyContact = {
+          ...settings,
+          timeZone: settings.timeZone || this.browserTimeZone()
+        };
+        this.emergencyContactLoading = false;
+        this.emergencyContactLoaded = true;
+        this.cdr.detectChanges();
+      },
+      error: error => {
+        console.error('Erro ao carregar contato de emergência:', error);
+        this.emergencyContactLoading = false;
+        this.emergencyContactLoadError = 'Não foi possível carregar as configurações do contato.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  retryEmergencyContactLoad() {
+    this.loadEmergencyContactSettings();
+  }
+
+  openEmergencyContactSettings() {
+    this.emergencyContactError = '';
+    this.emergencyContactModalOpen = true;
+  }
+
+  closeEmergencyContactSettings() {
+    if (this.emergencyContactSaving) return;
+    this.emergencyContactModalOpen = false;
+    this.emergencyContactError = '';
+  }
+
+  saveEmergencyContactSettings() {
+    const phoneE164 = this.emergencyContact.phoneE164.trim().replace(/[\s()-]/g, '');
+    if (this.emergencyContact.enabled &&
+      (!this.emergencyContact.contactName.trim() || !phoneE164 || !this.emergencyContact.consent)) {
+      this.emergencyContactError = 'Informe o contato e confirme a autorização para ativar os avisos.';
+      return;
+    }
+
+    this.emergencyContactSaving = true;
+    this.emergencyContactError = '';
+    const payload = {
+      contactName: this.emergencyContact.contactName.trim(),
+      phoneE164,
+      enabled: this.emergencyContact.enabled,
+      consent: this.emergencyContact.consent,
+      medicationLateMinutes: this.emergencyContact.medicationLateMinutes,
+      urgentReminderMinutes: this.emergencyContact.urgentReminderMinutes,
+      timeZone: this.emergencyContact.timeZone || this.browserTimeZone()
+    };
+
+    this.api.saveEmergencyContactSettings(payload).subscribe({
+      next: settings => {
+        this.emergencyContact = settings;
+        this.emergencyContactLoaded = true;
+        this.emergencyContactSaving = false;
+        this.emergencyContactModalOpen = false;
+        this.cdr.detectChanges();
+      },
+      error: error => {
+        console.error('Erro ao salvar contato de emergência:', error);
+        this.emergencyContactSaving = false;
+        this.emergencyContactError = 'Não foi possível salvar. Confira o telefone no formato internacional, por exemplo +55 11 99999-9999.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  deleteEmergencyContactSettings() {
+    if (!window.confirm('Remover o contato e desativar todos os avisos automáticos?')) return;
+    this.emergencyContactSaving = true;
+    this.api.deleteEmergencyContactSettings().subscribe({
+      next: () => {
+        this.emergencyContact = {
+          contactName: '',
+          phoneE164: '',
+          enabled: false,
+          consent: false,
+          medicationLateMinutes: 30,
+          urgentReminderMinutes: 60,
+          timeZone: this.browserTimeZone(),
+          whatsappConfigured: this.emergencyContact.whatsappConfigured
+        };
+        this.emergencyContactSaving = false;
+        this.emergencyContactModalOpen = false;
+        this.cdr.detectChanges();
+      },
+      error: error => {
+        console.error('Erro ao remover contato de emergência:', error);
+        this.emergencyContactSaving = false;
+        this.emergencyContactError = 'Não foi possível remover o contato.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   private emptyForm(): Medication {

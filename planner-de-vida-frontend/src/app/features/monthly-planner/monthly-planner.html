@@ -89,15 +89,70 @@
         <span>ANOTAÇÕES</span>
         <h2>Anotações do mês</h2>
       </div>
-      <small>Salvas automaticamente neste mês</small>
+      <button type="button" class="monthly-note-add-button" (click)="openNewMonthlyAnnotation()">＋ Nova anotação</button>
     </div>
-    <textarea
-      [(ngModel)]="monthlyNotes"
-      (blur)="saveMonthlyNotes()"
-      placeholder="Escreva aqui as anotações, ideias ou lembretes deste mês..."
-      aria-label="Anotações do mês"
-    ></textarea>
+    <small class="monthly-notes-hint">Organizadas por dia neste mês e salvas neste dispositivo.</small>
+    @if (monthlyAnnotationError) {
+      <div class="monthly-error" role="alert">{{ monthlyAnnotationError }}</div>
+    }
+    @if (sortedMonthlyAnnotations.length) {
+      <div class="monthly-annotations-list">
+        @for (annotation of sortedMonthlyAnnotations; track annotation.id) {
+          <article class="monthly-annotation-card">
+            <div class="monthly-annotation-head">
+              <time>{{ formatAnnotationDate(annotation.date) }}</time>
+              @if (confirmDeleteMonthlyAnnotationId === annotation.id) {
+                <div class="monthly-annotation-confirm">
+                  <span>Excluir anotação?</span>
+                  <button type="button" (click)="confirmDeleteMonthlyAnnotation()">Excluir</button>
+                  <button type="button" (click)="cancelDeleteMonthlyAnnotation()">Cancelar</button>
+                </div>
+              } @else {
+                <div class="monthly-annotation-actions">
+                  <button type="button" (click)="editMonthlyAnnotation(annotation)">Editar</button>
+                  <button type="button" class="delete" (click)="requestDeleteMonthlyAnnotation(annotation.id)">Excluir</button>
+                </div>
+              }
+            </div>
+            <p>{{ annotation.text }}</p>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="monthly-annotations-empty">Nenhuma anotação neste mês. Crie uma; o campo de texto virá em branco.</div>
+    }
   </section>
+
+  @if (showMonthlyAnnotationModal) {
+    <div class="modal-backdrop" (click)="closeMonthlyAnnotationModal()">
+      <section class="event-modal annotation-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="monthly-annotation-title">
+        <div class="modal-head">
+          <div>
+            <span class="modal-kicker">{{ editingMonthlyAnnotationId ? 'EDITAR ANOTAÇÃO' : 'NOVA ANOTAÇÃO' }}</span>
+            <h2 id="monthly-annotation-title">{{ editingMonthlyAnnotationId ? 'Anotação do mês' : 'Nova anotação do mês' }}</h2>
+          </div>
+          <button type="button" class="modal-close" (click)="closeMonthlyAnnotationModal()" aria-label="Fechar">×</button>
+        </div>
+        <div class="event-form">
+          <label class="full-field">
+            <span>Dia</span>
+            <input type="date" [(ngModel)]="monthlyAnnotationDate" [min]="annotationMonthStart" [max]="annotationMonthEnd">
+          </label>
+          <label class="full-field">
+            <span>Anotação</span>
+            <textarea rows="6" [(ngModel)]="monthlyAnnotationText" placeholder="Escreva sua anotação..."></textarea>
+          </label>
+        </div>
+        @if (monthlyAnnotationError) {
+          <div class="monthly-error" role="alert">{{ monthlyAnnotationError }}</div>
+        }
+        <div class="modal-footer annotation-modal-footer">
+          <button type="button" class="cancel-modal-button" (click)="closeMonthlyAnnotationModal()">Cancelar</button>
+          <button type="button" class="save-modal-button" [disabled]="!monthlyAnnotationText.trim()" (click)="saveMonthlyAnnotation()">Salvar anotação</button>
+        </div>
+      </section>
+    </div>
+  }
 
   @if (showEventForm) {
     <div class="modal-backdrop" (click)="closeAddEvent()">

@@ -335,11 +335,109 @@
   box-shadow: 0 0 0 3px rgba(63, 156, 115, .10);
 }
 
+.monthly-note-add-button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid #b9dccb;
+  border-radius: 10px;
+  background: #eef9f3;
+  color: #31815f;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.monthly-note-add-button:hover {
+  border-color: #78b899;
+  background: #e1f3ea;
+}
+
+.monthly-notes-hint {
+  display: block;
+  margin: -4px 0 12px;
+  color: #84918b;
+  font-size: 10px;
+}
+
+.monthly-annotations-list {
+  display: grid;
+  gap: 9px;
+}
+
+.monthly-annotation-card {
+  padding: 12px 14px;
+  border: 1px solid #dce7e1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.monthly-annotation-head,
+.monthly-annotation-actions,
+.monthly-annotation-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.monthly-annotation-head time {
+  color: #458b69;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.monthly-annotation-actions button,
+.monthly-annotation-confirm button {
+  padding: 5px 8px;
+  border: 1px solid #dce7e1;
+  border-radius: 7px;
+  background: #f8fbf9;
+  color: #52635c;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.monthly-annotation-actions .delete,
+.monthly-annotation-confirm button:first-of-type {
+  color: #ad5148;
+}
+
+.monthly-annotation-card p {
+  margin: 9px 0 0;
+  color: #43524b;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.monthly-annotations-empty {
+  padding: 16px;
+  border: 1px dashed #d4e2da;
+  border-radius: 12px;
+  color: #718078;
+  font-size: 11px;
+  text-align: center;
+}
+
+.annotation-modal-footer {
+  justify-content: flex-end;
+}
+
+.annotation-modal .monthly-error {
+  margin-top: 12px;
+}
+
 @media (max-width: 700px) {
   .notes-heading {
     align-items: flex-start;
     flex-direction: column;
     gap: 5px;
+  }
+
+  .monthly-note-add-button {
+    width: 100%;
   }
 }
 
@@ -454,6 +552,31 @@
 :host-context(.dark-mode) .monthly-notes textarea:focus {
   border-color: #65b991;
   box-shadow: 0 0 0 3px rgba(63,156,115,.16);
+}
+:host-context(.dark-mode) .monthly-note-add-button {
+  background: #294437;
+  border-color: #456b59;
+  color: #a6e2c3;
+}
+:host-context(.dark-mode) .monthly-notes-hint {
+  color: #a9b7b1;
+}
+:host-context(.dark-mode) .monthly-annotation-card {
+  background: #1c2321;
+  border-color: #414d48;
+}
+:host-context(.dark-mode) .monthly-annotation-card p {
+  color: #e6efeb;
+}
+:host-context(.dark-mode) .monthly-annotation-actions button,
+:host-context(.dark-mode) .monthly-annotation-confirm button,
+:host-context(.dark-mode) .monthly-annotations-empty {
+  background: #252d2a;
+  border-color: #46514c;
+  color: #d3ded8;
+}
+:host-context(.dark-mode) .monthly-annotation-head time {
+  color: #8ad1ac;
 }
 
 

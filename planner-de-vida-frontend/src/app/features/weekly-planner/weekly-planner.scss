@@ -2,6 +2,17 @@
 .modal-backdrop{position:fixed;inset:0;background:rgba(20,30,25,.45);display:grid;place-items:center;padding:20px;z-index:1000}.event-modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.2)}.modal-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}.modal-head h2{margin:5px 0 0;color:#26352e}.modal-head>button{border:0;background:#eef2ef;border-radius:9px;width:32px;height:32px;font-size:20px;cursor:pointer}.event-form{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}.event-form label{display:flex;flex-direction:column;gap:5px}.event-form label:nth-child(1),.event-form label:nth-child(2){grid-column:1/-1}.event-form span{font-size:10px;font-weight:800;color:#5d6c65}.event-form input,.event-form textarea,.event-form select{border:1px solid #dbe5df;border-radius:9px;padding:9px;font:inherit}.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.modal-footer button{border:0;border-radius:9px;padding:9px 14px;cursor:pointer}.modal-footer button:last-child{background:#4c9a77;color:#fff}
 html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-header strong,html.dark-mode .weekly-page .magnet-card strong,html.dark-mode .weekly-page .recurring-magnet strong{color:#eef4f0}html.dark-mode .weekly-page .weekly-heading p,html.dark-mode .weekly-page .magnet-card small,html.dark-mode .weekly-page .recurring-magnet small,html.dark-mode .weekly-page .week-actions span{color:#b9c5bf}html.dark-mode .weekly-board,html.dark-mode .weekly-page .day-column,html.dark-mode .weekly-page .magnet-card,html.dark-mode .weekly-page .recurring-magnet,html.dark-mode .weekly-page .board-tool,html.dark-mode .weekly-page .recurring-box,html.dark-mode .weekly-page .week-actions button,html.dark-mode .weekly-page .event-modal{background:#252b29;border-color:#3d4843}html.dark-mode .weekly-page .day-column{background:#202623}.dark-mode .placement-bar{background:#30443a;color:#d9eee2;border-color:#527c67}
 
+:host-context(.dark-mode) .week-scroll-control {
+  border-color: #46564e;
+  background: #303936;
+  color: #c1d9cb;
+}
+
+:host-context(.dark-mode) .week-scroll-control input::-webkit-slider-runnable-track,
+:host-context(.dark-mode) .week-scroll-control input::-moz-range-track {
+  background: #52635a;
+}
+
 
 .undo-bar {
   width: 100%;
@@ -307,11 +318,69 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
 
 
 /* Navegação semanal — o dia de hoje fica sempre centralizado */
-.week-scroll-top{width:100%;height:10px;overflow-x:auto;overflow-y:hidden;margin:0 0 8px;scrollbar-width:thin;scrollbar-color:#9fbeae transparent}
-.week-scroll-top::-webkit-scrollbar{height:7px}
-.week-scroll-top::-webkit-scrollbar-thumb{background:#9fbeae;border-radius:999px}
-.week-scroll-top::-webkit-scrollbar-track{background:transparent}
-.week-scroll-track{width:1100px;height:1px}
+.week-scroll-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 4px 12px;
+  padding: 5px 10px;
+  border: 1px solid #dce9e2;
+  border-radius: 10px;
+  background: #f5faf7;
+  color: #547363;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.week-scroll-control input {
+  flex: 1;
+  min-width: 70px;
+  height: 24px;
+  margin: 0;
+  accent-color: #4c9a77;
+  cursor: grab;
+}
+
+.week-scroll-control input:active {
+  cursor: grabbing;
+}
+
+.week-scroll-control input:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.week-scroll-control input::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #d7e8de;
+}
+
+.week-scroll-control input::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: -6px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #4c9a77;
+  box-shadow: 0 1px 4px rgba(30, 65, 48, .25);
+  appearance: none;
+}
+
+.week-scroll-control input::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #d7e8de;
+}
+
+.week-scroll-control input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #4c9a77;
+  box-shadow: 0 1px 4px rgba(30, 65, 48, .25);
+}
 
 .week-board{
   width:100%;
@@ -327,12 +396,7 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
 }
 .week-board::-webkit-scrollbar{display:none}
 
-@media(min-width:901px){
-  .week-scroll-top{display:none}
-}
-
 @media(max-width:900px){
-  .week-scroll-top{display:block}
   .week-board{
     grid-template-columns:repeat(7,150px);
     padding-inline:calc((100% - 150px) / 2);
@@ -741,7 +805,7 @@ html.dark-mode .weekly-page .weekly-heading h1,html.dark-mode .weekly-page .day-
 .weekly-heading > div,
 .week-actions,
 .weekly-board,
-.week-scroll-top,
+.week-scroll-control,
 .week-board,
 .day-column,
 .magnet-card,

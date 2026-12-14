@@ -71,7 +71,7 @@ export class WeeklyPlanner {
   private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('weekBoard') private weekBoard?: ElementRef<HTMLElement>;
-  @ViewChild('weekScrollTop') private weekScrollTop?: ElementRef<HTMLElement>;
+  @ViewChild('weekScrollRange') private weekScrollRange?: ElementRef<HTMLInputElement>;
 
   loading = true;
   error = '';
@@ -171,10 +171,20 @@ export class WeeklyPlanner {
   }
 
   syncWeekScroll(event: Event) {
-    const source = event.target as HTMLElement;
-    if (this.weekBoard && this.weekBoard.nativeElement.scrollLeft !== source.scrollLeft) {
-      this.weekBoard.nativeElement.scrollLeft = source.scrollLeft;
-    }
+    const board = event.target as HTMLElement;
+    if (this.weekScrollRange) this.weekScrollRange.nativeElement.value = String(board.scrollLeft);
+  }
+
+  seekWeekScroll(event: Event) {
+    const range = event.target as HTMLInputElement;
+    this.weekScrollPosition(Number(range.value));
+  }
+
+  private weekScrollPosition(position: number) {
+    const board = this.weekBoard?.nativeElement;
+    if (!board) return;
+    board.scrollLeft = position;
+    if (this.weekScrollRange) this.weekScrollRange.nativeElement.value = String(position);
   }
 
   /**
@@ -198,11 +208,12 @@ export class WeeklyPlanner {
         Math.max(0, today.offsetLeft - (board.clientWidth - today.offsetWidth) / 2)
       );
 
-      board.scrollTo({ left: target, behavior: 'auto' });
-
-      if (this.weekScrollTop) {
-        this.weekScrollTop.nativeElement.scrollLeft = target;
+      if (this.weekScrollRange) {
+        this.weekScrollRange.nativeElement.max = String(maxScroll);
+        this.weekScrollRange.nativeElement.disabled = maxScroll === 0;
       }
+      board.scrollTo({ left: target, behavior: 'auto' });
+      this.weekScrollPosition(target);
     });
   }
 

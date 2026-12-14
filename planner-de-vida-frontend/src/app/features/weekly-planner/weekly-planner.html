@@ -32,8 +32,12 @@
         </div>
       }
 
-      <div #weekScrollTop class="week-scroll-top" aria-label="Deslize para ver mais dias" (scroll)="syncWeekScroll($event)"><div class="week-scroll-track"></div></div>
-      <div #weekBoard class="week-board">
+      <label class="week-scroll-control">
+        <span>Deslize para ver os outros dias</span>
+        <input #weekScrollRange type="range" min="0" max="0" value="0"
+          aria-label="Navegar pelos dias da semana" (input)="seekWeekScroll($event)">
+      </label>
+      <div #weekBoard class="week-board" (scroll)="syncWeekScroll($event)">
         @for (day of weekDays; track day.date) {
           <section class="day-column" [class.today-column]="day.isToday"
             (click)="placeSelectedMagnet(day.date, $event)"

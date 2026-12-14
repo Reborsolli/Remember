@@ -11,6 +11,12 @@ interface CalendarDay {
   today: boolean;
 }
 
+interface MonthlyAnnotation {
+  id: string;
+  date: string;
+  text: string;
+}
+
 interface EventForm {
   title: string;
   description: string;
@@ -48,7 +54,16 @@ export class MonthlyPlanner {
   private hasLoaded = false;
   draggedEventId: number | null = null;
   dragOverDate: string | null = null;
-  monthlyNotes = '';
+  monthlyAnnotations: MonthlyAnnotation[] = [];
+  showMonthlyAnnotationModal = false;
+  monthlyAnnotationDate = '';
+  monthlyAnnotationText = '';
+  monthlyAnnotationError = '';
+  confirmDeleteMonthlyAnnotationId: string | null = null;
+  annotationMonthStart = '';
+  annotationMonthEnd = '';
+  private editingMonthlyAnnotationId: string | null = null;
+  private monthlyAnnotationSequence = 0;
   showEventForm = false;
   savingEvent = false;
   editingEvent: PlannerEvent | null = null;
@@ -56,7 +71,8 @@ export class MonthlyPlanner {
     title: '', description: '', eventDate: '', startTime: '', endTime: '',
     icon: '📌', urgency: 'good', repeat: 'none', repeatUntil: ''
   };
-  private notesKey = '';
+  private monthlyAnnotationsKey = '';
+  private legacyMonthlyNotesKey = '';
 
   constructor() {
     this.cursor = new Date(this.cursor.getFullYear(), this.cursor.getMonth(), 1);
@@ -184,10 +200,13 @@ export class MonthlyPlanner {
     const year = this.cursor.getFullYear();
     const month = this.cursor.getMonth();
 
-    this.notesKey = `planner-monthly-notes-${year}-${String(month + 1).padStart(2, '0')}`;
-    if (typeof window !== 'undefined') {
-      this.monthlyNotes = window.localStorage.getItem(this.notesKey) ?? '';
-    }
+    this.confirmDeleteMonthlyAnnotationId = null;
+    const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+    this.monthlyAnnotationsKey = `planner-monthly-annotations-${monthKey}`;
+    this.legacyMonthlyNotesKey = `planner-monthly-notes-${monthKey}`;
+    this.annotationMonthStart = `${monthKey}-01`;
+    this.annotationMonthEnd = this.api.localIsoDate(new Date(year, month + 1, 0));
+    this.loadMonthlyAnnotations();
 
     this.monthLabel = new Intl.DateTimeFormat('pt-BR', {
       month: 'long',
@@ -441,10 +460,131 @@ export class MonthlyPlanner {
     return event.startTime.slice(0, 5);
   }
 
-  saveMonthlyNotes() {
-    if (typeof window !== 'undefined' && this.notesKey) {
-      window.localStorage.setItem(this.notesKey, this.monthlyNotes);
+  get sortedMonthlyAnnotations(): MonthlyAnnotation[] {
+    return [...this.monthlyAnnotations].sort((a, b) =>
+      b.date.localeCompare(a.date) || b.id.localeCompare(a.id)
+    );
+  }
+
+  formatAnnotationDate(date: string): string {
+    if (!date) return 'Anotação antiga sem data';
+    const parsedDate = new Date(`${date}T12:00:00`);
+    if (Number.isNaN(parsedDate.getTime())) return 'Data inválida';
+    return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long' })
+      .format(parsedDate);
+  }
+
+  private loadMonthlyAnnotations() {
+    if (typeof window === 'undefined') return;
+
+    this.monthlyAnnotationError = '';
+    const saved = window.localStorage.getItem(this.monthlyAnnotationsKey);
+    if (saved !== null) {
+      try {
+        const parsed: unknown = JSON.parse(saved);
+        this.monthlyAnnotations = Array.isArray(parsed)
+          ? parsed.filter((item): item is MonthlyAnnotation =>
+              !!item &&
+              typeof item.id === 'string' &&
+              typeof item.date === 'string' &&
+              typeof item.text === 'string'
+            )
+          : [];
+      } catch (error) {
+        console.error('Erro ao carregar anotações mensais:', error);
+        this.monthlyAnnotations = [];
+        this.monthlyAnnotationError = 'Não foi possível carregar as anotações deste mês.';
+      }
+      return;
     }
+
+    const legacyText = window.localStorage.getItem(this.legacyMonthlyNotesKey)?.trim() ?? '';
+    this.monthlyAnnotations = legacyText
+      ? [{ id: 'legacy-monthly-note', date: '', text: legacyText }]
+      : [];
+  }
+
+  private saveMonthlyAnnotations(): boolean {
+    if (typeof window === 'undefined' || !this.monthlyAnnotationsKey) return false;
+    try {
+      window.localStorage.setItem(this.monthlyAnnotationsKey, JSON.stringify(this.monthlyAnnotations));
+      this.monthlyAnnotationError = '';
+      return true;
+    } catch (error) {
+      console.error('Erro ao salvar anotações mensais:', error);
+      this.monthlyAnnotationError = 'Não foi possível salvar as anotações neste dispositivo.';
+      return false;
+    }
+  }
+
+  private defaultAnnotationDate(): string {
+    const today = this.api.isoToday();
+    return today >= this.annotationMonthStart && today <= this.annotationMonthEnd
+      ? today
+      : this.annotationMonthStart;
+  }
+
+  openNewMonthlyAnnotation() {
+    this.editingMonthlyAnnotationId = null;
+    this.monthlyAnnotationDate = this.defaultAnnotationDate();
+    this.monthlyAnnotationText = '';
+    this.monthlyAnnotationError = '';
+    this.showMonthlyAnnotationModal = true;
+  }
+
+  editMonthlyAnnotation(annotation: MonthlyAnnotation) {
+    this.editingMonthlyAnnotationId = annotation.id;
+    this.monthlyAnnotationDate = annotation.date || this.defaultAnnotationDate();
+    this.monthlyAnnotationText = annotation.text;
+    this.monthlyAnnotationError = '';
+    this.showMonthlyAnnotationModal = true;
+  }
+
+  closeMonthlyAnnotationModal() {
+    this.showMonthlyAnnotationModal = false;
+    this.editingMonthlyAnnotationId = null;
+    this.monthlyAnnotationText = '';
+    this.monthlyAnnotationError = '';
+  }
+
+  saveMonthlyAnnotation() {
+    const text = this.monthlyAnnotationText.trim();
+    if (!text || !this.monthlyAnnotationDate) {
+      this.monthlyAnnotationError = 'Informe o dia e a anotação.';
+      return;
+    }
+    if (
+      this.monthlyAnnotationDate < this.annotationMonthStart ||
+      this.monthlyAnnotationDate > this.annotationMonthEnd
+    ) {
+      this.monthlyAnnotationError = 'Escolha um dia deste mês.';
+      return;
+    }
+
+    const id = this.editingMonthlyAnnotationId
+      ?? `monthly-${Date.now()}-${++this.monthlyAnnotationSequence}`;
+    const annotation = { id, date: this.monthlyAnnotationDate, text };
+    this.monthlyAnnotations = this.editingMonthlyAnnotationId
+      ? this.monthlyAnnotations.map(item => item.id === id ? annotation : item)
+      : [...this.monthlyAnnotations, annotation];
+
+    if (this.saveMonthlyAnnotations()) this.closeMonthlyAnnotationModal();
+  }
+
+  requestDeleteMonthlyAnnotation(id: string) {
+    this.confirmDeleteMonthlyAnnotationId = id;
+  }
+
+  cancelDeleteMonthlyAnnotation() {
+    this.confirmDeleteMonthlyAnnotationId = null;
+  }
+
+  confirmDeleteMonthlyAnnotation() {
+    const id = this.confirmDeleteMonthlyAnnotationId;
+    if (!id) return;
+    this.monthlyAnnotations = this.monthlyAnnotations.filter(item => item.id !== id);
+    this.confirmDeleteMonthlyAnnotationId = null;
+    this.saveMonthlyAnnotations();
   }
 
   trackEvent(event: PlannerEvent) {

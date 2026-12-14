@@ -30,6 +30,16 @@ export interface HabitDay extends Habit { completed:boolean; }
 export interface HabitCompletion { id:number; habit:Habit; completionDate:string; }
 export interface Medication { id:number; name:string; time:string; dosage?:string; quantity?:string; frequency?:string; startDate?:string; endDate?:string; notes?:string; notificationType?:'browser'|'whatsapp'|'call'|'whatsapp-call'; active:boolean; }
 export interface MedicationDay extends Medication { taken:boolean; }
+export interface EmergencyContactSettings {
+  contactName: string;
+  phoneE164: string;
+  enabled: boolean;
+  consent: boolean;
+  medicationLateMinutes: number;
+  urgentReminderMinutes: number;
+  timeZone: string;
+  whatsappConfigured: boolean;
+}
 export interface Note { id:number; title:string; content:string; createdAt:string; updatedAt:string; }
 export interface NoteAudioInfo { id: number; contentType: string; sizeBytes: number; }
 export interface MetricEntry { id:number; type:string; minutes:number; entryDate:string; }
@@ -232,6 +242,16 @@ export class ApiService {
     );
   }
   toggleMedication(id:number,date=this.isoToday()){return this.http.post(`${this.base}/medications/${id}/taken`,null,{params:{date}});}
+
+  emergencyContactSettings(): Observable<EmergencyContactSettings> {
+    return this.http.get<EmergencyContactSettings>(`${this.base}/emergency-contact`).pipe(timeout(10000));
+  }
+  saveEmergencyContactSettings(settings: Omit<EmergencyContactSettings, 'whatsappConfigured'>): Observable<EmergencyContactSettings> {
+    return this.http.put<EmergencyContactSettings>(`${this.base}/emergency-contact`, settings).pipe(timeout(10000));
+  }
+  deleteEmergencyContactSettings(): Observable<void> {
+    return this.http.delete<void>(`${this.base}/emergency-contact`).pipe(timeout(10000));
+  }
 
   notes(): Observable<Note[]> {
     if (!this.notesCache$) {
