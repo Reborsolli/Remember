@@ -36,16 +36,35 @@ public class NoteController {
         this.users = users;
     }
 
+    public record AudioInfo(Long id, String contentType, int sizeBytes) {}
 
 @GetMapping public List<Note> all(){return repository.findByUserIdOrderByUpdatedAtDesc(users.defaultUser().getId());}
 @PostMapping public Note create(@RequestBody Note x){x.setUser(users.defaultUser());return repository.save(x);}
 @PutMapping("/{id}") public Note update(@PathVariable Long id,@RequestBody Note d){Note x=repository.findByIdAndUserId(id,users.defaultUser().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));x.setTitle(d.getTitle());x.setContent(d.getContent());return repository.save(x);}
 @DeleteMapping("/{id}") public void delete(@PathVariable Long id){Note x=repository.findByIdAndUserId(id,users.defaultUser().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));repository.delete(x);}
 
+    @PostMapping(value = "/{id}/audios", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<AudioInfo> addAudio(@PathVariable Long id, @RequestParam("file") MultipartFile file)
+            throws IOException {
+        NoteAudio audio = storeAudio(id, file);
+        return ResponseEntity.status(HttpStatus.CREATED).body(toAudioInfo(audio));
+    }
+
     @PostMapping(value = "/{id}/audio", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Void> saveAudio(@PathVariable Long id, @RequestParam("file") MultipartFile file)
             throws IOException {
-        Note note = findOwnedNote(id);
+        findOwnedNote(id);
+        NoteAudio existing = audioRepository.findFirstByNoteIdOrderByIdAsc(id).orElseGet(NoteAudio::new);
+        storeAudio(id, file, existing);
+        return ResponseEntity.noContent().build();
+    }
+
+    private NoteAudio storeAudio(Long noteId, MultipartFile file) throws IOException {
+        return storeAudio(noteId, file, new NoteAudio());
+    }
+
+    private NoteAudio storeAudio(Long noteId, MultipartFile file, NoteAudio audio) throws IOException {
+        findOwnedNote(noteId);
         if (file.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Audio file is empty");
         }
@@ -62,31 +81,62 @@ public class NoteController {
             throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported audio format");
         }
 
-        NoteAudio audio = audioRepository.findById(id).orElseGet(NoteAudio::new);
-        audio.setNoteId(id);
+        audio.setNoteId(noteId);
         audio.setAudioData(file.getBytes());
         audio.setContentType(contentType);
         audio.setSizeBytes((int) file.getSize());
-        audioRepository.save(audio);
-        return ResponseEntity.noContent().build();
+        return audioRepository.save(audio);
+    }
+
+    @GetMapping("/{id}/audios")
+    public List<AudioInfo> listAudios(@PathVariable Long id) {
+        findOwnedNote(id);
+        return audioRepository.findAllByNoteIdOrderByIdAsc(id).stream()
+                .map(NoteController::toAudioInfo)
+                .toList();
+    }
+
+    @GetMapping("/{id}/audios/{audioId}")
+    public ResponseEntity<byte[]> getAudio(@PathVariable Long id, @PathVariable Long audioId) {
+        findOwnedNote(id);
+        NoteAudio audio = audioRepository.findByIdAndNoteId(audioId, id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return audioResponse(audio);
     }
 
     @GetMapping("/{id}/audio")
     public ResponseEntity<byte[]> getAudio(@PathVariable Long id) {
         findOwnedNote(id);
-        return audioRepository.findById(id)
-                .map(audio -> ResponseEntity.ok()
-                        .contentType(MediaType.parseMediaType(audio.getContentType()))
-                        .header("X-Content-Type-Options", "nosniff")
-                        .header("Cache-Control", "no-store")
-                        .body(audio.getAudioData()))
+        return audioRepository.findFirstByNoteIdOrderByIdAsc(id)
+                .map(NoteController::audioResponse)
                 .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    private static ResponseEntity<byte[]> audioResponse(NoteAudio audio) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(audio.getContentType()))
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Cache-Control", "no-store")
+                .body(audio.getAudioData());
+    }
+
+    private static AudioInfo toAudioInfo(NoteAudio audio) {
+        return new AudioInfo(audio.getId(), audio.getContentType(), audio.getSizeBytes());
+    }
+
+    @DeleteMapping("/{id}/audios/{audioId}")
+    public ResponseEntity<Void> deleteAudio(@PathVariable Long id, @PathVariable Long audioId) {
+        findOwnedNote(id);
+        NoteAudio audio = audioRepository.findByIdAndNoteId(audioId, id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        audioRepository.delete(audio);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}/audio")
     public ResponseEntity<Void> deleteAudio(@PathVariable Long id) {
         findOwnedNote(id);
-        audioRepository.findById(id).ifPresent(audioRepository::delete);
+        audioRepository.findFirstByNoteIdOrderByIdAsc(id).ifPresent(audioRepository::delete);
         return ResponseEntity.noContent().build();
     }
 

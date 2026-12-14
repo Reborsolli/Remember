@@ -12,6 +12,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,7 +36,6 @@ class NoteControllerTest {
     @Test
     void savesAudioForANoteOwnedByCurrentUser() throws Exception {
         when(notes.findByIdAndUserId(12L, 7L)).thenReturn(Optional.of(new Note()));
-        when(audios.findById(12L)).thenReturn(Optional.empty());
         MockMultipartFile file = new MockMultipartFile(
                 "file",
                 "note.webm",
@@ -51,6 +51,57 @@ class NoteControllerTest {
         assertEquals("audio/webm", saved.getValue().getContentType());
         assertEquals(3, saved.getValue().getSizeBytes());
         assertEquals(3, saved.getValue().getAudioData().length);
+    }
+
+    @Test
+    void appendsAnotherAudioWithoutLookingUpOrReplacingExistingAudio() throws Exception {
+        when(notes.findByIdAndUserId(12L, 7L)).thenReturn(Optional.of(new Note()));
+        when(audios.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        MockMultipartFile first = new MockMultipartFile("file", "first.webm", "audio/webm", new byte[]{1});
+        MockMultipartFile second = new MockMultipartFile("file", "second.webm", "audio/webm", new byte[]{2});
+
+        controller.addAudio(12L, first);
+        controller.addAudio(12L, second);
+
+        var saved = org.mockito.ArgumentCaptor.forClass(NoteAudio.class);
+        verify(audios, times(2)).save(saved.capture());
+        verify(audios, never()).findFirstByNoteIdOrderByIdAsc(12L);
+        assertEquals(1, saved.getAllValues().get(0).getAudioData()[0]);
+        assertEquals(2, saved.getAllValues().get(1).getAudioData()[0]);
+    }
+
+    @Test
+    void listsAllAudioAttachmentsForAnOwnedNote() {
+        when(notes.findByIdAndUserId(12L, 7L)).thenReturn(Optional.of(new Note()));
+        NoteAudio first = new NoteAudio();
+        first.setId(21L);
+        first.setNoteId(12L);
+        first.setContentType("audio/webm");
+        first.setSizeBytes(3);
+        NoteAudio second = new NoteAudio();
+        second.setId(22L);
+        second.setNoteId(12L);
+        second.setContentType("audio/ogg");
+        second.setSizeBytes(5);
+        when(audios.findAllByNoteIdOrderByIdAsc(12L)).thenReturn(List.of(first, second));
+
+        var result = controller.listAudios(12L);
+
+        assertEquals(List.of(21L, 22L), result.stream().map(NoteController.AudioInfo::id).toList());
+    }
+
+    @Test
+    void deletesOnlyTheRequestedAudioFromAnOwnedNote() {
+        when(notes.findByIdAndUserId(12L, 7L)).thenReturn(Optional.of(new Note()));
+        NoteAudio audio = new NoteAudio();
+        audio.setId(22L);
+        audio.setNoteId(12L);
+        when(audios.findByIdAndNoteId(22L, 12L)).thenReturn(Optional.of(audio));
+
+        controller.deleteAudio(12L, 22L);
+
+        verify(audios).delete(audio);
+        verify(audios, never()).deleteAllByNoteId(12L);
     }
 
     @Test

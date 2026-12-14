@@ -114,7 +114,7 @@
         <label class="modal-label" for="note-title">{{ modal === 'folder' ? 'Nome da pasta' : 'Título da nota' }}</label>
         <input id="note-title" class="modal-input" type="text" [(ngModel)]="modalTitle" (keyup.enter)="saveModal()" [placeholder]="modal === 'folder' ? 'Ex.: Estudos, Trabalho, Pessoal...' : 'Ex.: Ideias para o projeto'" autofocus />
         @if (modal === 'note') {
-          <label class="modal-label">Áudio da nota</label>
+          <label class="modal-label">Áudios da nota</label>
           <div class="audio-note-tools">
             <button
               type="button"
@@ -125,7 +125,7 @@
               <span class="audio-record-icon">{{ isAudioRecording ? '■' : '🎙️' }}</span>
               <span>
                 <strong>{{ isAudioRecording ? 'Parar gravação' : (isStartingAudioRecording ? 'Aguardando microfone…' : 'Gravar áudio') }}</strong>
-                <small>{{ isAudioRecording ? audioDurationLabel : 'Grave e salve a nota para ouvir em outros dispositivos' }}</small>
+                <small>{{ isAudioRecording ? audioDurationLabel : 'Grave várias mensagens; todas ficam salvas junto com a nota' }}</small>
               </span>
             </button>
             @if (isAudioRecording) {
@@ -138,12 +138,13 @@
           @if (isAudioLoading) {
             <small class="note-status">Carregando áudio salvo…</small>
           }
-          @if (audioPreviewUrl) {
+          @for (audio of audioItems; track audio.key; let index = $index) {
             <div class="audio-preview">
-              <audio class="audio-player" [src]="audioPreviewUrl" controls preload="metadata"></audio>
+              <small class="note-status">Áudio {{ index + 1 }}</small>
+              <audio class="audio-player" [src]="audio.previewUrl" controls preload="metadata"></audio>
               <div class="audio-preview-actions">
-                <small>{{ audioStatusLabel }}</small>
-                <button type="button" class="audio-remove-button" [disabled]="isSavingNote || isAudioRecording" (click)="removeAudio()">Remover áudio</button>
+                <small>{{ audio.storedOnServer ? audioStatusLabel : 'Será salvo junto com a nota' }}</small>
+                <button type="button" class="audio-remove-button" [disabled]="isSavingNote || isAudioRecording" (click)="removeAudio(audio)">Remover áudio</button>
               </div>
             </div>
           }

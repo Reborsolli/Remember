@@ -1,8 +1,16 @@
 import { ChangeDetectorRef, Component, inject, NgZone } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { concatMap, forkJoin, from, tap, toArray } from 'rxjs';
 import { ApiService, Note } from '../../core/api.service';
 
 interface NoteFolder { id: string; name: string; fixed: boolean; }
+interface NoteAudioDraft {
+  key: string;
+  id: number | null;
+  blob: Blob;
+  previewUrl: string;
+  storedOnServer: boolean;
+}
 
 @Component({ selector: 'app-notes', standalone: true, imports: [FormsModule], templateUrl: './notes.html', styleUrl: './notes.scss' })
 export class Notes {
@@ -24,14 +32,13 @@ export class Notes {
   isSavingNote = false;
   audioError = '';
   saveError = '';
-  audioPreviewUrl: string | null = null;
+  audioItems: NoteAudioDraft[] = [];
   audioDurationSeconds = 0;
   private mediaRecorder: MediaRecorder | null = null;
   private recordingStream: MediaStream | null = null;
   private audioChunks: Blob[] = [];
-  private pendingAudio: Blob | null = null;
-  private audioStoredOnServer = false;
-  private removeAudioOnSave = false;
+  private pendingAudioDeletes = new Set<number>();
+  private audioDraftSequence = 0;
   private discardAudioRecording = false;
   private audioRecordingStartedAt = 0;
   private audioTimer: number | null = null;
@@ -50,9 +57,7 @@ export class Notes {
     return `${minutes}:${seconds}`;
   }
   get audioStatusLabel(): string {
-    return this.audioStoredOnServer && !this.pendingAudio
-      ? 'Áudio salvo na sua conta'
-      : 'Será salvo junto com a nota';
+    return 'Áudio salvo na sua conta';
   }
   get selectedFolder(): NoteFolder | null { return this.folders.find(folder => folder.id === this.selectedFolderId) ?? null; }
   get folderNotes(): Note[] { if (!this.selectedFolderId) return []; return this.items.filter(note => this.folderIdFor(note.id) === this.selectedFolderId); }
@@ -132,21 +137,37 @@ export class Notes {
   private loadNoteAudio(noteId: number) {
     const requestId = ++this.audioLoadRequestId;
     this.isAudioLoading = true;
-    this.api.noteAudio(noteId).subscribe({
-      next: audio => {
+    this.api.noteAudios(noteId).subscribe({
+      next: audios => {
         if (requestId !== this.audioLoadRequestId) return;
-        this.isAudioLoading = false;
-        if (audio?.size) {
-          this.setAudioPreview(audio);
-          this.audioStoredOnServer = true;
+        if (!audios.length) {
+          this.isAudioLoading = false;
+          this.changeDetector.detectChanges();
+          return;
         }
-        this.changeDetector.detectChanges();
+        forkJoin(audios.map(audio => this.api.noteAudio(noteId, audio.id))).subscribe({
+          next: blobs => {
+            if (requestId !== this.audioLoadRequestId) return;
+            this.audioItems = audios.map((audio, index) =>
+              this.createAudioDraft(blobs[index], audio.id, true)
+            );
+            this.isAudioLoading = false;
+            this.changeDetector.detectChanges();
+          },
+          error: error => {
+            if (requestId !== this.audioLoadRequestId) return;
+            this.isAudioLoading = false;
+            this.audioError = 'Não foi possível carregar os áudios desta nota.';
+            console.error('Erro ao carregar áudios da nota:', error);
+            this.changeDetector.detectChanges();
+          }
+        });
       },
       error: error => {
         if (requestId !== this.audioLoadRequestId) return;
         this.isAudioLoading = false;
-        this.audioError = 'Não foi possível carregar o áudio desta nota.';
-        console.error('Erro ao carregar áudio da nota:', error);
+        this.audioError = 'Não foi possível carregar os áudios desta nota.';
+        console.error('Erro ao carregar áudios da nota:', error);
         this.changeDetector.detectChanges();
       }
     });
@@ -235,10 +256,8 @@ export class Notes {
     } else if (audio.size > 8 * 1024 * 1024) {
       this.audioError = 'O áudio excede o limite de 8 MB. Grave uma mensagem mais curta.';
     } else {
-      this.pendingAudio = audio;
-      this.removeAudioOnSave = false;
+      this.audioItems = [...this.audioItems, this.createAudioDraft(audio, null, false)];
       this.audioError = '';
-      this.setAudioPreview(audio);
     }
     this.changeDetector.detectChanges();
   }
@@ -256,21 +275,20 @@ export class Notes {
     this.audioTimer = null;
   }
 
-  private setAudioPreview(audio: Blob) {
-    this.clearAudioPreview();
-    this.audioPreviewUrl = URL.createObjectURL(audio);
+  private createAudioDraft(audio: Blob, id: number | null, storedOnServer: boolean): NoteAudioDraft {
+    return {
+      key: `audio-${id ?? 'draft'}-${++this.audioDraftSequence}`,
+      id,
+      blob: audio,
+      previewUrl: URL.createObjectURL(audio),
+      storedOnServer
+    };
   }
 
-  private clearAudioPreview() {
-    if (this.audioPreviewUrl) URL.revokeObjectURL(this.audioPreviewUrl);
-    this.audioPreviewUrl = null;
-  }
-
-  removeAudio() {
-    this.clearAudioPreview();
-    this.pendingAudio = null;
-    this.removeAudioOnSave = this.audioStoredOnServer;
-    this.audioDurationSeconds = 0;
+  removeAudio(audio: NoteAudioDraft) {
+    if (audio.id !== null && audio.storedOnServer) this.pendingAudioDeletes.add(audio.id);
+    URL.revokeObjectURL(audio.previewUrl);
+    this.audioItems = this.audioItems.filter(item => item.key !== audio.key);
     this.audioError = '';
   }
 
@@ -282,11 +300,10 @@ export class Notes {
     this.recordingStream?.getTracks().forEach(track => track.stop());
     this.recordingStream = null;
     this.clearAudioTimer();
-    this.clearAudioPreview();
+    this.audioItems.forEach(audio => URL.revokeObjectURL(audio.previewUrl));
+    this.audioItems = [];
     this.audioChunks = [];
-    this.pendingAudio = null;
-    this.audioStoredOnServer = false;
-    this.removeAudioOnSave = false;
+    this.pendingAudioDeletes.clear();
     this.isAudioRecording = false;
     this.isStartingAudioRecording = false;
     this.isAudioLoading = false;
@@ -367,32 +384,27 @@ export class Notes {
   }
 
   private saveAudioForNote(note: Note) {
-    if (this.pendingAudio) {
-      this.api.saveNoteAudio(note.id, this.pendingAudio).subscribe({
-        next: () => {
-          this.pendingAudio = null;
-          this.audioStoredOnServer = true;
-          this.removeAudioOnSave = false;
-          this.finishSavingNote();
-        },
-        error: error => this.handleAudioSaveError(error)
-      });
-      return;
-    }
+    const pendingAudios = this.audioItems.filter(audio => !audio.storedOnServer);
+    const audioIdsToDelete = [...this.pendingAudioDeletes];
 
-    if (this.removeAudioOnSave) {
-      this.api.deleteNoteAudio(note.id).subscribe({
-        next: () => {
-          this.audioStoredOnServer = false;
-          this.removeAudioOnSave = false;
-          this.finishSavingNote();
-        },
-        error: error => this.handleAudioSaveError(error)
-      });
-      return;
-    }
-
-    this.finishSavingNote();
+    from(pendingAudios).pipe(
+      concatMap(audio => this.api.saveNoteAudio(note.id, audio.blob).pipe(
+        tap(saved => {
+          audio.id = saved.id;
+          audio.storedOnServer = true;
+        })
+      )),
+      toArray(),
+      concatMap(() => from(audioIdsToDelete).pipe(
+        concatMap(audioId => this.api.deleteNoteAudio(note.id, audioId).pipe(
+          tap(() => this.pendingAudioDeletes.delete(audioId))
+        )),
+        toArray()
+      ))
+    ).subscribe({
+      next: () => this.finishSavingNote(),
+      error: error => this.handleAudioSaveError(error)
+    });
   }
 
   private finishSavingNote() {
@@ -404,8 +416,8 @@ export class Notes {
 
   private handleAudioSaveError(error: unknown) {
     this.isSavingNote = false;
-    this.audioError = 'A nota foi salva, mas o áudio não. Sua gravação foi mantida; tente salvar novamente.';
-    console.error('Erro ao salvar áudio da nota:', error);
+    this.audioError = 'A nota foi salva, mas os áudios não foram totalmente atualizados. Suas gravações foram mantidas; tente salvar novamente.';
+    console.error('Erro ao atualizar áudios da nota:', error);
     this.changeDetector.detectChanges();
   }
   moveNote(note: Note) {

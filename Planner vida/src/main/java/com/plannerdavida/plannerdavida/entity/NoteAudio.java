@@ -2,6 +2,8 @@ package com.plannerdavida.plannerdavida.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -9,6 +11,9 @@ import jakarta.persistence.Table;
 @Table(name = "note_audio")
 public class NoteAudio {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
     @Column(name = "note_id")
     private Long noteId;
 
@@ -20,6 +25,14 @@ public class NoteAudio {
 
     @Column(name = "size_bytes", nullable = false)
     private int sizeBytes;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public Long getNoteId() {
         return noteId;

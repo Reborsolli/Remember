@@ -31,6 +31,7 @@ export interface HabitCompletion { id:number; habit:Habit; completionDate:string
 export interface Medication { id:number; name:string; time:string; dosage?:string; quantity?:string; frequency?:string; startDate?:string; endDate?:string; notes?:string; notificationType?:'browser'|'whatsapp'|'call'|'whatsapp-call'; active:boolean; }
 export interface MedicationDay extends Medication { taken:boolean; }
 export interface Note { id:number; title:string; content:string; createdAt:string; updatedAt:string; }
+export interface NoteAudioInfo { id: number; contentType: string; sizeBytes: number; }
 export interface MetricEntry { id:number; type:string; minutes:number; entryDate:string; }
 export interface Reminder { id:number; title:string; reminderDate?:string; reminderTime?:string; completed:boolean; }
 
@@ -249,17 +250,20 @@ export class ApiService {
   createNote(v:Partial<Note>){return this.http.post<Note>(`${this.base}/notes`,v).pipe(tap(() => this.clearNotesCache()));}
   updateNote(id:number,v:Partial<Note>){return this.http.put<Note>(`${this.base}/notes/${id}`,v).pipe(tap(() => this.clearNotesCache()));}
   deleteNote(id:number){return this.http.delete<void>(`${this.base}/notes/${id}`).pipe(tap(() => this.clearNotesCache()));}
-  noteAudio(id: number): Observable<Blob> {
-    return this.http.get(`${this.base}/notes/${id}/audio`, { responseType: 'blob' }).pipe(timeout(60000));
+  noteAudios(id: number): Observable<NoteAudioInfo[]> {
+    return this.http.get<NoteAudioInfo[]>(`${this.base}/notes/${id}/audios`).pipe(timeout(60000));
   }
-  saveNoteAudio(id: number, audio: Blob): Observable<void> {
+  noteAudio(id: number, audioId: number): Observable<Blob> {
+    return this.http.get(`${this.base}/notes/${id}/audios/${audioId}`, { responseType: 'blob' }).pipe(timeout(60000));
+  }
+  saveNoteAudio(id: number, audio: Blob): Observable<NoteAudioInfo> {
     const form = new FormData();
     const extension = audio.type.includes('mp4') ? 'm4a' : audio.type.includes('ogg') ? 'ogg' : 'webm';
     form.append('file', audio, `nota.${extension}`);
-    return this.http.post<void>(`${this.base}/notes/${id}/audio`, form).pipe(timeout(60000));
+    return this.http.post<NoteAudioInfo>(`${this.base}/notes/${id}/audios`, form).pipe(timeout(60000));
   }
-  deleteNoteAudio(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.base}/notes/${id}/audio`).pipe(timeout(60000));
+  deleteNoteAudio(id: number, audioId: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/notes/${id}/audios/${audioId}`).pipe(timeout(60000));
   }
   metrics(date=this.isoToday()){return this.http.get<MetricEntry[]>(`${this.base}/metrics`,{params:{date}});}
   createMetric(v:Partial<MetricEntry>){return this.http.post<MetricEntry>(`${this.base}/metrics`,v);}
