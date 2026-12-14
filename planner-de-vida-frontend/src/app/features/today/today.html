@@ -20,6 +20,10 @@
   <div class="error">{{ error }}</div>
 }
 
+@if (!loading && refreshError) {
+  <div class="error" role="status">{{ refreshError }}</div>
+}
+
 @if (!loading && !error && data) {
 <div class="dashboard" [class.board-first]="screenPreferences.homeOrder === 'board'" [class.weekly-first]="screenPreferences.homeOrder === 'weekly'" [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId" [class.compact-agenda]="!screenPreferences.medications && !screenPreferences.habits">
   <section class="welcome">

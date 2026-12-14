@@ -75,6 +75,8 @@ export class WeeklyPlanner {
 
   loading = true;
   error = '';
+  refreshError = '';
+  private hasLoaded = false;
   recurringMagnetsError = '';
   weekStart = this.startOfWeek(this.api.isoToday());
   weekDays: WeekDay[] = [];
@@ -241,24 +243,34 @@ export class WeeklyPlanner {
   }
 
   load() {
+    const initialLoad = !this.hasLoaded;
     const currentWeekStart = this.startOfWeek(this.api.isoToday());
     if (!this.userChangedWeek && this.weekStart !== currentWeekStart) {
       this.weekStart = currentWeekStart;
       this.buildWeekDays();
     }
 
-    this.loading = true;
+    if (initialLoad) this.loading = true;
     this.error = '';
+    this.refreshError = '';
     const start = this.weekDays[0]?.date ?? this.weekStart;
     const end = this.weekDays[6]?.date ?? this.weekStart;
     this.api.eventRange(start, end).subscribe({
       next: events => {
         this.buildBoardItems(events);
+        this.hasLoaded = true;
         this.loading = false;
         this.cdr.detectChanges();
-        this.scrollTodayIntoView();
+        if (initialLoad) this.scrollTodayIntoView();
       },
-      error: e => { console.error(e); this.error = 'Não foi possível carregar o planejamento da semana. Verifique se o Spring Boot está rodando.'; this.loading = false; this.cdr.detectChanges(); }
+      error: e => {
+        console.error(e);
+        const message = 'Não foi possível carregar o planejamento da semana. Verifique se o Spring Boot está rodando.';
+        if (this.hasLoaded) this.refreshError = message;
+        else this.error = message;
+        this.loading = false;
+        this.cdr.detectChanges();
+      }
     });
   }
 

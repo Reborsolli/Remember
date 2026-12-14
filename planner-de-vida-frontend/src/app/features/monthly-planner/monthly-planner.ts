@@ -44,6 +44,8 @@ export class MonthlyPlanner {
   weekLabels = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
   loading = true;
   error = '';
+  refreshError = '';
+  private hasLoaded = false;
   draggedEventId: number | null = null;
   dragOverDate: string | null = null;
   monthlyNotes = '';
@@ -104,9 +106,12 @@ export class MonthlyPlanner {
     }
   }
 
-  load() {
-    this.loading = true;
+  load(focusToday = false) {
+    const initialLoad = !this.hasLoaded;
+    const shouldFocusToday = focusToday || initialLoad;
+    if (initialLoad) this.loading = true;
     this.error = '';
+    this.refreshError = '';
 
     const start = this.api.localIsoDate(
       new Date(this.cursor.getFullYear(), this.cursor.getMonth(), 1)
@@ -124,9 +129,10 @@ export class MonthlyPlanner {
         // leitura por dia para garantir que o mensal nunca fique dessincronizado.
         if (rangeEvents.length > 0) {
           this.items = rangeEvents;
+          this.hasLoaded = true;
           this.loading = false;
           this.cdr.detectChanges();
-          this.scrollTodayIntoView();
+          if (shouldFocusToday) this.scrollTodayIntoView();
           return;
         }
 
@@ -146,24 +152,29 @@ export class MonthlyPlanner {
                 a.eventDate.localeCompare(b.eventDate) ||
                 (a.startTime ?? '99:99').localeCompare(b.startTime ?? '99:99')
               );
+            this.hasLoaded = true;
             this.loading = false;
             this.cdr.detectChanges();
-            this.scrollTodayIntoView();
+            if (shouldFocusToday) this.scrollTodayIntoView();
           },
           error: err => {
             console.error('Erro ao sincronizar dias do calendário mensal:', err);
-            this.items = [];
+            if (!this.hasLoaded) this.items = [];
             this.loading = false;
-            this.error = 'Não foi possível sincronizar os compromissos deste mês.';
+            const message = 'Não foi possível sincronizar os compromissos deste mês.';
+            if (this.hasLoaded) this.refreshError = message;
+            else this.error = message;
             this.cdr.detectChanges();
           }
         });
       },
       error: err => {
         console.error('Erro ao carregar calendário mensal:', err);
-        this.items = [];
+        if (!this.hasLoaded) this.items = [];
         this.loading = false;
-        this.error = 'Não foi possível carregar os compromissos deste mês.';
+        const message = 'Não foi possível carregar os compromissos deste mês.';
+        if (this.hasLoaded) this.refreshError = message;
+        else this.error = message;
         this.cdr.detectChanges();
       }
     });
@@ -422,7 +433,7 @@ export class MonthlyPlanner {
     const today = new Date();
     this.cursor = new Date(today.getFullYear(), today.getMonth(), 1);
     this.buildCalendar();
-    this.load();
+    this.load(true);
   }
 
   eventTime(event: PlannerEvent): string {

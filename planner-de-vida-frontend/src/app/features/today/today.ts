@@ -92,6 +92,7 @@ export class Today {
   }
   loading = true;
   error = '';
+  refreshError = '';
   recurringMagnetsError = '';
 
   agendaHours = Array.from({ length: 15 }, (_, i) => i + 7);
@@ -762,8 +763,9 @@ export class Today {
   private loadAgendaDate(date: string) {
     this.agendaDate = date;
     this.loadDayMood(date);
-    this.loading = true;
+    if (!this.data) this.loading = true;
     this.error = '';
+    this.refreshError = '';
     const start = this.weekDays[0]?.date ?? this.weekStart;
     const end = this.weekDays[6]?.date ?? this.weekStart;
     forkJoin({
@@ -775,11 +777,19 @@ export class Today {
         this.buildBoardItems(this.data, events);
         this.loadHabitMonthCompletions();
         this.loading = false;
+        this.refreshError = '';
         this.cdr.detectChanges();
       },
       error: e => {
         console.error(e);
-        this.error = 'Não foi possível carregar esse dia.';
+        const message = 'Não foi possível carregar esse dia.';
+        if (this.data) {
+          this.refreshError = message;
+          this.agendaDate = this.data.date;
+          this.loadDayMood(this.data.date);
+        } else {
+          this.error = message;
+        }
         this.loading = false;
         this.cdr.detectChanges();
       }
@@ -944,7 +954,7 @@ export class Today {
     });
   }
 
-  private loadHabitMonthCompletions() {
+  private loadHabitMonthCompletions(focusToday = false) {
     if (!this.habitMonthDays.length) return;
 
     forkJoin(
@@ -965,7 +975,7 @@ export class Today {
 
         this.habitCompletionMap = map;
         this.cdr.detectChanges();
-        this.focusHabitToday();
+        if (focusToday) this.focusHabitToday();
       },
       error: error => {
         console.error('Erro ao carregar conclusões dos hábitos:', error);
@@ -1046,8 +1056,10 @@ export class Today {
   }
 
   load() {
-    this.loading = true;
+    const initialLoad = !this.data;
+    if (initialLoad) this.loading = true;
     this.error = '';
+    this.refreshError = '';
 
     const start = this.weekDays[0]?.date ?? this.weekStart;
     const end = this.weekDays[6]?.date ?? this.weekStart;
@@ -1062,13 +1074,16 @@ export class Today {
         this.buildBoardItems(this.data, events);
         // Recarrega as conclusões do mês para manter a grade de hábitos
         // da tela inicial sincronizada com a página /habits.
-        this.loadHabitMonthCompletions();
+        this.loadHabitMonthCompletions(initialLoad);
         this.loading = false;
+        this.refreshError = '';
         this.cdr.detectChanges();
       },
       error: e => {
         console.error(e);
-        this.error = 'Não foi possível carregar o planejamento da semana. Verifique se o Spring Boot está rodando na porta 8080.';
+        const message = 'Não foi possível carregar o planejamento da semana. Verifique se o Spring Boot está rodando na porta 8080.';
+        if (this.data) this.refreshError = message;
+        else this.error = message;
         this.loading = false;
         this.cdr.detectChanges();
       }

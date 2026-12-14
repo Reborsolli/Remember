@@ -22,6 +22,9 @@
   @if (error) {
     <div class="monthly-error">{{ error }}</div>
   }
+  @if (refreshError) {
+    <div class="monthly-error" role="status">{{ refreshError }}</div>
+  }
 
   <section class="calendar-card">
     <div class="week-header">

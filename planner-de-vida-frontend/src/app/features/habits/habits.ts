@@ -23,6 +23,7 @@ export class Habits {
   items: HabitDay[] = [];
   loading = true;
   error = '';
+  private hasLoaded = false;
   monthDays: MonthDay[] = [];
   todayDate = '';
   completionMap: Record<number, string[]> = {};
@@ -52,7 +53,8 @@ export class Habits {
   }
 
   load() {
-    this.loading = true;
+    const initialLoad = !this.hasLoaded;
+    if (initialLoad) this.loading = true;
     this.error = '';
 
     this.api.habits().subscribe({
@@ -61,13 +63,13 @@ export class Habits {
           .filter(habit => habit.active !== false)
           .map(habit => ({ ...habit, completed: false }));
 
+        this.hasLoaded = true;
         this.loading = false;
         this.cdr.detectChanges();
-        this.loadMonthCompletions();
+        this.loadMonthCompletions(initialLoad);
       },
       error: error => {
         console.error('Erro ao carregar hábitos:', error);
-        this.items = [];
         this.loading = false;
         this.error = 'Não foi possível carregar os hábitos. Verifique se o Spring Boot está rodando.';
         this.cdr.detectChanges();
@@ -75,12 +77,12 @@ export class Habits {
     });
   }
 
-  private loadMonthCompletions() {
+  private loadMonthCompletions(focusToday = false) {
     const start = this.monthDays[0]?.date;
     const end = this.monthDays[this.monthDays.length - 1]?.date;
 
     if (!start || !end) {
-      this.focusToday();
+      if (focusToday) this.focusToday();
       return;
     }
 
@@ -97,13 +99,11 @@ export class Habits {
         this.completionMap = map;
         this.syncTodayStatus();
         this.cdr.detectChanges();
-        this.focusToday();
+        if (focusToday) this.focusToday();
       },
       error: error => {
         console.error('Erro ao carregar conclusões:', error);
-        this.completionMap = {};
-        this.syncTodayStatus();
-        this.focusToday();
+        if (focusToday) this.focusToday();
       }
     });
   }

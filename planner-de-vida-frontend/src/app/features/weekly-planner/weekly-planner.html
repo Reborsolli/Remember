@@ -12,6 +12,8 @@
     </div>
   </header>
 
+  @if (refreshError) { <div class="state error" role="status">{{ refreshError }}</div> }
+
   @if (loading) { <div class="state">Carregando sua semana...</div> }
   @else if (error) { <div class="state error">{{ error }}</div> }
   @else {

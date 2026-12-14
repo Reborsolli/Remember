@@ -21,6 +21,7 @@ export class Medications implements OnInit {
   items: Medication[] = [];
   loading = true;
   error = '';
+  private hasLoaded = false;
   modalOpen = false;
   saving = false;
   readingRecipe = false;
@@ -52,7 +53,8 @@ export class Medications implements OnInit {
   }
 
   load() {
-    this.loading = true;
+    const initialLoad = !this.hasLoaded;
+    if (initialLoad) this.loading = true;
     this.error = '';
     // A tela de medicamentos usa o endpoint próprio. Assim, um problema em
     // outra parte do dashboard não deixa esta página presa em "Carregando...".
@@ -61,13 +63,13 @@ export class Medications implements OnInit {
         this.items = medications ?? [];
         // A lista principal já está pronta. Não espere a consulta das doses
         // tomadas para liberar a tela, evitando ficar presa em "Carregando...".
+        this.hasLoaded = true;
         this.loading = false;
         this.scheduleBrowserNotifications();
         this.cdr.detectChanges();
       },
       error: error => {
         console.error('[MEDICATION] Erro ao carregar medicamentos:', error);
-        this.items = [];
         this.loading = false;
         this.error = 'Não foi possível carregar seus medicamentos. Verifique se o backend está aberto.';
         this.cdr.detectChanges();
