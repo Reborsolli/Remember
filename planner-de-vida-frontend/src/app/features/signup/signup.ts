@@ -2,6 +2,7 @@ import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, ViewChild, inj
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { AuthStorage } from '../../core/auth-storage';
 import { finalize, timeout } from 'rxjs/operators';
 
 @Component({
@@ -14,6 +15,7 @@ import { finalize, timeout } from 'rxjs/operators';
 export class Signup implements AfterViewInit {
   private router = inject(Router);
   private api = inject(ApiService);
+  private authStorage = inject(AuthStorage);
   private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('googleButton', { static: false })
@@ -80,10 +82,7 @@ export class Signup implements AfterViewInit {
           return;
         }
 
-        localStorage.setItem('remember-auth', 'true');
-        localStorage.setItem('remember-auth-token', result.token);
-        localStorage.setItem('remember-user-email', result.user.email);
-        localStorage.setItem('remember-user-name', result.user.name);
+        this.authStorage.saveSession(result.token, result.user, true);
 
         this.router.navigateByUrl('/today');
       },
@@ -141,7 +140,7 @@ export class Signup implements AfterViewInit {
     if (!credential || this.loading || this.googleLoading) return;
 
     this.googleLoading = true;
-    this.api.googleLogin(credential).pipe(
+    this.api.googleLogin(credential, true).pipe(
       timeout(10000),
       finalize(() => {
         this.googleLoading = false;
@@ -161,10 +160,7 @@ export class Signup implements AfterViewInit {
           return;
         }
 
-        localStorage.setItem('remember-auth', 'true');
-        localStorage.setItem('remember-auth-token', result.token);
-        localStorage.setItem('remember-user-email', result.user.email);
-        localStorage.setItem('remember-user-name', result.user.name);
+        this.authStorage.saveSession(result.token, result.user, true);
         this.router.navigateByUrl('/today');
       },
       error: error => {
@@ -179,6 +175,7 @@ export class Signup implements AfterViewInit {
     if (typeof window !== 'undefined') {
       window.sessionStorage.setItem('remember-verification-token', token);
       window.sessionStorage.setItem('remember-verification-email', email);
+      window.sessionStorage.setItem('remember-verification-remember', 'true');
     }
     this.router.navigateByUrl('/confirm-email');
   }

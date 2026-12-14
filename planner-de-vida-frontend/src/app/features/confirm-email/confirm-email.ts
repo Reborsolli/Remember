@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize, timeout } from 'rxjs/operators';
 import { ApiService } from '../../core/api.service';
+import { AuthStorage } from '../../core/auth-storage';
 
 @Component({
   selector: 'app-confirm-email',
@@ -172,6 +173,7 @@ import { ApiService } from '../../core/api.service';
 })
 export class ConfirmEmail {
   private api = inject(ApiService);
+  private authStorage = inject(AuthStorage);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
 
@@ -184,6 +186,9 @@ export class ConfirmEmail {
     : '';
 
   code = '';
+  private rememberMe = typeof window === 'undefined'
+    ? true
+    : window.sessionStorage.getItem('remember-verification-remember') !== 'false';
   loading = false;
   resendLoading = false;
   error = '';
@@ -206,7 +211,7 @@ export class ConfirmEmail {
     this.message = '';
     this.loading = true;
 
-    this.api.verifyEmail(this.token, this.code).pipe(
+    this.api.verifyEmail(this.token, this.code, this.rememberMe).pipe(
       timeout(10000),
       finalize(() => {
         this.loading = false;
@@ -219,12 +224,10 @@ export class ConfirmEmail {
           return;
         }
 
-        window.localStorage.setItem('remember-auth', 'true');
-        window.localStorage.setItem('remember-auth-token', result.token);
-        window.localStorage.setItem('remember-user-email', result.user.email);
-        window.localStorage.setItem('remember-user-name', result.user.name);
+        this.authStorage.saveSession(result.token, result.user, this.rememberMe);
         window.sessionStorage.removeItem('remember-verification-token');
         window.sessionStorage.removeItem('remember-verification-email');
+        window.sessionStorage.removeItem('remember-verification-remember');
 
         this.router.navigateByUrl('/today');
       },
@@ -284,6 +287,7 @@ export class ConfirmEmail {
     if (typeof window !== 'undefined') {
       window.sessionStorage.removeItem('remember-verification-token');
       window.sessionStorage.removeItem('remember-verification-email');
+      window.sessionStorage.removeItem('remember-verification-remember');
     }
     this.router.navigateByUrl('/login');
   }

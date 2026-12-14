@@ -591,7 +591,7 @@ export class WeeklyPlanner {
     }
 
     if (this.eventForm.urgency === 'no-delay' && !this.eventForm.startTime) {
-      this.error = 'Para um compromisso urgente, informe obrigatoriamente o horário de início.';
+      this.error = 'Para um compromisso essencial, informe obrigatoriamente o horário de início.';
       this.cdr.detectChanges();
       return;
     }
@@ -655,7 +655,7 @@ export class WeeklyPlanner {
   formatTime(value?: string | null) { return value?.slice(0, 5) ?? ''; }
 
   urgencyLabel(value: Urgency) {
-    return value === 'good' ? 'De boa' : value === 'attention' ? 'Precisa de atenção' : 'Não pode adiar';
+    return value === 'good' ? 'Flexível' : value === 'attention' ? 'Importante' : 'Essencial, não pode faltar';
   }
 
   private getUrgency(key: string): Urgency {

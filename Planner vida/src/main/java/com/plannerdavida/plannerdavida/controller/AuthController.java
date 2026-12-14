@@ -19,7 +19,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest request) {
-        var attempt = auth.login(request.email(), request.password());
+        var attempt = auth.login(request.email(), request.password(), rememberMe(request.rememberMe()));
 
         if ("SUCCESS".equals(attempt.status())) {
             return ResponseEntity.ok(successBody(attempt.result()));
@@ -65,7 +65,7 @@ public class AuthController {
 
     @PostMapping("/google")
     public ResponseEntity<Map<String, Object>> google(@RequestBody GoogleRequest request) {
-        var attempt = auth.loginWithGoogle(request.credential());
+        var attempt = auth.loginWithGoogle(request.credential(), rememberMe(request.rememberMe()));
 
         if ("SUCCESS".equals(attempt.status())) {
             return ResponseEntity.ok(successBody(attempt.result()));
@@ -89,7 +89,11 @@ public class AuthController {
 
     @PostMapping("/email/verify")
     public ResponseEntity<Map<String, Object>> verifyEmail(@RequestBody VerifyEmailRequest request) {
-        var attempt = auth.verifyEmail(request.token(), request.code());
+        var attempt = auth.verifyEmail(
+                request.token(),
+                request.code(),
+                rememberMe(request.rememberMe())
+        );
 
         if ("SUCCESS".equals(attempt.status())) {
             return ResponseEntity.ok(successBody(attempt.result()));
@@ -168,9 +172,13 @@ public class AuthController {
         return authorization.substring(7).trim();
     }
 
-    public record LoginRequest(String email, String password) {}
+    private boolean rememberMe(Boolean rememberMe) {
+        return !Boolean.FALSE.equals(rememberMe);
+    }
+
+    public record LoginRequest(String email, String password, Boolean rememberMe) {}
     public record RegisterRequest(String name, String email, String password) {}
-    public record GoogleRequest(String credential) {}
-    public record VerifyEmailRequest(String token, String code) {}
+    public record GoogleRequest(String credential, Boolean rememberMe) {}
+    public record VerifyEmailRequest(String token, String code, Boolean rememberMe) {}
     public record ResendVerificationRequest(String token) {}
 }

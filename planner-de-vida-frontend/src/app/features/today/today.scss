@@ -2259,6 +2259,7 @@
 
 .mood-check {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 5px;
   margin: 10px 0 0 36px;
@@ -2266,15 +2267,37 @@
   font-size: 9px;
 }
 
+.mood-check > span:first-child {
+  flex-basis: 100%;
+}
+
 .mood-check button {
-  width: 25px;
-  height: 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 48px;
+  height: 44px;
   border: 1px solid #e5ece8;
-  border-radius: 50%;
+  border-radius: 11px;
   background: #fff;
   cursor: pointer;
   filter: grayscale(.15);
   transition: .16s ease;
+}
+
+.mood-check .mood-emoji {
+  font-size: 20px;
+  line-height: 21px;
+}
+
+.mood-check button small {
+  color: #84918b;
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 9px;
+  white-space: nowrap;
 }
 
 .mood-check button:hover,
@@ -2671,7 +2694,7 @@
   top: 0;
   bottom: 0;
   left: calc(
-    var(--today-index) * (var(--habit-cell) + var(--habit-gap)) - 2px
+    4px + var(--today-index) * (var(--habit-cell) + var(--habit-gap)) - 2px
   );
   width: calc(var(--habit-cell) + 4px);
   border: 1px solid rgba(63,156,115,.42);
@@ -8388,6 +8411,10 @@
   min-width: 0 !important;
 }
 
+.dashboard > .main-layout .dashboard-grid {
+  margin-top: 16px !important;
+}
+
 @media (min-width: 701px) {
   .dashboard > .main-layout .dashboard-grid {
     display: grid !important;
@@ -9278,4 +9305,501 @@ html.dark-mode .agenda-panel .agenda-event-urgent {
 
 html.dark-mode .agenda-panel .agenda-event-attention {
   background: #393529 !important;
+}
+
+.mood-history-panel {
+  grid-column: 1 / -1;
+  padding: 14px 18px;
+  border: 1px solid #e1ebe5;
+  border-radius: 16px;
+  background: #fff;
+  color: #26332e;
+  box-shadow: 0 5px 18px rgba(34, 62, 49, .04);
+}
+
+.mood-history-panel summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 750;
+  list-style-position: inside;
+}
+
+.mood-history-summary-hint {
+  color: #7d8984;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.mood-save-status {
+  color: #71817a;
+  font-size: 11px;
+}
+
+.mood-save-error {
+  flex-basis: 100%;
+  color: #a24b45;
+  font-size: 11px;
+}
+
+.mood-history-empty {
+  margin: 14px 0 2px;
+  color: #71817a;
+  font-size: 13px;
+}
+
+.mood-chart-section,
+.mood-timeline-section {
+  margin-top: 20px;
+}
+
+.mood-chart-section h2,
+.mood-timeline-section h2 {
+  margin: 0 0 12px;
+  color: #33423b;
+  font-size: 13px;
+}
+
+.mood-chart-section h2 span {
+  color: #87938d;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.mood-chart-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #78ad91 #e8f1ec;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mood-chart-scroll::-webkit-scrollbar {
+  height: 10px;
+}
+
+.mood-chart-scroll::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: #e8f1ec;
+}
+
+.mood-chart-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid #e8f1ec;
+  border-radius: 999px;
+  background: #78ad91;
+}
+
+html.dark-mode .mood-chart-scroll {
+  scrollbar-color: #6ea987 #26342d;
+}
+
+html.dark-mode .mood-chart-scroll::-webkit-scrollbar-track {
+  background: #26342d;
+}
+
+html.dark-mode .mood-chart-scroll::-webkit-scrollbar-thumb {
+  border-color: #26342d;
+  background: #6ea987;
+}
+
+.mood-chart {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(22px, 1fr));
+  align-items: end;
+  gap: 7px;
+  min-width: 430px;
+}
+
+.mood-chart-day {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  color: #7d8984;
+  font-size: 10px;
+}
+
+.mood-chart-bar {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  width: 100%;
+  height: 96px;
+  overflow: hidden;
+  border-bottom: 1px solid #dfe8e2;
+  border-radius: 5px 5px 0 0;
+  background: #f7faf8;
+}
+
+.mood-chart-segment {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 2px;
+}
+
+.mood-chart-happy { background: #55a786; }
+.mood-chart-sad { background: #6f9bc6; }
+.mood-chart-apathetic { background: #9a91a8; }
+.mood-chart-anxious { background: #e5a84b; }
+.mood-chart-angry { background: #df6e70; }
+.mood-chart-fatigued { background: #8795a0; }
+
+.mood-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+  color: #68766f;
+  font-size: 11px;
+}
+
+.mood-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mood-chart-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.mood-timeline-day {
+  padding: 10px 0;
+  border-top: 1px solid #edf1ee;
+}
+
+.mood-timeline-day h3 {
+  margin: 0 0 7px;
+  color: #71817a;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.mood-timeline-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  color: #33423b;
+  font-size: 13px;
+}
+
+.mood-entry-label {
+  flex: 1;
+}
+
+.mood-timeline-entry time {
+  color: #87938d;
+  font-size: 11px;
+}
+
+.mood-timeline-entry select {
+  min-width: 150px;
+  padding: 6px 8px;
+  border: 1px solid #dce8e2;
+  border-radius: 8px;
+  background: #fff;
+  color: #33423b;
+}
+
+.mood-entry-edit,
+.mood-entry-actions button,
+.mood-history-toggle {
+  padding: 6px 10px;
+  border: 1px solid #dce8e2;
+  border-radius: 8px;
+  background: #f7fbf9;
+  color: #4f7665;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mood-entry-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.mood-entry-actions .mood-entry-cancel {
+  background: #fff;
+  color: #68766f;
+}
+
+.mood-history-toggle {
+  margin-top: 8px;
+}
+
+.mood-entry-edit:disabled,
+.mood-entry-actions button:disabled,
+.mood-history-toggle:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+html.dark-mode .mood-history-panel {
+  border-color: #3b4942;
+  background: #202825;
+  color: #e5eee9;
+}
+
+html.dark-mode .mood-chart-section h2,
+html.dark-mode .mood-timeline-entry {
+  color: #dbe7e1;
+}
+
+html.dark-mode .mood-chart-bar {
+  border-color: #3b4942;
+  background: #29332f;
+}
+
+html.dark-mode .mood-timeline-day {
+  border-color: #35423c;
+}
+
+html.dark-mode .mood-timeline-entry select {
+  border-color: #46564e;
+  background: #1a211f;
+  color: #e5eee9;
+}
+
+@media (max-width: 600px) {
+  .mood-history-panel {
+    padding: 12px;
+  }
+
+  .mood-history-panel summary {
+    align-items: flex-start;
+    font-size: 13px;
+  }
+
+  .mood-history-summary-hint {
+    text-align: right;
+  }
+}
+
+.welcome .welcome-info .mood-check {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  justify-items: center !important;
+  gap: 8px 2px !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 15px auto 0 !important;
+  box-sizing: border-box !important;
+}
+
+.welcome .welcome-info .mood-check > span:first-child {
+  grid-column: 1 / -1 !important;
+  margin: 0 0 3px !important;
+  text-align: center !important;
+}
+
+.welcome .welcome-info .mood-check .mood-choice {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  flex: none !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 3px !important;
+}
+
+.welcome .welcome-info .mood-choice button {
+  display: grid !important;
+  place-items: center !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.welcome .welcome-info .mood-choice .mood-emoji {
+  display: grid !important;
+  place-items: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  border: 1px solid #d4e4da !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  box-shadow: 0 2px 6px rgba(39, 77, 57, .08) !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  transition: .16s ease !important;
+}
+
+.welcome .welcome-info .mood-choice .mood-label {
+  display: block !important;
+  width: 100% !important;
+  color: #566b5f !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 14px !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+
+.welcome .welcome-info .mood-choice button:hover .mood-emoji,
+.welcome .welcome-info .mood-choice button.selected .mood-emoji {
+  border-color: #79b493 !important;
+  background: #e7f4ec !important;
+  box-shadow: 0 2px 6px rgba(39, 77, 57, .1) !important;
+}
+
+.welcome .welcome-info .mood-choice button:hover + .mood-label,
+.welcome .welcome-info .mood-choice button.selected + .mood-label {
+  color: #315747 !important;
+}
+
+.welcome .welcome-info .mood-choice button:focus-visible {
+  outline: none !important;
+}
+
+.welcome .welcome-info .mood-choice button:focus-visible .mood-emoji {
+  outline: 2px solid #8ac5a5 !important;
+  outline-offset: 1px !important;
+}
+
+.welcome .welcome-info .mood-check > .mood-save-status,
+.welcome .welcome-info .mood-check > .mood-save-error {
+  grid-column: 1 / -1 !important;
+  text-align: center !important;
+}
+
+:host-context(.dark-mode) .welcome .welcome-info .mood-check > span:first-child {
+  color: #e6eee9 !important;
+}
+
+:host-context(.dark-mode) .welcome .welcome-info .mood-choice .mood-emoji {
+  border-color: #4d6758 !important;
+  background: #24332b !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .18) !important;
+}
+
+:host-context(.dark-mode) .welcome .welcome-info .mood-choice .mood-label {
+  color: #c3d5ca !important;
+}
+
+:host-context(.dark-mode) .welcome .welcome-info .mood-choice button:hover .mood-emoji,
+:host-context(.dark-mode) .welcome .welcome-info .mood-choice button.selected .mood-emoji {
+  border-color: #80d5a9 !important;
+  background: #31513e !important;
+  color: #f4fff8 !important;
+}
+
+:host-context(.dark-mode) .welcome .welcome-info .mood-choice button:hover + .mood-label,
+:host-context(.dark-mode) .welcome .welcome-info .mood-choice button.selected + .mood-label {
+  color: #eaf3ed !important;
+}
+
+@media (max-width: 700px) {
+  .welcome .welcome-identity,
+  .welcome .welcome-info {
+    width: 100% !important;
+    max-width: 100% !important;
+    align-items: center !important;
+  }
+
+  .welcome .welcome-info .greeting-text {
+    width: 100% !important;
+    max-width: 100% !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 4px 8px !important;
+  }
+
+  .welcome .welcome-info .greeting-text .greeting-copy {
+    max-width: 100% !important;
+    font-size: clamp(22px, 6.5vw, 28px) !important;
+    line-height: 1.08 !important;
+    text-align: center !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .welcome .welcome-info .greeting-text .greeting-brain {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    flex-basis: 48px !important;
+  }
+
+  .welcome .welcome-info .mood-check {
+    max-width: 360px !important;
+  }
+
+  .welcome .welcome-info .mood-choice .mood-emoji {
+    width: 26px !important;
+    height: 26px !important;
+    font-size: 19px !important;
+  }
+
+  .welcome .welcome-info .mood-choice .mood-label {
+    font-size: clamp(10px, 3vw, 12px) !important;
+    font-weight: 700 !important;
+    line-height: 14px !important;
+  }
+}
+
+.mood-chart-day:last-child {
+  color: #347555;
+  font-weight: 700;
+}
+
+.mood-chart-day:last-child .mood-chart-bar {
+  border-bottom-color: #75b58e;
+  background: #edf7f0;
+}
+
+.mood-timeline-day {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+  padding: 12px 0;
+}
+
+.mood-timeline-day h3 {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+.mood-timeline-entry {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #e6efea;
+  border-radius: 11px;
+  background: #f8fbf9;
+}
+
+html.dark-mode .mood-chart-day:last-child {
+  color: #a9dfbf;
+}
+
+html.dark-mode .mood-chart-day:last-child .mood-chart-bar {
+  border-bottom-color: #72c99a;
+  background: #263a2e;
+}
+
+html.dark-mode .mood-timeline-entry {
+  border-color: #3b4942;
+  background: #26312c;
+}
+
+@media (max-width: 600px) {
+  .mood-timeline-day {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

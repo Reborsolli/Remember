@@ -2,6 +2,7 @@ import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, ViewChild, inj
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { AuthStorage } from '../../core/auth-storage';
 import { finalize, timeout } from 'rxjs/operators';
 
 @Component({
@@ -14,6 +15,7 @@ import { finalize, timeout } from 'rxjs/operators';
 export class Login implements AfterViewInit {
   private router = inject(Router);
   private api = inject(ApiService);
+  private authStorage = inject(AuthStorage);
   private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('googleButton', { static: false })
@@ -47,7 +49,7 @@ export class Login implements AfterViewInit {
 
     this.loading = true;
 
-    this.api.login(this.email.trim(), this.password).pipe(
+    this.api.login(this.email.trim(), this.password, this.rememberMe).pipe(
       timeout(8000),
       finalize(() => {
         this.loading = false;
@@ -181,7 +183,7 @@ export class Login implements AfterViewInit {
     this.googleError = '';
     this.cdr.detectChanges();
 
-    this.api.googleLogin(credential).pipe(
+    this.api.googleLogin(credential, this.rememberMe).pipe(
       timeout(60000),
       finalize(() => {
         this.googleLoading = false;
@@ -222,17 +224,13 @@ export class Login implements AfterViewInit {
     if (typeof window !== 'undefined') {
       window.sessionStorage.setItem('remember-verification-token', token);
       window.sessionStorage.setItem('remember-verification-email', email);
+      window.sessionStorage.setItem('remember-verification-remember', String(this.rememberMe));
     }
     this.router.navigateByUrl('/confirm-email');
   }
 
   private finishLogin(token: string, user: { id: number; name: string; email: string }) {
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem('remember-auth', 'true');
-      window.localStorage.setItem('remember-auth-token', token);
-      window.localStorage.setItem('remember-user-email', user.email);
-      window.localStorage.setItem('remember-user-name', user.name);
-    }
+    this.authStorage.saveSession(token, user, this.rememberMe);
 
     this.cdr.detectChanges();
     this.router.navigateByUrl('/today');

@@ -532,3 +532,527 @@ button.primary:hover,
 :host-context(.dark-mode) .app-shell {
   background: #172224 !important;
 }
+
+/* Paleta noturna unificada para o app e seus componentes. */
+.app-shell.dark-mode {
+  color-scheme: dark;
+  --night-page: #101813;
+  --night-shell: #131e18;
+  --night-surface: #19261e;
+  --night-raised: #202f26;
+  --night-hover: #293b30;
+  --night-border: #35493c;
+  --night-text: #eaf3ed;
+  --night-muted: #aec0b4;
+  --night-accent: #72d2a3;
+  --night-accent-strong: #35a977;
+}
+
+.app-shell.dark-mode,
+.app-shell.dark-mode .main-area,
+.app-shell.dark-mode .page-content {
+  background: var(--night-page) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .sidebar,
+.app-shell.dark-mode .topbar {
+  background: var(--night-shell) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .sidebar .nav-item,
+.app-shell.dark-mode .sidebar .sidebar-action,
+.app-shell.dark-mode .sidebar .section-title,
+.app-shell.dark-mode .top-actions,
+.app-shell.dark-mode .profile {
+  color: var(--night-muted) !important;
+}
+
+.app-shell.dark-mode .sidebar .nav-item.active {
+  background: #287c58 !important;
+  color: #f4fff8 !important;
+}
+
+.app-shell.dark-mode .sidebar .nav-item:hover,
+.app-shell.dark-mode .sidebar .sidebar-action:hover {
+  background: var(--night-hover) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .search,
+.app-shell.dark-mode .sidebar-action.theme-sidebar-action {
+  background: var(--night-surface) !important;
+  border-color: var(--night-border) !important;
+}
+
+.app-shell.dark-mode .search input,
+.app-shell.dark-mode .search input::placeholder {
+  color: var(--night-muted) !important;
+}
+
+.app-shell.dark-mode .page-content .dashboard .welcome,
+.app-shell.dark-mode .page-content .dashboard .greeting-copy,
+.app-shell.dark-mode .page-content .dashboard .greeting-text,
+.app-shell.dark-mode .page-content .dashboard .mood-check > span {
+  background: transparent !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .dashboard .welcome .date,
+.app-shell.dark-mode .page-content .dashboard .mood-check button small,
+.app-shell.dark-mode .page-content .dashboard .mood-save-status {
+  color: var(--night-muted) !important;
+}
+
+.app-shell.dark-mode .page-content .dashboard .mood-check button {
+  background: var(--night-surface) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .dashboard .mood-check button:hover,
+.app-shell.dark-mode .page-content .dashboard .mood-check button.selected {
+  background: #254333 !important;
+  border-color: var(--night-accent) !important;
+}
+
+.app-shell.dark-mode .page-content .dashboard .mood-history-panel {
+  background: var(--night-surface) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .dashboard .mood-history-panel summary,
+.app-shell.dark-mode .page-content .dashboard .mood-history-panel h2,
+.app-shell.dark-mode .page-content .dashboard .mood-timeline-entry {
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .dashboard .mood-history-panel small,
+.app-shell.dark-mode .page-content .dashboard .mood-history-panel time,
+.app-shell.dark-mode .page-content .dashboard .mood-history-empty {
+  color: var(--night-muted) !important;
+}
+
+.app-shell.dark-mode .page-content .agenda-panel,
+.app-shell.dark-mode .page-content .dashboard .panel,
+.app-shell.dark-mode .page-content .medication-panel,
+.app-shell.dark-mode .page-content .habit-board,
+.app-shell.dark-mode .page-content .weekly-board,
+.app-shell.dark-mode .page-content .calendar-card {
+  background: var(--night-surface) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-text) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .18) !important;
+}
+
+.app-shell.dark-mode .page-content .agenda-header,
+.app-shell.dark-mode .page-content .priorities-note,
+.app-shell.dark-mode .page-content .recurring-agenda,
+.app-shell.dark-mode .page-content .agenda-note,
+.app-shell.dark-mode .page-content .panel-head {
+  background: var(--night-raised) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .dashboard .greeting-copy,
+.app-shell.dark-mode .page-content .agenda-header h1,
+.app-shell.dark-mode .page-content .agenda-header h2,
+.app-shell.dark-mode .page-content .agenda-header strong,
+.app-shell.dark-mode .page-content .panel h1,
+.app-shell.dark-mode .page-content .panel h2,
+.app-shell.dark-mode .page-content .panel h3,
+.app-shell.dark-mode .page-content .medications-hero h1,
+.app-shell.dark-mode .page-content .medications-page .panel-head h2 {
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .dashboard .date,
+.app-shell.dark-mode .page-content .dashboard .eyebrow,
+.app-shell.dark-mode .page-content .dashboard .agenda-header p,
+.app-shell.dark-mode .page-content .weekly-heading p,
+.app-shell.dark-mode .page-content .weekly-heading .week-actions span,
+.app-shell.dark-mode .page-content .medications-hero p,
+.app-shell.dark-mode .page-content .med-tip {
+  color: var(--night-muted) !important;
+}
+
+.app-shell.dark-mode .page-content .timeline,
+.app-shell.dark-mode .page-content .habit-tracker-shell,
+.app-shell.dark-mode .page-content .habit-labels,
+.app-shell.dark-mode .page-content .habit-tracker-scroll {
+  background: var(--night-page) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .habit-name-head,
+.app-shell.dark-mode .page-content .habits-page .empty-row,
+.app-shell.dark-mode .page-content .habit-tracker-name,
+.app-shell.dark-mode .page-content .habits .empty,
+.app-shell.dark-mode .page-content .habits .empty-row {
+  background: var(--night-raised) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .habit-name-head,
+.app-shell.dark-mode .page-content .habit-date,
+.app-shell.dark-mode .page-content .habit-tracker-name button,
+.app-shell.dark-mode .page-content .empty-row small {
+  color: var(--night-muted) !important;
+}
+
+.app-shell.dark-mode .page-content .habit-date.today,
+.app-shell.dark-mode .page-content .habit-dot.completed {
+  color: #f4fff8 !important;
+}
+
+.app-shell.dark-mode .page-content .weekly-page .day-column {
+  background: var(--night-raised) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .weekly-page .day-column.today-column {
+  background: #203a2b !important;
+  border-color: var(--night-accent) !important;
+}
+
+.app-shell.dark-mode .page-content .weekly-page .day-header {
+  background: #26382d !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .weekly-page .day-header span,
+.app-shell.dark-mode .page-content .weekly-page .day-header strong,
+.app-shell.dark-mode .page-content .weekly-page .day-empty {
+  color: var(--night-muted) !important;
+}
+
+.app-shell.dark-mode .page-content .weekly-page .magnet-card,
+.app-shell.dark-mode .page-content .weekly-page .recurring-magnet,
+.app-shell.dark-mode .page-content .weekly-page .board-tool,
+.app-shell.dark-mode .page-content .medication-card {
+  background: var(--night-raised) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .weekly-page .magnet-card strong,
+.app-shell.dark-mode .page-content .weekly-page .recurring-magnet strong,
+.app-shell.dark-mode .page-content .weekly-page .board-tool b,
+.app-shell.dark-mode .page-content .med-main strong {
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .weekly-page .magnet-card small,
+.app-shell.dark-mode .page-content .weekly-page .recurring-magnet small,
+.app-shell.dark-mode .page-content .weekly-page .board-tool small,
+.app-shell.dark-mode .page-content .med-main small,
+.app-shell.dark-mode .page-content .med-time {
+  color: var(--night-muted) !important;
+}
+
+.app-shell.dark-mode .page-content .medication-card:hover,
+.app-shell.dark-mode .page-content .weekly-page .magnet-card:hover,
+.app-shell.dark-mode .page-content .weekly-page .recurring-magnet:hover {
+  background: var(--night-hover) !important;
+  border-color: #527560 !important;
+}
+
+.app-shell.dark-mode .page-content .medication-card.taken {
+  background: #203a2b !important;
+}
+
+.app-shell.dark-mode .page-content .med-icon,
+.app-shell.dark-mode .page-content .empty-icon,
+.app-shell.dark-mode .page-content .preference-icon {
+  background: #254333 !important;
+  color: #9de0ba !important;
+}
+
+.app-shell.dark-mode .page-content .count,
+.app-shell.dark-mode .page-content .day-header em {
+  background: #294838 !important;
+  color: #b6e8ca !important;
+}
+
+.app-shell.dark-mode .page-content .medications-page .eyebrow,
+.app-shell.dark-mode .page-content .medications-page .kicker {
+  color: var(--night-accent) !important;
+}
+
+.app-shell.dark-mode .page-content .medications-page .empty-state {
+  background: transparent !important;
+  color: var(--night-muted) !important;
+}
+
+.app-shell.dark-mode .page-content .medications-page .empty-state small {
+  color: var(--night-muted) !important;
+}
+
+.app-shell.dark-mode .page-content .monthly-page .calendar-day {
+  background: var(--night-raised) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .monthly-page .calendar-day.today {
+  background: #203a2b !important;
+  border-color: var(--night-accent) !important;
+}
+
+.app-shell.dark-mode .page-content .monthly-page .month-event {
+  background: var(--night-hover) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content input,
+.app-shell.dark-mode .page-content textarea,
+.app-shell.dark-mode .page-content select {
+  background: #142019 !important;
+  border-color: #3a5142 !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content input::placeholder,
+.app-shell.dark-mode .page-content textarea::placeholder {
+  color: #8fa698 !important;
+}
+
+.app-shell.dark-mode .page-content .modal-backdrop {
+  background: rgba(3, 10, 6, .76) !important;
+}
+
+.app-shell.dark-mode .page-content .screen-preferences-modal,
+.app-shell.dark-mode .page-content .event-modal,
+.app-shell.dark-mode .page-content .med-modal {
+  background: var(--night-surface) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .screen-preferences-modal .modal-head,
+.app-shell.dark-mode .page-content .screen-preferences-list,
+.app-shell.dark-mode .page-content .screen-preferences-footer {
+  background: var(--night-surface) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-muted) !important;
+}
+
+.app-shell.dark-mode .page-content .screen-preferences-modal .modal-close,
+.app-shell.dark-mode .page-content .event-modal .modal-close,
+.app-shell.dark-mode .page-content .screen-preferences-modal .save-event {
+  background: var(--night-raised) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .screen-preferences-modal .save-event {
+  background: #287c58 !important;
+  border-color: #287c58 !important;
+  color: #f4fff8 !important;
+}
+
+.app-shell.dark-mode .page-content .screen-preferences-modal .modal-head h2,
+.app-shell.dark-mode .page-content .screen-preferences-modal .screen-order-title strong,
+.app-shell.dark-mode .page-content .screen-preferences-modal .screen-preference strong {
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .screen-preferences-modal .screen-order,
+.app-shell.dark-mode .page-content .screen-preferences-modal .screen-preference {
+  background: var(--night-raised) !important;
+  border-color: var(--night-border) !important;
+  color: var(--night-text) !important;
+}
+
+.app-shell.dark-mode .page-content .screen-preferences-modal .screen-preference:hover,
+.app-shell.dark-mode .page-content .screen-preferences-modal .screen-preference.selected {
+  background: #254333 !important;
+  border-color: #527c61 !important;
+}
+
+.app-shell.dark-mode .page-content .screen-preferences-modal .screen-preference small,
+.app-shell.dark-mode .page-content .screen-preferences-modal .screen-order-title small {
+  color: var(--night-muted) !important;
+}
+
+.app-shell .page-content .dashboard .welcome .mood-check {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  justify-items: center !important;
+  gap: 8px 2px !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 15px auto 0 !important;
+  box-sizing: border-box !important;
+  color: #42564b !important;
+}
+
+.app-shell .page-content .dashboard .welcome .mood-check > span:first-child {
+  grid-column: 1 / -1 !important;
+  margin: 0 0 3px !important;
+  color: #315747 !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: -.02em !important;
+  text-align: center !important;
+}
+
+.app-shell .page-content .dashboard .welcome .mood-choice {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  flex: none !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 3px !important;
+}
+
+.app-shell .page-content .dashboard .welcome .mood-choice button {
+  display: grid !important;
+  place-items: center !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #42554a !important;
+  filter: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.app-shell .page-content .dashboard .welcome .mood-choice .mood-emoji {
+  display: grid !important;
+  place-items: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  border: 1px solid #d4e4da !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  box-shadow: 0 2px 6px rgba(39, 77, 57, .08) !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  transition: .16s ease !important;
+}
+
+.app-shell .page-content .dashboard .welcome .mood-choice .mood-label {
+  display: block !important;
+  width: 100% !important;
+  color: #566b5f !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  line-height: 13px !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+
+.app-shell .page-content .dashboard .welcome .mood-choice button:hover .mood-emoji,
+.app-shell .page-content .dashboard .welcome .mood-choice button.selected .mood-emoji {
+  border-color: #79b493 !important;
+  background: #e7f4ec !important;
+  box-shadow: 0 2px 7px rgba(39, 77, 57, .12) !important;
+}
+
+.app-shell .page-content .dashboard .welcome .mood-choice button:hover + .mood-label,
+.app-shell .page-content .dashboard .welcome .mood-choice button.selected + .mood-label {
+  color: #315747 !important;
+}
+
+.app-shell .page-content .dashboard .welcome .mood-choice button:focus-visible {
+  outline: none !important;
+}
+
+.app-shell .page-content .dashboard .welcome .mood-choice button:focus-visible .mood-emoji {
+  outline: 2px solid #8ac5a5 !important;
+  outline-offset: 1px !important;
+}
+
+.app-shell .page-content .dashboard .welcome .mood-check > .mood-save-status,
+.app-shell .page-content .dashboard .welcome .mood-check > .mood-save-error {
+  grid-column: 1 / -1 !important;
+  text-align: center !important;
+}
+
+html.dark-mode .app-shell .page-content .dashboard .welcome .greeting-copy {
+  color: #f4f8f5 !important;
+}
+
+html.dark-mode .app-shell .page-content .dashboard .welcome .mood-check > span:first-child {
+  color: #e6eee9 !important;
+}
+
+html.dark-mode .app-shell .page-content .dashboard .welcome .mood-choice button {
+  border: 0 !important;
+  background: transparent !important;
+  color: #eaf3ed !important;
+  box-shadow: none !important;
+}
+
+html.dark-mode .app-shell .page-content .dashboard .welcome .mood-choice .mood-emoji {
+  border-color: #4d6758 !important;
+  background: #24332b !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .18) !important;
+}
+
+html.dark-mode .app-shell .page-content .dashboard .welcome .mood-choice .mood-label {
+  color: #c3d5ca !important;
+}
+
+html.dark-mode .app-shell .page-content .dashboard .welcome .mood-choice button:hover .mood-emoji,
+html.dark-mode .app-shell .page-content .dashboard .welcome .mood-choice button.selected .mood-emoji {
+  border-color: #80d5a9 !important;
+  background: #31513e !important;
+  color: #f4fff8 !important;
+}
+
+html.dark-mode .app-shell .page-content .dashboard .welcome .mood-choice button:hover + .mood-label,
+html.dark-mode .app-shell .page-content .dashboard .welcome .mood-choice button.selected + .mood-label {
+  color: #eaf3ed !important;
+}
+
+@media (max-width: 700px) {
+  .app-shell .page-content .dashboard .welcome .mood-check {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    max-width: 360px !important;
+    margin: 14px auto 0 !important;
+  }
+
+  .app-shell .page-content .dashboard .welcome .mood-check > span:first-child {
+    grid-column: 1 / -1 !important;
+    font-size: 18px !important;
+  }
+
+  .app-shell .page-content .dashboard .mood-choice {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: none !important;
+    gap: 3px !important;
+  }
+
+  .app-shell .page-content .dashboard .mood-choice .mood-emoji {
+    width: 26px !important;
+    height: 26px !important;
+    font-size: 19px !important;
+  }
+
+  .app-shell .page-content .dashboard .mood-choice .mood-label {
+    font-size: clamp(9px, 2.8vw, 10px) !important;
+    line-height: 12px !important;
+  }
+
+  .app-shell .page-content .dashboard .welcome .mood-check > .mood-save-status,
+  .app-shell .page-content .dashboard .welcome .mood-check > .mood-save-error {
+    grid-column: 1 / -1 !important;
+  }
+}

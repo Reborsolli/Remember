@@ -1,10 +1,9 @@
 import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
+import { AuthStorage } from './auth-storage';
 
 export const authGuard: CanActivateFn = () => {
-  if (typeof window !== 'undefined' && window.localStorage.getItem('remember-auth') === 'true' && !!window.localStorage.getItem('remember-auth-token')) {
-    return true;
-  }
+  if (inject(AuthStorage).isAuthenticated()) return true;
 
   return inject(Router).createUrlTree(['/login']);
 };

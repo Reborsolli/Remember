@@ -44,6 +44,8 @@ export interface Note { id:number; title:string; content:string; createdAt:strin
 export interface NoteAudioInfo { id: number; contentType: string; sizeBytes: number; }
 export interface MetricEntry { id:number; type:string; minutes:number; entryDate:string; }
 export interface Reminder { id:number; title:string; reminderDate?:string; reminderTime?:string; completed:boolean; }
+export type MoodType = 'happy' | 'sad' | 'apathetic' | 'anxious' | 'angry' | 'fatigued';
+export interface MoodEntry { id: number; mood: MoodType; recordedAt: string; }
 
 @Injectable({providedIn:'root'})
 export class ApiService {
@@ -60,7 +62,7 @@ export class ApiService {
         : 'https://planner-api-mesh.onrender.com/api';
   }
 
-  login(email: string, password: string) {
+  login(email: string, password: string, rememberMe = true) {
     return this.http.post<{
       authenticated: boolean;
       token?: string;
@@ -70,7 +72,7 @@ export class ApiService {
       verificationToken?: string;
       email?: string;
       retryAfterSeconds?: number;
-    }>(`${this.base}/auth/login`, { email, password }).pipe(
+    }>(`${this.base}/auth/login`, { email, password, rememberMe }).pipe(
       catchError(error => {
         if (error?.status === 401) {
           return new Observable<{
@@ -112,7 +114,7 @@ export class ApiService {
     return this.http.get<{ clientId: string }>(`${this.base}/auth/google/config`);
   }
 
-  googleLogin(credential: string) {
+  googleLogin(credential: string, rememberMe = true) {
     return this.http.post<{
       authenticated: boolean;
       token?: string;
@@ -122,16 +124,16 @@ export class ApiService {
       verificationToken?: string;
       email?: string;
       retryAfterSeconds?: number;
-    }>(`${this.base}/auth/google`, { credential });
+    }>(`${this.base}/auth/google`, { credential, rememberMe });
   }
 
-  verifyEmail(token: string, code: string) {
+  verifyEmail(token: string, code: string, rememberMe = true) {
     return this.http.post<{
       authenticated: boolean;
       token?: string;
       user?: { id: number; name: string; email: string };
       message?: string;
-    }>(`${this.base}/auth/email/verify`, { token, code });
+    }>(`${this.base}/auth/email/verify`, { token, code, rememberMe });
   }
 
   resendEmailVerification(token: string) {
@@ -217,6 +219,16 @@ export class ApiService {
     });
   }
   toggleHabit(id:number,date=this.isoToday()){return this.http.post(`${this.base}/habits/${id}/completion`,null,{params:{date}});}
+
+  moodEntries() {
+    return this.http.get<MoodEntry[]>(`${this.base}/moods`, { cache: 'no-store', timeout: 10000 });
+  }
+  createMoodEntry(entry: { mood: MoodType; clientId: string; recordedAt?: string }) {
+    return this.http.post<MoodEntry>(`${this.base}/moods`, entry).pipe(timeout(10000));
+  }
+  updateMoodEntry(id: number, mood: MoodType) {
+    return this.http.put<MoodEntry>(`${this.base}/moods/${id}`, { mood }).pipe(timeout(10000));
+  }
 
   medications(): Observable<Medication[]> {
     if (!this.medicationsCache$) {

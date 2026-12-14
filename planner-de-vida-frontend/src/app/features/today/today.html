@@ -44,16 +44,126 @@
         <div class="mood-check">
           <span>Como você está hoje?</span>
 
-          <button type="button" [class.selected]="dayMood === 'good'" (click)="setDayMood('good')" aria-label="Estou bem">😊</button>
-          <button type="button" [class.selected]="dayMood === 'neutral'" (click)="setDayMood('neutral')" aria-label="Estou mais ou menos">😐</button>
-          <button type="button" [class.selected]="dayMood === 'heavy'" (click)="setDayMood('heavy')" aria-label="Estou surpresa">😮</button>
-          <button type="button" [class.selected]="dayMood === 'tired'" (click)="setDayMood('tired')" aria-label="Estou sonolenta">😪</button>
+          @for (option of moodOptions; track option.mood) {
+            <div class="mood-choice">
+              <button
+                type="button"
+                [disabled]="moodSaving"
+                [class.selected]="dayMood === option.mood"
+                (click)="setDayMood(option.mood)"
+                [attr.aria-label]="'Estou ' + option.label"
+              >
+                <span class="mood-emoji">{{ option.emoji }}</span>
+              </button>
+              <small class="mood-label">{{ option.label }}</small>
+            </div>
+          }
+          @if (moodSaving) {
+            <small class="mood-save-status" role="status">Salvando...</small>
+          }
+          @if (moodHistoryError) {
+            <small class="mood-save-error" role="alert">{{ moodHistoryError }}</small>
+          }
+          @if (moodActionError) {
+            <small class="mood-save-error" role="alert">{{ moodActionError }}</small>
+          }
         </div>
       </div>
     </div>
 
     <div class="welcome-spacer" aria-hidden="true"></div>
   </section>
+
+  <details class="mood-history-panel" (toggle)="scrollMoodChartToToday()">
+    <summary>
+      <span>Como meus sentimentos têm mudado?</span>
+      <span class="mood-history-summary-hint">Ver histórico e gráfico</span>
+    </summary>
+
+    @if (moodHistoryLoading) {
+      <p class="mood-history-empty" role="status">Carregando seus registros...</p>
+    } @else if (moodEntries.length === 0 && !moodHistoryError) {
+      <p class="mood-history-empty">Seus registros aparecerão aqui. Escolha um sentimento para começar.</p>
+    } @else if (moodEntries.length > 0) {
+      <section class="mood-chart-section" aria-label="Gráfico de registros de sentimentos">
+        <h2>Registros por dia <span>(últimos 14 dias)</span></h2>
+        <div class="mood-chart-scroll" #moodChartScroll>
+          <div class="mood-chart">
+            @for (day of moodChartDays; track day.date) {
+              <div class="mood-chart-day" [attr.aria-label]="day.label + ': ' + day.total + ' registros'">
+                <div class="mood-chart-bar" [title]="day.label + ': ' + day.total + ' registros'">
+                  @for (segment of day.segments; track segment.mood) {
+                    @if (segment.count > 0) {
+                      <span
+                        class="mood-chart-segment"
+                        [class.mood-chart-happy]="segment.mood === 'happy'"
+                        [class.mood-chart-sad]="segment.mood === 'sad'"
+                        [class.mood-chart-apathetic]="segment.mood === 'apathetic'"
+                        [class.mood-chart-anxious]="segment.mood === 'anxious'"
+                        [class.mood-chart-angry]="segment.mood === 'angry'"
+                        [class.mood-chart-fatigued]="segment.mood === 'fatigued'"
+                        [style.height.%]="segment.height"
+                        [attr.title]="moodLabel(segment.mood) + ': ' + segment.count"
+                      ></span>
+                    }
+                  }
+                </div>
+                <small>{{ day.day }}</small>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="mood-chart-legend">
+          @for (option of moodOptions; track option.mood) {
+            <span>
+              <i
+                [class.mood-chart-happy]="option.mood === 'happy'"
+                [class.mood-chart-sad]="option.mood === 'sad'"
+                [class.mood-chart-apathetic]="option.mood === 'apathetic'"
+                [class.mood-chart-anxious]="option.mood === 'anxious'"
+                [class.mood-chart-angry]="option.mood === 'angry'"
+                [class.mood-chart-fatigued]="option.mood === 'fatigued'"
+              ></i>
+              {{ option.emoji }} {{ option.label }}
+            </span>
+          }
+        </div>
+      </section>
+
+      <section class="mood-timeline-section" aria-label="Linha do tempo de sentimentos">
+        <h2>Seus registros</h2>
+        @for (day of moodTimeline; track day.date) {
+          <div class="mood-timeline-day">
+            <h3>{{ day.label }}</h3>
+            @for (entry of day.entries; track entry.id) {
+              <div class="mood-timeline-entry">
+                @if (editingMoodEntryId === entry.id) {
+                  <select [(ngModel)]="editingMoodValue" [disabled]="moodSaving" aria-label="Editar sentimento">
+                    @for (option of moodOptions; track option.mood) {
+                      <option [value]="option.mood">{{ option.emoji }} {{ option.label }}</option>
+                    }
+                  </select>
+                  <div class="mood-entry-actions">
+                    <button type="button" (click)="saveMoodEdit()" [disabled]="moodSaving">Salvar</button>
+                    <button type="button" class="mood-entry-cancel" (click)="cancelMoodEdit()" [disabled]="moodSaving">Cancelar</button>
+                  </div>
+                } @else {
+                  <span class="mood-entry-label">{{ moodEmoji(entry.mood) }} {{ moodLabel(entry.mood) }}</span>
+                  <time>{{ moodTimeLabel(entry.recordedAt) }}</time>
+                  <button type="button" class="mood-entry-edit" (click)="editMoodEntry(entry)">Editar</button>
+                }
+              </div>
+            }
+          </div>
+        }
+        @if (moodEntries.length > 20) {
+          <button type="button" class="mood-history-toggle" (click)="showAllMoodEntries = !showAllMoodEntries">
+            {{ showAllMoodEntries ? 'Mostrar menos' : 'Mostrar todo o histórico' }}
+          </button>
+        }
+      </section>
+    }
+  </details>
 
   @if (undoMessage) {
     <div class="undo-bar" role="status">
@@ -269,7 +379,7 @@
                 @if (day.isToday) {
                   <div
                     class="habit-today-highlight"
-                    [style.--today-index]="dayIndex" [style.left.px]="habitTodayHighlightLeft(dayIndex)"
+                    [style.--today-index]="dayIndex"
                     aria-hidden="true"
                   ></div>
                 }
@@ -405,7 +515,7 @@
         }
         <label class="field"><span>Horário de início (opcional)</span><input type="time" [(ngModel)]="eventForm.startTime"></label>
         <label class="field"><span>Horário de fim (opcional)</span><input type="time" [(ngModel)]="eventForm.endTime"></label>
-        <label class="field"><span>Importância do compromisso</span><select [(ngModel)]="eventForm.urgency"><option value="good">🟢 De boa</option><option value="attention">🟡 Precisa de atenção</option><option value="no-delay">🔴 Não pode adiar</option></select></label>
+        <label class="field"><span>Importância do compromisso</span><select [(ngModel)]="eventForm.urgency"><option value="good">🟢 Flexível</option><option value="attention">🟡 Importante</option><option value="no-delay">🔴 Essencial, não pode faltar</option></select></label>
         <label class="field"><span>Ícone</span><select [(ngModel)]="eventForm.icon"><option value="📌">📌 Geral</option><option value="🧹">🧹 Limpeza</option><option value="📚">📚 Estudos</option><option value="💼">💼 Trabalho</option><option value="🏃">🏃 Exercício</option><option value="❤️">❤️ Pessoal</option><option value="🏥">🏥 Saúde</option><option value="☕">☕ Pausa</option></select></label>
         @if (recurringMagnetsError) {
           <small class="recurring-error" role="alert">{{ recurringMagnetsError }}</small>

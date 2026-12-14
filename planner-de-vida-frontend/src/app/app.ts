@@ -5,6 +5,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from './core/api.service';
+import { AuthStorage } from './core/auth-storage';
 
 @Component({
   selector:'app-root',
@@ -15,6 +16,7 @@ import { ApiService } from './core/api.service';
 })
 export class App {
   private api = inject(ApiService);
+  private authStorage = inject(AuthStorage);
   searchText = '';
   searchResults: {type:string,title:string,route:string}[] = [];
   darkMode = false;
@@ -51,14 +53,20 @@ export class App {
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
       this.isLoginPage = this.isAuthPage();
       this.updateBackButton();
-      if (!this.isLoginPage) this.preloadCareData();
+      this.loadUserName();
+      if (this.router.url === '/login' && this.authStorage.isAuthenticated()) {
+        void this.router.navigateByUrl('/today');
+        return;
+      }
+      if (!this.isLoginPage && this.authStorage.isAuthenticated()) this.preloadCareData();
     });
 
-    if (typeof window !== 'undefined'
-      && window.localStorage.getItem('remember-auth') === 'true'
-      && !!window.localStorage.getItem('remember-auth-token')
-      && !this.isLoginPage) {
+    if (this.authStorage.isAuthenticated() && !this.isLoginPage) {
       this.preloadCareData();
+    }
+
+    if (this.router.url === '/login' && this.authStorage.isAuthenticated()) {
+      void this.router.navigateByUrl('/today');
     }
 
     if (typeof window !== 'undefined') {
@@ -84,8 +92,7 @@ export class App {
   }
 
   private loadUserName() {
-    if (typeof window === 'undefined') return;
-    const storedName = window.localStorage.getItem('remember-user-name')?.trim();
+    const storedName = this.authStorage.getUserName()?.trim();
     if (storedName) this.userName = storedName;
   }
 
@@ -121,12 +128,7 @@ export class App {
 
   logout() {
     this.api.logout().subscribe({ error: () => {} });
-    if (typeof window !== 'undefined') {
-      window.localStorage.removeItem('remember-auth');
-      window.localStorage.removeItem('remember-auth-token');
-      window.localStorage.removeItem('remember-user-email');
-      window.localStorage.removeItem('remember-user-name');
-    }
+    this.authStorage.clearSession();
     this.router.navigateByUrl('/login');
   }
 

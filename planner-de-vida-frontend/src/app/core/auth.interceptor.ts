@@ -2,16 +2,25 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
+import { AuthStorage } from './auth-storage';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (req.url.includes('/api/auth/login') || req.url.includes('/api/auth/logout')) {
+  const publicAuthPaths = [
+    '/api/auth/login',
+    '/api/auth/register',
+    '/api/auth/google',
+    '/api/auth/email/verify',
+    '/api/auth/email/resend'
+  ];
+  if (publicAuthPaths.some(path => req.url.includes(path))) {
     return next(req);
   }
 
   if (typeof window === 'undefined') return next(req);
 
   const router = inject(Router);
-  const token = window.localStorage.getItem('remember-auth-token');
+  const authStorage = inject(AuthStorage);
+  const token = authStorage.getToken();
   const request = token
     ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
     : req;
@@ -19,11 +28,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(request).pipe(
     catchError(error => {
       if (error instanceof HttpErrorResponse && error.status === 401) {
-        window.localStorage.removeItem('remember-auth');
-        window.localStorage.removeItem('remember-auth-token');
-        window.localStorage.removeItem('remember-user-email');
-        window.localStorage.removeItem('remember-user-name');
-
+        authStorage.clearSession();
         router.navigateByUrl('/login');
       }
 

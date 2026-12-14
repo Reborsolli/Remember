@@ -638,3 +638,41 @@ input::placeholder { color: #a0b0b3; }
   line-height: 1.45;
   text-align: center;
 }
+
+@media (max-width: 480px) {
+  .login-page {
+    min-height: 100dvh !important;
+    padding: 8px !important;
+    background: #f1fbfd !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: 160px auto !important;
+    align-content: start !important;
+  }
+
+  .login-visual {
+    min-height: 160px !important;
+    height: 160px !important;
+    padding: 0 8px !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+
+  .login-art-wrap {
+    width: 100% !important;
+    height: 100% !important;
+    align-items: flex-end !important;
+  }
+
+  .login-art {
+    width: min(100%, 330px) !important;
+    max-height: 158px !important;
+  }
+
+  .login-panel {
+    min-height: 0 !important;
+    align-content: start !important;
+    place-items: start center !important;
+    padding: 0 4px 24px !important;
+    background: transparent !important;
+  }
+}

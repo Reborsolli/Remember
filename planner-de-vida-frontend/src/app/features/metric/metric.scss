@@ -39,3 +39,26 @@
     padding: 16px !important;
   }
 }
+
+:host-context(.dark-mode) .heading h1,
+:host-context(.dark-mode) .card b {
+  color: #f0f3f1;
+}
+
+:host-context(.dark-mode) .heading p {
+  color: #b5bfba;
+}
+
+:host-context(.dark-mode) .heading span {
+  color: #8bc8a9;
+}
+
+:host-context(.dark-mode) .card {
+  background: #444947;
+  border-color: #5a625e;
+  color: #e9eeeb;
+}
+
+:host-context(.dark-mode) .card span {
+  color: #b5e5cc;
+}

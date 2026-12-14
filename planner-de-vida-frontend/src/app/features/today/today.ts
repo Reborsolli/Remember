@@ -9,6 +9,8 @@ import {
   Dashboard,
   DailyGoal,
   HabitDay,
+  MoodEntry,
+  MoodType,
   MedicationDay,
   PlannerEvent,
   Priority,
@@ -34,6 +36,26 @@ interface WeekDay {
   shortName: string;
   number: string;
   isToday: boolean;
+}
+
+interface MoodTimelineDay {
+  date: string;
+  label: string;
+  entries: MoodEntry[];
+}
+
+interface MoodChartSegment {
+  mood: MoodType;
+  count: number;
+  height: number;
+}
+
+interface MoodChartDay {
+  date: string;
+  label: string;
+  day: string;
+  total: number;
+  segments: MoodChartSegment[];
 }
 
 interface RecurringMagnet {
@@ -97,7 +119,23 @@ export class Today {
 
   agendaHours = Array.from({ length: 15 }, (_, i) => i + 7);
   agendaDate = this.api.isoToday();
-  dayMood: 'good' | 'neutral' | 'heavy' | 'tired' | '' = '';
+  dayMood: MoodType | '' = '';
+  moodEntries: MoodEntry[] = [];
+  moodHistoryLoading = true;
+  moodHistoryError = '';
+  moodActionError = '';
+  moodSaving = false;
+  editingMoodEntryId: number | null = null;
+  editingMoodValue: MoodType = 'happy';
+  showAllMoodEntries = false;
+  readonly moodOptions: { mood: MoodType; emoji: string; label: string }[] = [
+    { mood: 'happy', emoji: '😄', label: 'Feliz' },
+    { mood: 'sad', emoji: '😢', label: 'Triste' },
+    { mood: 'apathetic', emoji: '😑', label: 'Apática' },
+    { mood: 'anxious', emoji: '😰', label: 'Ansiosa' },
+    { mood: 'angry', emoji: '😠', label: 'Estressada' },
+    { mood: 'fatigued', emoji: '😴', label: 'Fadigada' }
+  ];
   undoMessage = '';
   private lastDeletedEvent: { event: PlannerEvent; urgency: Urgency; unscheduled: boolean } | null = null;
   showEventModal = false;
@@ -140,6 +178,7 @@ export class Today {
   habitCompletionMap: Record<number, string[]> = {};
 
   @ViewChild('habitTrackerScroll') private habitTrackerScroll?: ElementRef<HTMLDivElement>;
+  @ViewChild('moodChartScroll') private moodChartScroll?: ElementRef<HTMLDivElement>;
 
   recurringMagnets: RecurringMagnet[] = [
     { id: 'limpar-sala', title: 'Limpar sala', icon: '🧹', description: 'Tarefa recorrente', urgency: 'good' },
@@ -202,20 +241,254 @@ export class Today {
     this.showRecurringMagnets = !this.showRecurringMagnets;
   }
 
-  setDayMood(mood: 'good' | 'neutral' | 'heavy' | 'tired') {
-    this.dayMood = mood;
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(`planner-day-mood-${this.agendaDate}`, mood);
-    }
+  setDayMood(mood: MoodType) {
+    if (this.moodSaving) return;
+    this.moodSaving = true;
+    this.moodActionError = '';
+    const recordedAt = this.agendaDate === this.api.isoToday()
+      ? undefined
+      : new Date(`${this.agendaDate}T${new Date().toTimeString().slice(0, 8)}`).toISOString();
+
+    this.api.createMoodEntry({
+      mood,
+      clientId: this.newMoodClientId(),
+      ...(recordedAt ? { recordedAt } : {})
+    }).subscribe({
+      next: entry => {
+        this.moodEntries = [...this.moodEntries, entry]
+          .sort((a, b) => Date.parse(b.recordedAt) - Date.parse(a.recordedAt));
+        this.dayMood = this.latestMoodForDate(this.agendaDate);
+        this.moodSaving = false;
+        this.cdr.detectChanges();
+        this.scrollMoodChartToToday();
+      },
+      error: error => {
+        console.error('Erro ao registrar sentimento:', error);
+        this.moodActionError = 'Não foi possível salvar esse registro. Tente novamente.';
+        this.moodSaving = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   private loadDayMood(date: string) {
+    this.dayMood = this.latestMoodForDate(date);
+  }
+
+  private latestMoodForDate(date: string): MoodType | '' {
+    return this.moodEntries.find(entry =>
+      this.api.localIsoDate(new Date(entry.recordedAt)) === date
+    )?.mood ?? '';
+  }
+
+  private newMoodClientId(): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return `mood-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+
+  private loadMoodHistory() {
     if (typeof window === 'undefined') {
-      this.dayMood = '';
+      this.fetchMoodHistory();
       return;
     }
-    const value = window.localStorage.getItem(`planner-day-mood-${date}`);
-    this.dayMood = value === 'good' || value === 'neutral' || value === 'heavy' || value === 'tired' ? value : '';
+
+    const legacyEntries: { date: string; mood: MoodType }[] = [];
+    for (let index = 0; index < window.localStorage.length; index++) {
+      const key = window.localStorage.key(index);
+      const match = key?.match(/^planner-day-mood-(\d{4}-\d{2}-\d{2})$/);
+      if (!key || !match || window.localStorage.getItem(`planner-mood-legacy-imported-${match[1]}`) === 'true') continue;
+
+      const date = new Date(`${match[1]}T12:00:00`);
+      if (Number.isNaN(date.getTime()) || this.api.localIsoDate(date) !== match[1]) continue;
+
+      const value = window.localStorage.getItem(key);
+      const mood = this.normalizeMood(value);
+      if (mood) legacyEntries.push({ date: match[1], mood });
+    }
+
+    const migrateNext = (index: number) => {
+      if (index >= legacyEntries.length) {
+        this.fetchMoodHistory();
+        return;
+      }
+
+      const legacy = legacyEntries[index];
+      this.api.createMoodEntry({
+        mood: legacy.mood,
+        clientId: `legacy-${legacy.date}`,
+        recordedAt: new Date(`${legacy.date}T12:00:00`).toISOString()
+      }).subscribe({
+        next: () => {
+          window.localStorage.setItem(`planner-mood-legacy-imported-${legacy.date}`, 'true');
+          migrateNext(index + 1);
+        },
+        error: error => {
+          console.error('Erro ao migrar registro antigo de sentimento:', error);
+          this.moodHistoryError = 'Não foi possível sincronizar alguns registros antigos. Eles continuam salvos neste navegador.';
+          this.fetchMoodHistory();
+        }
+      });
+    };
+
+    migrateNext(0);
+  }
+
+  private fetchMoodHistory() {
+    this.moodHistoryLoading = true;
+    this.api.moodEntries().subscribe({
+      next: entries => {
+        this.moodEntries = entries.sort((a, b) => Date.parse(b.recordedAt) - Date.parse(a.recordedAt));
+        this.dayMood = this.latestMoodForDate(this.agendaDate);
+        this.moodHistoryLoading = false;
+        this.cdr.detectChanges();
+        this.scrollMoodChartToToday();
+      },
+      error: error => {
+        console.error('Erro ao carregar histórico de sentimentos:', error);
+        this.moodHistoryError ||= 'Não foi possível carregar seu histórico de sentimentos.';
+        this.moodHistoryLoading = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  scrollMoodChartToToday() {
+    if (typeof window === 'undefined') return;
+
+    window.requestAnimationFrame(() => {
+      const scroller = this.moodChartScroll?.nativeElement;
+      if (!scroller) return;
+      scroller.scrollLeft = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    });
+  }
+
+  private normalizeMood(value: string | null): MoodType | null {
+    switch (value) {
+      case 'good': return 'happy';
+      case 'neutral': return 'apathetic';
+      case 'heavy': return 'sad';
+      case 'tired': return 'fatigued';
+      case 'happy':
+      case 'sad':
+      case 'apathetic':
+      case 'anxious':
+      case 'angry':
+      case 'fatigued':
+        return value;
+      default:
+        return null;
+    }
+  }
+
+  get moodTimeline(): MoodTimelineDay[] {
+    const entries = this.showAllMoodEntries ? this.moodEntries : this.moodEntries.slice(0, 20);
+    const days = new Map<string, MoodEntry[]>();
+    for (const entry of entries) {
+      const date = this.api.localIsoDate(new Date(entry.recordedAt));
+      const dayEntries = days.get(date) ?? [];
+      dayEntries.push(entry);
+      days.set(date, dayEntries);
+    }
+    return [...days.entries()].map(([date, dayEntries]) => ({
+      date,
+      label: this.moodDateLabel(date),
+      entries: dayEntries
+    }));
+  }
+
+  get moodChartDays(): MoodChartDay[] {
+    const totals = new Map<string, Record<MoodType, number>>();
+    for (let offset = 13; offset >= 0; offset--) {
+      const date = new Date();
+      date.setHours(12, 0, 0, 0);
+      date.setDate(date.getDate() - offset);
+      totals.set(this.api.localIsoDate(date), {
+        happy: 0,
+        sad: 0,
+        apathetic: 0,
+        anxious: 0,
+        angry: 0,
+        fatigued: 0
+      });
+    }
+
+    for (const entry of this.moodEntries) {
+      const date = this.api.localIsoDate(new Date(entry.recordedAt));
+      const counts = totals.get(date);
+      if (counts) counts[entry.mood]++;
+    }
+
+    const maximum = Math.max(1, ...[...totals.values()].map(counts =>
+      Object.values(counts).reduce((sum, count) => sum + count, 0)
+    ));
+
+    return [...totals.entries()].map(([date, counts]) => {
+      const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
+      return {
+        date,
+        label: this.moodDateLabel(date),
+        day: String(new Date(`${date}T12:00:00`).getDate()),
+        total,
+        segments: this.moodOptions.map(option => ({
+          mood: option.mood,
+          count: counts[option.mood],
+          height: counts[option.mood] / maximum * 100
+        }))
+      };
+    });
+  }
+
+  private moodDateLabel(date: string): string {
+    return new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long' })
+      .format(new Date(`${date}T12:00:00`));
+  }
+
+  moodTimeLabel(recordedAt: string): string {
+    return new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      .format(new Date(recordedAt));
+  }
+
+  moodEmoji(mood: MoodType): string {
+    return this.moodOptions.find(option => option.mood === mood)?.emoji ?? '';
+  }
+
+  moodLabel(mood: MoodType): string {
+    return this.moodOptions.find(option => option.mood === mood)?.label ?? '';
+  }
+
+  editMoodEntry(entry: MoodEntry) {
+    this.editingMoodEntryId = entry.id;
+    this.editingMoodValue = entry.mood;
+    this.moodActionError = '';
+  }
+
+  cancelMoodEdit() {
+    this.editingMoodEntryId = null;
+  }
+
+  saveMoodEdit() {
+    const id = this.editingMoodEntryId;
+    if (id === null || this.moodSaving) return;
+
+    this.moodSaving = true;
+    this.moodActionError = '';
+    this.api.updateMoodEntry(id, this.editingMoodValue).subscribe({
+      next: updated => {
+        this.moodEntries = this.moodEntries.map(entry => entry.id === id ? updated : entry);
+        this.dayMood = this.latestMoodForDate(this.agendaDate);
+        this.editingMoodEntryId = null;
+        this.moodSaving = false;
+        this.cdr.detectChanges();
+      },
+      error: error => {
+        console.error('Erro ao editar registro de sentimento:', error);
+        this.moodActionError = 'Não foi possível editar esse registro. Tente novamente.';
+        this.moodSaving = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   @HostListener('window:planner-events-changed')
@@ -824,6 +1097,7 @@ export class Today {
     this.buildHabitMonth();
     this.loadScreenPreferences();
     this.loadDayMood(this.agendaDate);
+    this.loadMoodHistory();
     this.load();
     this.loadRecurringMagnets();
     this.startMedicationAlarmWatcher();
@@ -1009,11 +1283,6 @@ export class Today {
         behavior: 'auto'
       });
     }, 50);
-  }
-
-  private habitTodayHighlightLeft(dayIndex: number) {
-    // Mantém o destaque exatamente alinhado à coluna do dia atual.
-    return 4 + dayIndex * (24 + 5) - 2;
   }
 
   habitCompleted(habitId: number, date: string) {
@@ -1455,9 +1724,9 @@ export class Today {
   }
 
   urgencyLabel(urgency: Urgency) {
-    if (urgency === 'attention') return 'Precisa de atenção';
-    if (urgency === 'no-delay') return 'Não pode adiar';
-    return 'De boa';
+    if (urgency === 'attention') return 'Importante';
+    if (urgency === 'no-delay') return 'Essencial, não pode faltar';
+    return 'Flexível';
   }
 
   private isUnscheduledEvent(id: number) {

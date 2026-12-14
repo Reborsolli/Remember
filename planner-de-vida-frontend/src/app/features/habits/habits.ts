@@ -245,11 +245,6 @@ export class Habits {
     });
   }
 
-  private habitTodayHighlightLeft(dayIndex: number) {
-    // O tracker usa células de 32px e gap de 9px.
-    return 4 + dayIndex * (32 + 9) - 2;
-  }
-
   habitColor(index: number) {
     const colors = ['#d8a7d8', '#a7a7dc', '#d6b63f', '#58b96f', '#e58c68', '#7e72c9', '#d28bb0', '#a889cf'];
     return colors[index % colors.length];

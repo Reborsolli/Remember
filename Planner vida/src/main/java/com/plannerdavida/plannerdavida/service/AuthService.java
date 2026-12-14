@@ -31,7 +31,7 @@ public class AuthService {
         this.verification = verification;
     }
 
-    public LoginAttempt login(String email, String password) {
+    public LoginAttempt login(String email, String password, boolean rememberMe) {
         UserService.AuthenticationResult result = users.authenticate(email, password);
 
         if (result != UserService.AuthenticationResult.SUCCESS) {
@@ -43,7 +43,7 @@ public class AuthService {
             return requestVerification(user);
         }
 
-        return success(user);
+        return success(user, rememberMe);
     }
 
     public LoginAttempt register(String name, String email, String password) {
@@ -55,7 +55,7 @@ public class AuthService {
         }
     }
 
-    public LoginAttempt loginWithGoogle(String credential) {
+    public LoginAttempt loginWithGoogle(String credential, boolean rememberMe) {
         if (googleClientId == null || googleClientId.isBlank()) {
             return new LoginAttempt("GOOGLE_NOT_CONFIGURED", null, null);
         }
@@ -101,19 +101,19 @@ public class AuthService {
                 return requestVerification(user);
             }
 
-            return success(user);
+            return success(user, rememberMe);
         } catch (Exception ex) {
             log.error("Falha no login com Google", ex);
             return new LoginAttempt("INVALID_GOOGLE_TOKEN", null, null);
         }
     }
 
-    public LoginAttempt verifyEmail(String token, String code) {
+    public LoginAttempt verifyEmail(String token, String code, boolean rememberMe) {
         EmailVerificationService.VerificationResult result = verification.verify(token, code);
         if (!"SUCCESS".equals(result.status()) || result.user() == null) {
             return new LoginAttempt(result.status(), null, null);
         }
-        return success(result.user());
+        return success(result.user(), rememberMe);
     }
 
     public LoginAttempt resendVerification(String token) {
@@ -143,12 +143,12 @@ public class AuthService {
         );
     }
 
-    private LoginAttempt success(User user) {
+    private LoginAttempt success(User user, boolean rememberMe) {
         if (user == null) {
             return new LoginAttempt("USER_NOT_FOUND", null, null);
         }
 
-        String token = sessions.create(user);
+        String token = sessions.create(user, rememberMe);
         return new LoginAttempt(
                 UserService.AuthenticationResult.SUCCESS.name(),
                 new LoginResult(token, user.getId(), user.getName(), user.getEmail()),
