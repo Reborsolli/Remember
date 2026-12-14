@@ -1207,3 +1207,33 @@ html.dark-mode .weekly-page .recurring-magnet strong,
 html.dark-mode .weekly-page .board-tool b {
   color: #edf3f0 !important;
 }
+
+:host-context(.home-weekly-planner) .weekly-heading {
+  min-height: 0 !important;
+  padding: 0 8px 10px !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  margin-bottom: 12px !important;
+}
+
+:host-context(.home-weekly-planner) .weekly-heading > div:first-child {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+:host-context(.home-weekly-planner) .weekly-heading p {
+  max-width: min(100%, 760px) !important;
+  white-space: normal !important;
+}
+
+:host-context(.home-weekly-planner) .week-actions {
+  position: static !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: min(100%, 430px) !important;
+  margin: 0 auto !important;
+  justify-content: center !important;
+}

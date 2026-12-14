@@ -20,7 +20,7 @@ export class Login implements AfterViewInit {
   googleButton?: ElementRef<HTMLDivElement>;
 
   loading = false;
-  googleLoading = false;
+  googleLoading = true;
   googleReady = false;
   googleError = '';
   private googleClientId = '';
@@ -89,6 +89,7 @@ export class Login implements AfterViewInit {
       next: config => {
         this.googleClientId = config.clientId || '';
         if (!this.googleClientId) {
+          this.googleLoading = false;
           this.googleReady = false;
           this.googleError = 'O login com Google não está configurado neste servidor.';
           this.cdr.detectChanges();
@@ -99,6 +100,7 @@ export class Login implements AfterViewInit {
       },
       error: error => {
         console.error('[GOOGLE CONFIG]', error);
+        this.googleLoading = false;
         this.googleReady = false;
         this.googleError = 'Não foi possível carregar a configuração do Google. Você ainda pode tentar novamente pelo botão.';
         this.cdr.detectChanges();
@@ -173,10 +175,11 @@ export class Login implements AfterViewInit {
   }
 
   private handleGoogleCredential(credential: string) {
-    if (!credential || this.loading) return;
+    if (!credential || this.loading || this.googleLoading) return;
 
     this.googleLoading = true;
     this.googleError = '';
+    this.cdr.detectChanges();
 
     this.api.googleLogin(credential).pipe(
       timeout(60000),

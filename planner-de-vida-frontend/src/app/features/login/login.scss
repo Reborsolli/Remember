@@ -574,6 +574,11 @@ input::placeholder { color: #a0b0b3; }
   display: grid;
 }
 
+.google-button-wrap.google-pending {
+  opacity: .65;
+  pointer-events: none;
+}
+
 .google-button-wrap > div {
   max-width: 100%;
 }
@@ -618,8 +623,11 @@ input::placeholder { color: #a0b0b3; }
 }
 
 .google-loading {
+  display: block;
+  margin-top: 8px;
   color: #718589;
   font-size: 11px;
+  text-align: center;
 }
 
 .google-error {

@@ -56,7 +56,8 @@
         <div
           class="google-button-wrap"
           #googleButton
-          [class.google-rendered]="googleReady">
+          [class.google-rendered]="googleReady"
+          [class.google-pending]="googleReady && googleLoading">
         </div>
 
         @if (!googleReady) {
@@ -66,8 +67,11 @@
             (click)="connectGoogle()"
             [disabled]="googleLoading">
             <span class="google-g-mark">G</span>
-            <span>{{ googleLoading ? 'Conectando ao Google...' : 'Continuar com Google' }}</span>
+            <span>{{ googleLoading ? 'Preparando login do Google...' : googleError ? 'Tentar novamente' : 'Continuar com Google' }}</span>
           </button>
+        }
+        @if (googleReady && googleLoading) {
+          <small class="google-loading" role="status">Entrando com o Google...</small>
         }
         @if (googleError) {
           <small class="google-error" role="status">{{ googleError }}</small>
