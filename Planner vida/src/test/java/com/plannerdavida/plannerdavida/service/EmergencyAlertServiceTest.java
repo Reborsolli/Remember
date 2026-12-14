@@ -31,7 +31,7 @@ class EmergencyAlertServiceTest {
     private final WhatsAppCloudApiService whatsapp = mock(WhatsAppCloudApiService.class);
 
     @Test
-    void doesNotScanOrSendWhenWhatsAppIsNotConfigured() {
+    void doesNotScanOrSendWhenWhatsAppIsNotConfigured() throws Exception {
         when(whatsapp.isConfigured()).thenReturn(false);
         EmergencyAlertService service = createService("2026-03-05T08:31:00Z");
 
@@ -86,6 +86,33 @@ class EmergencyAlertServiceTest {
         when(logs.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         createService("2026-03-05T08:31:00Z").scanScheduledAlerts();
+
+        verify(whatsapp).sendGenericTemplate(
+                "+5511999999999",
+                "Há um compromisso importante se aproximando."
+        );
+    }
+
+    @Test
+    void sendsReminderForAnUrgentEventTomorrowWhenItsReminderWindowStartsToday() throws Exception {
+        when(whatsapp.isConfigured()).thenReturn(true);
+        EmergencyContactSettings contact = enabledContact();
+        when(contacts.findByEnabledTrueAndConsentTrue()).thenReturn(List.of(contact));
+        when(medications.findByUserIdAndActiveTrueOrderByTimeAsc(9L)).thenReturn(List.of());
+        when(events.findByUserIdAndEventDateAndUrgency(9L, LocalDate.of(2026, 3, 5), "no-delay"))
+                .thenReturn(List.of());
+        contact.setUrgentReminderMinutes(1440);
+
+        PlannerEvent event = mock(PlannerEvent.class);
+        when(event.getId()).thenReturn(23L);
+        when(event.getStartTime()).thenReturn(LocalTime.of(23, 31));
+        when(events.findByUserIdAndEventDateAndUrgency(9L, LocalDate.of(2026, 3, 6), "no-delay"))
+                .thenReturn(List.of(event));
+        when(logs.existsByUserIdAndAlertKey(9L, "event-reminder:23:2026-03-06:23:31"))
+                .thenReturn(false);
+        when(logs.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        createService("2026-03-05T23:31:00Z").scanScheduledAlerts();
 
         verify(whatsapp).sendGenericTemplate(
                 "+5511999999999",

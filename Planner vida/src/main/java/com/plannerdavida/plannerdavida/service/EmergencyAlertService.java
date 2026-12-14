@@ -113,22 +113,25 @@ public class EmergencyAlertService {
 
     private void checkUrgentEvents(EmergencyContactSettings contact, LocalDateTime now) {
         LocalDate today = now.toLocalDate();
-        for (PlannerEvent event : events.findByUserIdAndEventDateAndUrgency(
-                contact.getUserId(), today, "no-delay"
-        )) {
-            if (event.isCompleted() || event.getStartTime() == null) continue;
+        for (int dayOffset = 0; dayOffset <= 1; dayOffset++) {
+            LocalDate eventDate = today.plusDays(dayOffset);
+            for (PlannerEvent event : events.findByUserIdAndEventDateAndUrgency(
+                    contact.getUserId(), eventDate, "no-delay"
+            )) {
+                if (event.isCompleted() || event.getStartTime() == null) continue;
 
-            LocalDateTime startsAt = today.atTime(event.getStartTime());
-            LocalDateTime reminderAt = startsAt.minusMinutes(contact.getUrgentReminderMinutes());
-            if (!now.isBefore(reminderAt)
-                    && now.isBefore(reminderAt.plusMinutes(2))
-                    && now.isBefore(startsAt)) {
-                sendOnce(
-                        contact,
-                        "event-reminder:" + event.getId() + ":" + today + ":" + event.getStartTime(),
-                        EVENT_REMINDER_ALERT,
-                        "urgent event reminder"
-                );
+                LocalDateTime startsAt = eventDate.atTime(event.getStartTime());
+                LocalDateTime reminderAt = startsAt.minusMinutes(contact.getUrgentReminderMinutes());
+                if (!now.isBefore(reminderAt)
+                        && now.isBefore(reminderAt.plusMinutes(2))
+                        && now.isBefore(startsAt)) {
+                    sendOnce(
+                            contact,
+                            "event-reminder:" + event.getId() + ":" + eventDate + ":" + event.getStartTime(),
+                            EVENT_REMINDER_ALERT,
+                            "urgent event reminder"
+                    );
+                }
             }
         }
     }
