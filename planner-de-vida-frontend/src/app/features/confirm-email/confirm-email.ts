@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { finalize, timeout } from 'rxjs/operators';
 import { ApiService } from '../../core/api.service';
 import { AuthStorage } from '../../core/auth-storage';
+import { EmailVerificationStorage } from '../../core/email-verification-storage';
 
 @Component({
   selector: 'app-confirm-email',
@@ -174,21 +175,16 @@ import { AuthStorage } from '../../core/auth-storage';
 export class ConfirmEmail {
   private api = inject(ApiService);
   private authStorage = inject(AuthStorage);
+  private emailVerificationStorage = inject(EmailVerificationStorage);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
 
-  token = typeof window !== 'undefined'
-    ? window.sessionStorage.getItem('remember-verification-token') || ''
-    : '';
-
-  email = typeof window !== 'undefined'
-    ? window.sessionStorage.getItem('remember-verification-email') || ''
-    : '';
+  private challenge = this.emailVerificationStorage.get();
+  token = this.challenge?.token || '';
+  email = this.challenge?.email || '';
 
   code = '';
-  private rememberMe = typeof window === 'undefined'
-    ? true
-    : window.sessionStorage.getItem('remember-verification-remember') !== 'false';
+  private rememberMe = this.challenge?.rememberMe ?? true;
   loading = false;
   resendLoading = false;
   error = '';
@@ -225,9 +221,7 @@ export class ConfirmEmail {
         }
 
         this.authStorage.saveSession(result.token, result.user, this.rememberMe);
-        window.sessionStorage.removeItem('remember-verification-token');
-        window.sessionStorage.removeItem('remember-verification-email');
-        window.sessionStorage.removeItem('remember-verification-remember');
+        this.emailVerificationStorage.clear();
 
         this.router.navigateByUrl('/today');
       },
@@ -259,12 +253,11 @@ export class ConfirmEmail {
       next: result => {
         if (result.verificationToken) {
           this.token = result.verificationToken;
-          window.sessionStorage.setItem('remember-verification-token', this.token);
         }
         if (result.email) {
           this.email = result.email;
-          window.sessionStorage.setItem('remember-verification-email', this.email);
         }
+        this.emailVerificationStorage.save(this.token, this.email, this.rememberMe);
         this.message = 'Novo código enviado. Confira seu e-mail.';
       },
       error: error => {
@@ -284,11 +277,7 @@ export class ConfirmEmail {
   }
 
   backToLogin() {
-    if (typeof window !== 'undefined') {
-      window.sessionStorage.removeItem('remember-verification-token');
-      window.sessionStorage.removeItem('remember-verification-email');
-      window.sessionStorage.removeItem('remember-verification-remember');
-    }
+    this.emailVerificationStorage.clear();
     this.router.navigateByUrl('/login');
   }
 }

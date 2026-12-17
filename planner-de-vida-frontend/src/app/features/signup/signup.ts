@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthStorage } from '../../core/auth-storage';
+import { EmailVerificationStorage } from '../../core/email-verification-storage';
 import { GoogleIdentityService } from '../../core/google-identity.service';
 import { finalize, timeout } from 'rxjs/operators';
 
@@ -17,6 +18,7 @@ export class Signup implements AfterViewInit {
   private router = inject(Router);
   private api = inject(ApiService);
   private authStorage = inject(AuthStorage);
+  private emailVerificationStorage = inject(EmailVerificationStorage);
   private googleIdentity = inject(GoogleIdentityService);
   private cdr = inject(ChangeDetectorRef);
 
@@ -27,6 +29,10 @@ export class Signup implements AfterViewInit {
   googleAvailable = false;
 
   ngAfterViewInit() {
+    if (this.emailVerificationStorage.get()) {
+      this.router.navigateByUrl('/confirm-email');
+      return;
+    }
     this.setupGoogle();
   }
 
@@ -190,11 +196,7 @@ export class Signup implements AfterViewInit {
   }
 
   private startEmailVerification(token: string, email: string) {
-    if (typeof window !== 'undefined') {
-      window.sessionStorage.setItem('remember-verification-token', token);
-      window.sessionStorage.setItem('remember-verification-email', email);
-      window.sessionStorage.setItem('remember-verification-remember', 'true');
-    }
+    this.emailVerificationStorage.save(token, email, true);
     this.router.navigateByUrl('/confirm-email');
   }
 
