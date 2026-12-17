@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthStorage } from '../../core/auth-storage';
+import { GoogleIdentityService } from '../../core/google-identity.service';
 import { finalize, timeout } from 'rxjs/operators';
 
 @Component({
@@ -16,6 +17,7 @@ export class Login implements AfterViewInit {
   private router = inject(Router);
   private api = inject(ApiService);
   private authStorage = inject(AuthStorage);
+  private googleIdentity = inject(GoogleIdentityService);
   private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('googleButton', { static: false })
@@ -144,19 +146,35 @@ export class Login implements AfterViewInit {
   private waitForGoogle(clientId: string, attempt: number) {
     const googleApi = (window as any).google;
     if (googleApi?.accounts?.id && this.googleButton?.nativeElement) {
-      googleApi.accounts.id.initialize({
-        client_id: clientId,
-        callback: (response: { credential: string }) => this.handleGoogleCredential(response.credential),
-        ux_mode: 'popup'
-      });
+      const initialization = this.googleIdentity.initialize(
+        clientId,
+        credential => this.handleGoogleCredential(credential)
+      );
+      if (initialization === 'client-mismatch') {
+        this.googleLoading = false;
+        this.googleError = 'A configuração do Google mudou. Atualize a página e tente novamente.';
+        this.cdr.detectChanges();
+        return;
+      }
+      if (initialization !== 'ready') {
+        if (attempt < 100) {
+          window.setTimeout(() => this.waitForGoogle(clientId, attempt + 1), 50);
+          return;
+        }
+        this.googleLoading = false;
+        this.googleError = 'O serviço de login do Google não carregou. Verifique sua conexão e tente novamente.';
+        this.cdr.detectChanges();
+        return;
+      }
 
       this.googleButton.nativeElement.innerHTML = '';
       googleApi.accounts.id.renderButton(this.googleButton.nativeElement, {
         type: 'standard',
-        theme: 'outline',
+        theme: 'filled_blue',
         size: 'large',
         text: 'continue_with',
-        shape: 'rectangular',
+        shape: 'pill',
+        logo_alignment: 'left',
         width: Math.min(400, this.googleButton.nativeElement.clientWidth || 400),
         locale: 'pt-BR'
       });
@@ -210,10 +228,13 @@ export class Login implements AfterViewInit {
       },
       error: error => {
         console.error('[GOOGLE LOGIN]', error);
+        const code = error?.error?.message;
         this.showPopup(
-          error?.error?.message === 'GOOGLE_NOT_CONFIGURED'
+          code === 'GOOGLE_NOT_CONFIGURED'
             ? 'O login com Google ainda não foi configurado no servidor.'
-            : 'Não foi possível entrar com o Google.',
+            : code === 'EMAIL_SEND_FAILED'
+              ? 'Não foi possível enviar o código de confirmação. Verifique as configurações de e-mail do servidor.'
+              : 'Não foi possível entrar com o Google.',
           'connection'
         );
       }

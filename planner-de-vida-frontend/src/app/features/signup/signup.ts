@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthStorage } from '../../core/auth-storage';
+import { GoogleIdentityService } from '../../core/google-identity.service';
 import { finalize, timeout } from 'rxjs/operators';
 
 @Component({
@@ -16,6 +17,7 @@ export class Signup implements AfterViewInit {
   private router = inject(Router);
   private api = inject(ApiService);
   private authStorage = inject(AuthStorage);
+  private googleIdentity = inject(GoogleIdentityService);
   private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('googleButton', { static: false })
@@ -90,6 +92,8 @@ export class Signup implements AfterViewInit {
         const code = error?.error?.message;
         this.error = code === 'EMAIL_ALREADY_EXISTS'
           ? 'Já existe uma conta com esse e-mail.'
+          : code === 'EMAIL_SEND_FAILED'
+            ? 'Sua conta foi criada, mas não foi possível enviar o código de confirmação. Verifique as configurações de e-mail do servidor.'
           : 'Não foi possível criar sua conta. Tente novamente.';
       }
     });
@@ -111,19 +115,30 @@ export class Signup implements AfterViewInit {
   private waitForGoogle(clientId: string, attempt: number) {
     const googleApi = (window as any).google;
     if (googleApi?.accounts?.id && this.googleButton?.nativeElement) {
-      googleApi.accounts.id.initialize({
-        client_id: clientId,
-        callback: (response: { credential: string }) => this.handleGoogleCredential(response.credential),
-        ux_mode: 'popup'
-      });
+      const initialization = this.googleIdentity.initialize(
+        clientId,
+        credential => this.handleGoogleCredential(credential)
+      );
+      if (initialization === 'client-mismatch') {
+        this.googleAvailable = false;
+        this.cdr.detectChanges();
+        return;
+      }
+      if (initialization !== 'ready') {
+        if (attempt < 100) {
+          window.setTimeout(() => this.waitForGoogle(clientId, attempt + 1), 50);
+        }
+        return;
+      }
 
       this.googleButton.nativeElement.innerHTML = '';
       googleApi.accounts.id.renderButton(this.googleButton.nativeElement, {
         type: 'standard',
-        theme: 'outline',
+        theme: 'filled_blue',
         size: 'large',
         text: 'signup_with',
-        shape: 'rectangular',
+        shape: 'pill',
+        logo_alignment: 'left',
         width: Math.min(400, this.googleButton.nativeElement.clientWidth || 400),
         locale: 'pt-BR'
       });
@@ -164,9 +179,12 @@ export class Signup implements AfterViewInit {
         this.router.navigateByUrl('/today');
       },
       error: error => {
-        this.error = error?.error?.message === 'GOOGLE_NOT_CONFIGURED'
+        const code = error?.error?.message;
+        this.error = code === 'GOOGLE_NOT_CONFIGURED'
           ? 'O login com Google ainda não foi configurado no servidor.'
-          : 'Não foi possível entrar com o Google.';
+          : code === 'EMAIL_SEND_FAILED'
+            ? 'Não foi possível enviar o código de confirmação. Verifique as configurações de e-mail do servidor.'
+            : 'Não foi possível entrar com o Google.';
       }
     });
   }
