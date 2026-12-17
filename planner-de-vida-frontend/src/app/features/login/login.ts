@@ -170,10 +170,11 @@ export class Login implements AfterViewInit {
       this.googleButton.nativeElement.innerHTML = '';
       googleApi.accounts.id.renderButton(this.googleButton.nativeElement, {
         type: 'standard',
-        theme: 'outline',
+        theme: 'filled_blue',
         size: 'large',
         text: 'continue_with',
-        shape: 'rectangular',
+        shape: 'pill',
+        logo_alignment: 'left',
         width: Math.min(400, this.googleButton.nativeElement.clientWidth || 400),
         locale: 'pt-BR'
       });
