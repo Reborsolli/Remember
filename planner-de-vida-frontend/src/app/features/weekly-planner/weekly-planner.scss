@@ -1316,3 +1316,22 @@ html.dark-mode .weekly-page .board-tool b {
   margin: 0 auto !important;
   justify-content: center !important;
 }
+
+@media (max-width: 600px) {
+  .week-board {
+    display: flex !important;
+    grid-template-columns: none !important;
+    gap: 8px !important;
+    padding: 0 0 8px !important;
+    scroll-snap-type: x mandatory;
+  }
+
+  .day-column {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    scroll-snap-align: start;
+  }
+}
