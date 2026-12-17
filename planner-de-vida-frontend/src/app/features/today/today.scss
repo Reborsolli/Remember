@@ -4573,6 +4573,54 @@
   transform: translateY(-1px);
 }
 
+:host-context(.dark-mode) .daily-recurring-box {
+  background: #202925 !important;
+  border-color: #3d4943 !important;
+  color: #eaf1ed !important;
+}
+
+:host-context(.dark-mode) .daily-recurring-box .recurring-head .kicker {
+  color: #81c7a2 !important;
+}
+
+:host-context(.dark-mode) .daily-recurring-box .recurring-head h2 {
+  color: #eef5f1 !important;
+}
+
+:host-context(.dark-mode) .daily-recurring-box .recurring-head p {
+  color: #b9c5bf !important;
+}
+
+:host-context(.dark-mode) .daily-recurring-box .recurring-magnet,
+:host-context(.dark-mode) .daily-recurring-box .recurring-magnet:nth-child(even) {
+  background: #2f3733 !important;
+  border-color: #3d4943 !important;
+  color: #eaf1ed !important;
+  box-shadow: none !important;
+}
+
+:host-context(.dark-mode) .daily-recurring-box .recurring-magnet strong {
+  color: #eef5f1 !important;
+}
+
+:host-context(.dark-mode) .daily-recurring-box .recurring-magnet small {
+  color: #b9c5bf !important;
+}
+
+:host-context(.dark-mode) .daily-recurring-box .recurring-magnet > span:last-child {
+  color: #72c49f !important;
+}
+
+:host-context(.dark-mode) .daily-recurring-box .add-recurring-button {
+  background: #4c9a77 !important;
+  border-color: #4c9a77 !important;
+  color: #fff !important;
+}
+
+:host-context(.dark-mode) .daily-recurring-box .add-recurring-button:hover {
+  background: #5aa985 !important;
+  border-color: #5aa985 !important;
+}
 
 /* Centralizar o bloco da data na agenda */
 .agenda-header {
