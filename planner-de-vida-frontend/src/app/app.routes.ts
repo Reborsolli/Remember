@@ -12,6 +12,7 @@ export const routes: Routes = [
   { path: 'habits', canActivate: [authGuard], loadComponent: () => import('./features/habits/habits').then(m => m.Habits) },
   { path: 'notes', canActivate: [authGuard], loadComponent: () => import('./features/notes/notes').then(m => m.Notes) },
   { path: 'medications', canActivate: [authGuard], loadComponent: () => import('./features/medications/medications').then(m => m.Medications) },
+  { path: 'weekly-summary', canActivate: [authGuard], loadComponent: () => import('./features/weekly-summary/weekly-summary').then(m => m.WeeklySummary) },
   { path: 'metric', canActivate: [authGuard], loadComponent: () => import('./features/metric/metric').then(m => m.Metric) },
   { path: '**', redirectTo: 'login' }
 ];

@@ -183,6 +183,12 @@ export class App {
         { label: 'Hábitos', icon: 'check_circle', route: '/habits' },
         { label: 'Medicamentos', icon: 'medication', route: '/medications' }
       ]
+    },
+    {
+      title: 'ACOMPANHAR',
+      items: [
+        { label: 'Resumo semanal', icon: 'summarize', route: '/weekly-summary' }
+      ]
     }
   ];
 }
