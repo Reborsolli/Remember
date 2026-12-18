@@ -13,7 +13,10 @@
 }
 
 @if (loading) {
-  <div class="loading">Carregando seu dia...</div>
+  <div class="loading loading-status" role="status" aria-live="polite" aria-busy="true">
+    <span class="loading-spinner" aria-hidden="true"></span>
+    <span>Carregando seu dia...</span>
+  </div>
 }
 
 @if (!loading && error) {
