@@ -6,6 +6,7 @@
       <p>Organize suas doses e escolha como quer ser lembrada.</p>
     </div>
     <div class="medications-hero-actions">
+      <a class="report-action" href="#medication-report"><mat-icon>summarize</mat-icon><span>Relatório de doses</span></a>
       <button type="button" class="emergency-contact-action" (click)="openEmergencyContactSettings()">
         <mat-icon>contact_emergency</mat-icon><span>Contato de emergência</span>
       </button>
@@ -49,6 +50,83 @@
           </div>
         }
       </div>
+    }
+  </section>
+
+  <section class="medication-report medication-report-print-area" id="medication-report" aria-labelledby="medication-report-title">
+    <header class="report-header">
+      <div>
+        <span class="kicker">ACOMPANHAMENTO</span>
+        <h2 id="medication-report-title">Relatório de medicamentos</h2>
+        <p>Veja as doses marcadas e as que ficaram sem registro no período.</p>
+      </div>
+      <button
+        type="button"
+        class="report-print medication-report-no-print"
+        [disabled]="!hasCurrentMedicationReport || reportLoading"
+        (click)="printMedicationReport()">
+        <mat-icon>print</mat-icon><span>Imprimir / Salvar em PDF</span>
+      </button>
+    </header>
+
+    <form class="report-filters medication-report-no-print" (ngSubmit)="loadMedicationReport()">
+      <label>
+        <span>De</span>
+        <input type="date" name="reportFrom" [(ngModel)]="reportFrom" [max]="reportMaxDate" required>
+      </label>
+      <label>
+        <span>Até</span>
+        <input type="date" name="reportTo" [(ngModel)]="reportTo" [max]="reportMaxDate" required>
+      </label>
+      <button type="submit" class="report-generate" [disabled]="reportLoading">
+        {{ reportLoading ? 'Gerando…' : 'Gerar relatório' }}
+      </button>
+    </form>
+
+    <p class="report-note">
+      “Sem registro” significa que a dose não foi marcada no Planner; não confirma que ela não foi tomada.
+      O relatório considera medicamentos ativos, respeita as datas de início e término cadastradas e mostra no máximo uma marcação por medicamento ao dia.
+    </p>
+
+    @if (reportError) {
+      <div class="report-error" role="alert">{{ reportError }}</div>
+    }
+
+    @if (reportLoading) {
+      <p class="report-status" role="status">Carregando o relatório…</p>
+    } @else if (report && hasCurrentMedicationReport) {
+      <div class="report-summary" aria-label="Resumo das marcações">
+        <div><strong>{{ reportTakenCount }}</strong><span>Marcadas como tomadas</span></div>
+        <div><strong>{{ reportUnrecordedCount }}</strong><span>Sem registro</span></div>
+      </div>
+
+      @if (report.entries.length > 0) {
+        <div class="report-list" role="table" aria-label="Marcações de medicamentos por dia">
+          <div class="report-row report-row-head" role="row">
+            <span role="columnheader">Data</span>
+            <span role="columnheader">Horário</span>
+            <span role="columnheader">Medicamento</span>
+            <span role="columnheader">Registro</span>
+          </div>
+          @for (entry of report.entries; track entry.date + '-' + entry.medicationId) {
+            <div class="report-row" role="row">
+              <time [attr.datetime]="entry.date" role="cell">{{ formatReportDate(entry.date) }}</time>
+              <span role="cell">{{ formatTime(entry.time) }}</span>
+              <span class="report-medication" role="cell">
+                <strong>{{ entry.name }}</strong>
+                <small>{{ entry.dosage || 'Dosagem não informada' }} · {{ entry.quantity || 'Dose não informada' }}</small>
+              </span>
+              <span class="report-mark" [class.taken]="entry.taken" [class.unrecorded]="!entry.taken" role="cell">
+                {{ entry.taken ? 'Marcado como tomado' : 'Sem registro' }}
+              </span>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="report-status">Não há doses programadas para esse período.</p>
+      }
+    } @else if (report) {
+      <p class="report-status" role="status">As datas foram alteradas. Gere novamente para atualizar o relatório.</p>
     }
   </section>
 
