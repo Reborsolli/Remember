@@ -4,9 +4,19 @@
     <div class="medication-alarm-copy">
       <strong>Hora do medicamento</strong>
       <span>{{ medicationAlarmMessage }}</span>
+      @if (medicationActionError) {
+        <small class="medication-action-error" role="alert">{{ medicationActionError }}</small>
+      }
     </div>
     <div class="medication-alarm-actions">
-      <button type="button" class="medication-alarm-take" (click)="takeMedicationFromAlarm()">Marcar como tomado</button>
+      <button
+        type="button"
+        class="medication-alarm-take"
+        [disabled]="isMedicationSaving(medicationAlarmMedicationId)"
+        [attr.aria-busy]="isMedicationSaving(medicationAlarmMedicationId)"
+        (click)="takeMedicationFromAlarm()">
+        {{ isMedicationSaving(medicationAlarmMedicationId) ? 'Salvando…' : 'Marcar como tomado' }}
+      </button>
       <button type="button" class="medication-alarm-close" (click)="dismissMedicationAlarm()" aria-label="Fechar">×</button>
     </div>
   </div>
@@ -22,6 +32,10 @@
 
 @if (!loading && refreshError) {
   <div class="error" role="status">{{ refreshError }}</div>
+}
+
+@if (!loading && medicationActionError && !medicationAlarmVisible) {
+  <p class="medication-action-error" role="alert">{{ medicationActionError }}</p>
 }
 
 @if (!loading && !error && data) {
@@ -329,11 +343,16 @@
         <div class="panel-title"><h2>💊 Medicamentos</h2><a>Ver todos</a></div>
         @if (data.medications.length > 0) {
           @for (m of data.medications; track m.id) {
-            <button class="med-row" (click)="toggleMedication(m)">
+            <button
+              type="button"
+              class="med-row"
+              [disabled]="isMedicationSaving(m.id)"
+              [attr.aria-busy]="isMedicationSaving(m.id)"
+              (click)="toggleMedication(m)">
               <strong>{{ formatTime(m.time) }}</strong>
               <span>{{ m.name }}</span>
               <span class="check" [class.taken]="m.taken">{{ m.taken ? '✓' : '□' }}</span>
-              <small>{{ m.taken ? 'Tomei' : 'Tomar' }}</small>
+              <small>{{ isMedicationSaving(m.id) ? 'Salvando…' : (m.taken ? 'Tomei' : 'Tomar') }}</small>
             </button>
           }
         } @else {

@@ -30,6 +30,20 @@ export interface HabitDay extends Habit { completed:boolean; }
 export interface HabitCompletion { id:number; habit:Habit; completionDate:string; }
 export interface Medication { id:number; name:string; time:string; dosage?:string; quantity?:string; frequency?:string; startDate?:string; endDate?:string; notes?:string; notificationType?:'browser'|'whatsapp'|'call'|'whatsapp-call'; active:boolean; }
 export interface MedicationDay extends Medication { taken:boolean; }
+export interface MedicationReportEntry {
+  medicationId: number;
+  name: string;
+  dosage: string | null;
+  quantity: string | null;
+  time: string;
+  date: string;
+  taken: boolean;
+}
+export interface MedicationReport {
+  from: string;
+  to: string;
+  entries: MedicationReportEntry[];
+}
 export interface EmergencyContactSettings {
   contactName: string;
   phoneE164: string;
@@ -252,6 +266,9 @@ export class ApiService {
       timeout(10000),
       map(items => (items ?? []).map(item => item.medication?.id).filter((id): id is number => Number.isFinite(id)))
     );
+  }
+  medicationReport(from: string, to: string): Observable<MedicationReport> {
+    return this.http.get<MedicationReport>(`${this.base}/medications/report`, { params: { from, to } }).pipe(timeout(15000));
   }
   toggleMedication(id:number,date=this.isoToday()){return this.http.post(`${this.base}/medications/${id}/taken`,null,{params:{date}});}
 

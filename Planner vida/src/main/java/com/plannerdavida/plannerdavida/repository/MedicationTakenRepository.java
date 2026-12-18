@@ -12,4 +12,9 @@ public interface MedicationTakenRepository extends JpaRepository<MedicationTaken
             Long userId
     );
 List<MedicationTaken> findByMedicationUserIdAndTakenDate(Long userId, LocalDate date);
+    List<MedicationTaken> findByMedicationUserIdAndTakenDateBetween(
+            Long userId,
+            LocalDate from,
+            LocalDate to
+    );
 }

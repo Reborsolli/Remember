@@ -170,6 +170,8 @@ export class Today {
   medicationAlarmVisible = false;
   medicationAlarmMessage = '';
   medicationAlarmMedicationId: number | null = null;
+  readonly savingMedicationIds = new Set<number>();
+  medicationActionError = '';
   private medicationAlarmTimer: number | null = null;
   private medicationAlarmKey = '';
   private lastMedicationAlarmRefresh = 0;
@@ -1199,17 +1201,31 @@ export class Today {
     this.cdr.detectChanges();
   }
 
+  isMedicationSaving(id: number | null): boolean {
+    return id !== null && this.savingMedicationIds.has(id);
+  }
+
   takeMedicationFromAlarm() {
     const id = this.medicationAlarmMedicationId;
     if (!id) return;
+    this.updateMedicationTaken(id);
+  }
+
+  private updateMedicationTaken(id: number) {
+    if (this.savingMedicationIds.has(id)) return;
+
+    this.savingMedicationIds.add(id);
+    this.medicationActionError = '';
     this.api.toggleMedication(id, this.api.isoToday()).subscribe({
       next: () => {
-        this.dismissMedicationAlarm();
+        this.savingMedicationIds.delete(id);
+        if (this.medicationAlarmMedicationId === id) this.dismissMedicationAlarm();
         this.load();
       },
       error: error => {
-        console.error('Erro ao marcar medicamento pelo alarme:', error);
-        this.error = 'Não foi possível marcar o medicamento como tomado.';
+        this.savingMedicationIds.delete(id);
+        console.error('Erro ao atualizar o registro do medicamento:', error);
+        this.medicationActionError = 'Não foi possível atualizar o registro. Tente novamente.';
         this.cdr.detectChanges();
       }
     });
@@ -1704,7 +1720,7 @@ export class Today {
   }
 
   toggleMedication(m: MedicationDay) {
-    this.api.toggleMedication(m.id).subscribe(() => this.load());
+    this.updateMedicationTaken(m.id);
   }
 
   saveQuickNote(content: string) {

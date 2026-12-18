@@ -220,6 +220,48 @@ html.dark-mode a {
   color: #a9dfc1;
 }
 
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body.medication-report-printing .sidebar,
+  body.medication-report-printing .topbar,
+  body.medication-report-printing .page-back-button,
+  body.medication-report-printing .medications-page > :not(.medication-report-print-area) {
+    display: none !important;
+  }
+
+  body.medication-report-printing .app-shell {
+    display: block !important;
+    min-height: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body.medication-report-printing .main-area {
+    margin: 0 !important;
+  }
+
+  body.medication-report-printing .page-content {
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.medication-report-printing .medication-report-print-area {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    color: #000 !important;
+  }
+
+  body.medication-report-printing .medication-report-no-print {
+    display: none !important;
+  }
+}
 
 /* Material Icons — evita que os nomes dos ícones apareçam como texto */
 .mat-icon {

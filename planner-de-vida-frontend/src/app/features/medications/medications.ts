@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { ApiService, EmergencyContactSettings, Medication } from '../../core/api.service';
+import { ApiService, EmergencyContactSettings, Medication, MedicationReport } from '../../core/api.service';
 import { parseRecipeText, RecipeSuggestion } from './recipe-parser';
 import { timeout, finalize } from 'rxjs/operators';
 
@@ -22,6 +22,14 @@ export class Medications implements OnInit {
   loading = true;
   error = '';
   private hasLoaded = false;
+  report: MedicationReport | null = null;
+  reportFrom = '';
+  reportTo = '';
+  reportMaxDate = '';
+  reportLoading = false;
+  reportError = '';
+  reportTakenCount = 0;
+  reportUnrecordedCount = 0;
   modalOpen = false;
   saving = false;
   readingRecipe = false;
@@ -56,9 +64,79 @@ export class Medications implements OnInit {
 
   ngOnInit(): void {
     this.form.startDate = this.api.isoToday();
+    this.reportMaxDate = this.api.isoToday();
+    this.reportTo = this.reportMaxDate;
+    const reportStart = new Date(`${this.reportTo}T12:00:00`);
+    reportStart.setDate(reportStart.getDate() - 6);
+    this.reportFrom = this.api.localIsoDate(reportStart);
     this.load();
+    this.loadMedicationReport();
     this.loadEmergencyContactSettings();
     void this.requestNotificationPermission();
+  }
+
+  get hasCurrentMedicationReport(): boolean {
+    return this.report !== null && this.report.from === this.reportFrom && this.report.to === this.reportTo;
+  }
+
+  loadMedicationReport() {
+    this.reportError = '';
+    if (!this.reportFrom || !this.reportTo || this.reportFrom > this.reportTo) {
+      this.reportError = 'Escolha um período válido, com a data inicial antes da final.';
+      this.report = null;
+      return;
+    }
+    if (this.reportTo > this.api.isoToday()) {
+      this.reportError = 'O relatório pode incluir somente datas até hoje.';
+      this.report = null;
+      return;
+    }
+
+    const fromTimestamp = Date.parse(`${this.reportFrom}T00:00:00Z`);
+    const toTimestamp = Date.parse(`${this.reportTo}T00:00:00Z`);
+    const dayCount = (toTimestamp - fromTimestamp) / 86400000 + 1;
+    if (!Number.isInteger(dayCount) || dayCount > 366) {
+      this.reportError = 'Escolha um período de até 366 dias.';
+      this.report = null;
+      return;
+    }
+
+    this.reportLoading = true;
+    this.api.medicationReport(this.reportFrom, this.reportTo).pipe(
+      finalize(() => {
+        this.reportLoading = false;
+        this.cdr.detectChanges();
+      })
+    ).subscribe({
+      next: report => {
+        this.report = report;
+        this.reportTakenCount = report.entries.filter(entry => entry.taken).length;
+        this.reportUnrecordedCount = report.entries.length - this.reportTakenCount;
+        this.cdr.detectChanges();
+      },
+      error: error => {
+        console.error('Erro ao gerar relatório de medicamentos:', error);
+        this.report = null;
+        this.reportError = 'Não foi possível gerar o relatório. Tente novamente.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  formatReportDate(value: string): string {
+    return new Date(`${value}T12:00:00`).toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+  }
+
+  printMedicationReport() {
+    if (!this.hasCurrentMedicationReport) return;
+    const printClass = 'medication-report-printing';
+    document.body.classList.add(printClass);
+    window.addEventListener('afterprint', () => document.body.classList.remove(printClass), { once: true });
+    window.print();
   }
 
   private browserTimeZone(): string {

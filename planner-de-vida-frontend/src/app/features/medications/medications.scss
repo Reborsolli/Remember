@@ -102,6 +102,329 @@
   }
 }
 
+.report-action,
+.report-print,
+.report-generate {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid #d5e7de;
+  border-radius: 12px;
+  background: #f5faf7;
+  color: #3d765d;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.report-action mat-icon,
+.report-print mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.report-generate {
+  border-color: #2f8b68;
+  background: #2f8b68;
+  color: #fff;
+}
+
+.report-print:disabled,
+.report-generate:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.medication-report {
+  margin-top: 22px;
+  padding: 20px;
+  border: 1px solid #e5ece8;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(37, 59, 49, .05);
+}
+
+.report-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.report-header h2 {
+  margin: 5px 0;
+  color: #28362f;
+  font-size: 19px;
+}
+
+.report-header p {
+  margin: 0;
+  color: #7d8983;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.report-filters {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 13px;
+  background: #f5f8f6;
+}
+
+.report-filters label {
+  display: grid;
+  gap: 5px;
+  color: #60736a;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.report-filters input {
+  min-height: 38px;
+  padding: 0 9px;
+  border: 1px solid #dce9e6;
+  border-radius: 9px;
+  background: #fff;
+  color: #294045;
+  font: inherit;
+}
+
+.report-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff8e9;
+  color: #816d45;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.report-error {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #f1d9d5;
+  border-radius: 10px;
+  background: #fff7f6;
+  color: #a4574f;
+  font-size: 11px;
+}
+
+.report-status {
+  margin: 14px 0 0;
+  color: #71807a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.report-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.report-summary > div {
+  display: grid;
+  gap: 3px;
+  padding: 12px;
+  border: 1px solid #e5ece8;
+  border-radius: 12px;
+  background: #fbfdfc;
+}
+
+.report-summary strong {
+  color: #2f7658;
+  font-size: 20px;
+}
+
+.report-summary span {
+  color: #6f8077;
+  font-size: 10px;
+}
+
+.report-list {
+  margin-top: 12px;
+  border-top: 1px solid #e8eeeb;
+}
+
+.report-row {
+  display: grid;
+  grid-template-columns: 90px 65px minmax(0, 1.3fr) minmax(135px, .8fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px;
+  border-bottom: 1px solid #edf1ef;
+  color: #52635a;
+  font-size: 11px;
+}
+
+.report-row-head {
+  color: #71847a;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.report-medication {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.report-medication strong {
+  overflow-wrap: anywhere;
+  color: #34443c;
+}
+
+.report-medication small {
+  color: #87938d;
+  font-size: 10px;
+}
+
+.report-mark {
+  width: fit-content;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.report-mark.taken {
+  background: #eaf6ef;
+  color: #347653;
+}
+
+.report-mark.unrecorded {
+  background: #fff5e3;
+  color: #806338;
+}
+
+:host-context(.dark-mode) .medication-report {
+  border-color: #4e5954;
+  background: #383e3b;
+}
+
+:host-context(.dark-mode) .report-header h2,
+:host-context(.dark-mode) .report-medication strong {
+  color: #eef3f0;
+}
+
+:host-context(.dark-mode) .report-action,
+:host-context(.dark-mode) .report-print {
+  border-color: #456b59;
+  background: #294437;
+  color: #a6e2c3;
+}
+
+:host-context(.dark-mode) .report-generate {
+  border-color: #4c9a77;
+  background: #4c9a77;
+  color: #fff;
+}
+
+:host-context(.dark-mode) .report-header p,
+:host-context(.dark-mode) .report-row,
+:host-context(.dark-mode) .report-medication small,
+:host-context(.dark-mode) .report-status {
+  color: #b7c2bc;
+}
+
+:host-context(.dark-mode) .report-filters,
+:host-context(.dark-mode) .report-summary > div {
+  border-color: #4e5954;
+  background: #303633;
+}
+
+:host-context(.dark-mode) .report-filters label,
+:host-context(.dark-mode) .report-summary span {
+  color: #b7c2bc;
+}
+
+:host-context(.dark-mode) .report-filters input {
+  border-color: #525c57;
+  background: #2e3431;
+  color: #eef3f0;
+}
+
+:host-context(.dark-mode) .report-note {
+  border: 1px solid #685b3e;
+  background: #3b3528;
+  color: #ead9aa;
+}
+
+:host-context(.dark-mode) .report-row,
+:host-context(.dark-mode) .report-list {
+  border-color: #4b5550;
+}
+
+:host-context(.dark-mode) .report-mark.taken {
+  background: #29483a;
+  color: #a6e2c3;
+}
+
+:host-context(.dark-mode) .report-mark.unrecorded {
+  background: #4a3d28;
+  color: #ead9aa;
+}
+
+@media (max-width: 850px) {
+  .report-action {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .medication-report {
+    padding: 15px 12px;
+  }
+
+  .report-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .report-print {
+    width: 100%;
+  }
+
+  .report-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .report-filters input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .report-generate {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .report-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 12px 3px;
+  }
+
+  .report-row-head {
+    display: none;
+  }
+
+  .report-medication,
+  .report-mark {
+    grid-column: 1 / -1;
+  }
+}
+
 .recipe-items {
   margin-top: 9px;
   padding: 10px 12px;
