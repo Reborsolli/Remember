@@ -1335,3 +1335,132 @@ html.dark-mode .weekly-page .board-tool b {
     scroll-snap-align: start;
   }
 }
+
+.loading-state {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+:host-context(.dark-mode) .loading-state {
+  color: #d5e0da;
+}
+
+.loading-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid #dce9e1;
+  border-top-color: #4c9a77;
+  border-radius: 50%;
+  animation: weekly-loading-spin .8s linear infinite;
+}
+
+@keyframes weekly-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+:host-context(.dark-mode) .loading-spinner {
+  border-color: #46554d;
+  border-top-color: #79c49a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner { animation: none; }
+}
+
+@media (max-width: 600px) {
+  .day-magnets .magnet-card {
+    position: relative;
+    grid-template-columns: 18px minmax(0, 1fr);
+    align-items: start;
+    gap: 6px;
+    padding: 9px 8px;
+  }
+
+  .day-magnets .magnet-pin {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .day-magnets .urgency-dot {
+    position: absolute;
+    top: 12px;
+    right: 9px;
+  }
+
+  .day-magnets .magnet-card > div {
+    grid-column: 2;
+    min-width: 0;
+    padding-right: 14px;
+  }
+
+  .day-magnets .magnet-card strong {
+    font-size: 12px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .day-magnets .magnet-card small {
+    font-size: 10px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .recurring-magnet {
+    min-width: 0;
+    grid-template-columns: 18px minmax(0, 1fr) 14px;
+    gap: 7px;
+    padding: 9px;
+  }
+
+  .recurring-magnet > span:first-child {
+    font-size: 16px;
+  }
+
+  .recurring-magnet strong,
+  .recurring-magnet small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .recurring-magnet strong { font-size: 12px; }
+  .recurring-magnet small { font-size: 10px; }
+}
+
+.day-magnets.cdk-drop-list-receiving {
+  outline: 2px dashed #63ad83;
+  outline-offset: 3px;
+}
+
+.day-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.day-magnets {
+  flex: 1;
+  min-height: 140px;
+}
+
+.magnet-card.cdk-drag-placeholder {
+  opacity: .35;
+}
+
+.trash.cdk-drop-list-receiving {
+  border-color: #df9b91;
+  background: #fff5f3;
+}
+
+:host-context(.dark-mode) .trash.cdk-drop-list-receiving {
+  background: #3b2d2d;
+  border-color: #82504d;
+}

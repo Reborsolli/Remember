@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
-import { forkJoin, timeout } from 'rxjs';
+import { timeout } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -116,6 +116,7 @@ export class Today {
   error = '';
   refreshError = '';
   recurringMagnetsError = '';
+  private recurringMagnetsLoaded = false;
 
   agendaHours = Array.from({ length: 15 }, (_, i) => i + 7);
   agendaDate = this.api.isoToday();
@@ -239,6 +240,9 @@ export class Today {
 
   toggleRecurringMagnets() {
     this.showRecurringMagnets = !this.showRecurringMagnets;
+    if (this.showRecurringMagnets && !this.recurringMagnetsLoaded) {
+      this.loadRecurringMagnets();
+    }
   }
 
   setDayMood(mood: MoodType) {
@@ -1039,15 +1043,10 @@ export class Today {
     if (!this.data) this.loading = true;
     this.error = '';
     this.refreshError = '';
-    const start = this.weekDays[0]?.date ?? this.weekStart;
-    const end = this.weekDays[6]?.date ?? this.weekStart;
-    forkJoin({
-      dashboard: this.api.today(date),
-      events: this.api.eventRange(start, end)
-    }).subscribe({
-      next: ({ dashboard, events }) => {
-        this.data = { ...dashboard, events };
-        this.buildBoardItems(this.data, events);
+    this.api.today(date).subscribe({
+      next: dashboard => {
+        this.data = dashboard;
+        this.buildBoardItems(dashboard, dashboard.events);
         this.loadHabitMonthCompletions();
         this.loading = false;
         this.refreshError = '';
@@ -1097,9 +1096,7 @@ export class Today {
     this.buildHabitMonth();
     this.loadScreenPreferences();
     this.loadDayMood(this.agendaDate);
-    this.loadMoodHistory();
     this.load();
-    this.loadRecurringMagnets();
     this.startMedicationAlarmWatcher();
   }
 
@@ -1117,6 +1114,7 @@ export class Today {
           urgency: template.urgency
         }));
         this.recurringMagnets = [...builtIns, ...custom];
+        this.recurringMagnetsLoaded = true;
         this.recurringMagnetsError = '';
         this.cdr.detectChanges();
       },
@@ -1130,22 +1128,23 @@ export class Today {
 
   private startMedicationAlarmWatcher() {
     if (typeof window === 'undefined') return;
-    this.checkMedicationAlarm(true);
     this.medicationAlarmTimer = window.setInterval(() => this.checkMedicationAlarm(), 15000);
   }
 
-  private checkMedicationAlarm(forceRefresh = false) {
+  private checkMedicationAlarm() {
     const now = new Date();
     const today = this.api.isoToday();
 
+    if (!this.data) return;
+
     // Atualiza os medicamentos do Planner periodicamente. Isso também cobre
     // o caso em que um medicamento foi criado em outra aba/tela.
-    if (forceRefresh || now.getTime() - this.lastMedicationAlarmRefresh >= 15000) {
+    if (now.getTime() - this.lastMedicationAlarmRefresh >= 15000) {
       this.lastMedicationAlarmRefresh = now.getTime();
       this.api.today(today).subscribe({
         next: dashboard => {
           this.data = this.data ? { ...this.data, medications: dashboard.medications } : dashboard;
-          this.checkMedicationAlarm(false);
+          this.checkMedicationAlarm();
         },
         error: error => console.error('Erro ao atualizar medicamentos do alarme:', error)
       });
@@ -1231,20 +1230,17 @@ export class Today {
   private loadHabitMonthCompletions(focusToday = false) {
     if (!this.habitMonthDays.length) return;
 
-    forkJoin(
-      this.habitMonthDays.map(day => this.api.habitCompletions(day.date))
-    ).subscribe({
-      next: responses => {
+    const start = this.habitMonthDays[0].date;
+    const end = this.habitMonthDays[this.habitMonthDays.length - 1].date;
+    this.api.habitCompletionsMonth(start, end).subscribe({
+      next: completions => {
         const map: Record<number, string[]> = {};
 
-        responses.forEach((completions, index) => {
-          const date = this.habitMonthDays[index].date;
-          completions.forEach(completion => {
-            const habitId = completion.habit?.id;
-            if (!habitId) return;
-            if (!map[habitId]) map[habitId] = [];
-            map[habitId].push(date);
-          });
+        completions.forEach(completion => {
+          const habitId = completion.habit?.id;
+          if (!habitId) return;
+          if (!map[habitId]) map[habitId] = [];
+          map[habitId].push(completion.completionDate);
         });
 
         this.habitCompletionMap = map;
@@ -1330,23 +1326,22 @@ export class Today {
     this.error = '';
     this.refreshError = '';
 
-    const start = this.weekDays[0]?.date ?? this.weekStart;
-    const end = this.weekDays[6]?.date ?? this.weekStart;
-
-    forkJoin({
-      dashboard: this.api.today(this.agendaDate),
-      events: this.api.eventRange(start, end)
-    }).subscribe({
-      next: ({ dashboard, events }) => {
-        this.data = { ...dashboard, events };
+    this.api.today(this.agendaDate).subscribe({
+      next: dashboard => {
+        this.data = dashboard;
         this.buildWeekDays();
-        this.buildBoardItems(this.data, events);
+        this.buildBoardItems(dashboard, dashboard.events);
         // Recarrega as conclusões do mês para manter a grade de hábitos
         // da tela inicial sincronizada com a página /habits.
         this.loadHabitMonthCompletions(initialLoad);
         this.loading = false;
         this.refreshError = '';
         this.cdr.detectChanges();
+        if (this.agendaDate === this.api.isoToday()) {
+          this.lastMedicationAlarmRefresh = Date.now();
+          this.checkMedicationAlarm();
+        }
+        if (initialLoad) this.loadMoodHistory();
       },
       error: e => {
         console.error(e);

@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
+import { CdkDrag, CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ApiService, PlannerEvent, RecurringMagnetTemplate } from '../../core/api.service';
@@ -49,10 +50,14 @@ interface EventForm {
   repeatUntil: string;
 }
 
+type MagnetDragData =
+  | { kind: 'board'; id: string }
+  | { kind: 'recurring'; id: string };
+
 @Component({
   selector: 'app-weekly-planner',
   standalone: true,
-  imports: [FormsModule, MatIconModule],
+  imports: [DragDropModule, FormsModule, MatIconModule],
   templateUrl: './weekly-planner.html',
   styleUrl: './weekly-planner.scss'
 })
@@ -82,8 +87,6 @@ export class WeeklyPlanner {
   weekDays: WeekDay[] = [];
   boardItems: BoardItem[] = [];
   events: PlannerEvent[] = [];
-  draggedBoardId: string | null = null;
-  draggedRecurringId: string | null = null;
   selectedBoardId: string | null = null;
   selectedRecurringId: string | null = null;
   trashActive = false;
@@ -98,6 +101,12 @@ export class WeeklyPlanner {
   showUrgencyField = false;
   eventForm: EventForm = this.emptyEventForm();
   private userChangedWeek = false;
+  private recurringMagnetsLoaded = false;
+  readonly dragStartDelay = { mouse: 0, touch: 220 };
+  readonly canDropInTrash = (drag: CdkDrag<MagnetDragData>) =>
+    drag.data.kind === 'board' &&
+    this.boardItems.some(item => item.id === drag.data.id && item.eventId !== undefined);
+  readonly preventDrop = () => false;
 
   recurringMagnets: RecurringMagnet[] = [
     { id: 'limpar-sala', title: 'Limpar sala', icon: '🧹', description: 'Tarefa recorrente', urgency: 'good' },
@@ -110,7 +119,6 @@ export class WeeklyPlanner {
   constructor() {
     this.buildWeekDays();
     this.load();
-    this.loadRecurringMagnets();
   }
 
   private loadRecurringMagnets() {
@@ -127,6 +135,7 @@ export class WeeklyPlanner {
           urgency: template.urgency
         }));
         this.recurringMagnets = [...builtIns, ...custom];
+        this.recurringMagnetsLoaded = true;
         this.recurringMagnetsError = '';
         this.cdr.detectChanges();
       },
@@ -285,31 +294,15 @@ export class WeeklyPlanner {
     });
   }
 
-  dragBoard(item: BoardItem, event: DragEvent) {
-    this.draggedBoardId = item.id; this.draggedRecurringId = null;
-    event.dataTransfer?.setData('text/plain', `board:${item.id}`);
-    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
-  }
+  dropBoard(date: string, event: CdkDragDrop<string, string, MagnetDragData>) {
+    const dragged = event.item.data;
 
-  dragRecurring(item: RecurringMagnet, event: DragEvent) {
-    this.draggedRecurringId = item.id; this.draggedBoardId = null;
-    event.dataTransfer?.setData('text/plain', `recurring:${item.id}`);
-    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copy';
-  }
-
-  allowBoardDrop(event: DragEvent) {
-    event.preventDefault();
-    if (event.dataTransfer) event.dataTransfer.dropEffect = this.draggedRecurringId ? 'copy' : 'move';
-  }
-
-  dropBoard(date: string, event: DragEvent) {
-    event.preventDefault();
-    const raw = event.dataTransfer?.getData('text/plain') || '';
-    const recurringId = raw.startsWith('recurring:') ? raw.replace('recurring:', '') : this.draggedRecurringId;
-
-    if (recurringId) {
-      const preset = this.recurringMagnets.find(x => x.id === recurringId);
-      if (!preset) return;
+    if (dragged.kind === 'recurring') {
+      const preset = this.recurringMagnets.find(x => x.id === dragged.id);
+      if (!preset) {
+        this.endBoardDrag();
+        return;
+      }
 
       if (preset.urgency === 'no-delay') {
         this.openUrgentRecurringMagnet(preset, date);
@@ -323,16 +316,21 @@ export class WeeklyPlanner {
         icon: preset.icon, urgency: preset.urgency, completed: false
       }).subscribe({
         next: created => { this.setUrgency(`event-${created.id}`, preset.urgency); this.setUnscheduled(created.id, true); this.endBoardDrag(); this.load(); },
-        error: e => { console.error(e); this.error = 'Não foi possível adicionar esse ímã.'; this.cdr.detectChanges(); }
+        error: e => { console.error(e); this.error = 'Não foi possível adicionar esse ímã.'; this.endBoardDrag(); this.cdr.detectChanges(); }
       });
       return;
     }
 
-    const id = raw.startsWith('board:') ? raw.replace('board:', '') : this.draggedBoardId;
-    const item = this.boardItems.find(x => x.id === id);
-    if (!item?.eventId) return;
+    const item = this.boardItems.find(x => x.id === dragged.id);
+    if (!item?.eventId || item.date === date) {
+      this.endBoardDrag();
+      return;
+    }
     const original = this.events.find(x => x.id === item.eventId);
-    if (!original) return;
+    if (!original) {
+      this.endBoardDrag();
+      return;
+    }
     const previousDate = item.date;
     item.date = date;
     this.cdr.detectChanges();
@@ -459,13 +457,11 @@ export class WeeklyPlanner {
     });
   }
 
-  allowTrashDrop(event: DragEvent) { event.preventDefault(); this.trashActive = true; }
-  leaveTrashDrop() { this.trashActive = false; }
-  dropInTrash(event: DragEvent) {
-    event.preventDefault(); this.trashActive = false;
-    const raw = event.dataTransfer?.getData('text/plain') || '';
-    const id = raw.startsWith('board:') ? raw.replace('board:', '') : this.draggedBoardId;
-    const item = this.boardItems.find(x => x.id === id);
+  dropInTrash(event: CdkDragDrop<string, string, MagnetDragData>) {
+    this.trashActive = false;
+    if (event.item.data.kind !== 'board') return;
+
+    const item = this.boardItems.find(x => x.id === event.item.data.id);
     if (!item?.eventId) return;
     this.api.deleteEvent(item.eventId).subscribe({
       next: () => {
@@ -517,7 +513,14 @@ export class WeeklyPlanner {
     });
   }
 
-  endBoardDrag() { this.draggedBoardId = null; this.draggedRecurringId = null; this.trashActive = false; }
+  endBoardDrag() { this.trashActive = false; }
+
+  toggleRecurringMagnets() {
+    this.showRecurringMagnets = !this.showRecurringMagnets;
+    if (this.showRecurringMagnets && !this.recurringMagnetsLoaded) {
+      this.loadRecurringMagnets();
+    }
+  }
 
   openNewMagnet(date?: string) {
     this.creatingRecurringMagnet = false; this.showUrgencyField = false; this.editingEvent = null;
