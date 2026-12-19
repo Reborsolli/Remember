@@ -50,11 +50,20 @@ export interface EmergencyContactSettings {
   emailAddress: string;
   enabled: boolean;
   consent: boolean;
+  notifyWhatsapp: boolean;
+  notifyEmail: boolean;
+  notifyMedicationLate: boolean;
+  notifyUrgentEvents: boolean;
   medicationLateMinutes: number;
   urgentReminderMinutes: number;
   timeZone: string;
   whatsappConfigured: boolean;
   emailConfigured: boolean;
+}
+export interface UserProfile {
+  fullName: string;
+  dateOfBirth: string | null;
+  diagnoses: string;
 }
 export interface EmergencyAlertStatus {
   id: number;
@@ -353,6 +362,12 @@ export class ApiService {
   }
   deleteEmergencyContactSettings(): Observable<void> {
     return this.http.delete<void>(`${this.base}/emergency-contact`).pipe(timeout(10000));
+  }
+  userProfile(): Observable<UserProfile> {
+    return this.http.get<UserProfile>(`${this.base}/profile`).pipe(timeout(10000));
+  }
+  saveUserProfile(profile: UserProfile): Observable<UserProfile> {
+    return this.http.put<UserProfile>(`${this.base}/profile`, profile).pipe(timeout(10000));
   }
   emergencyAlertHistory(): Observable<EmergencyAlertStatus[]> {
     return this.http.get<EmergencyAlertStatus[]>(`${this.base}/emergency-alerts`, { cache: 'no-store' }).pipe(timeout(10000));

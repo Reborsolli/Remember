@@ -2,6 +2,7 @@ package com.plannerdavida.plannerdavida.entity;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -12,6 +13,12 @@ public class User {
 
     @Column(nullable=false, length=120)
     private String name;
+
+    @Column(name="birth_date")
+    private LocalDate birthDate;
+
+    @Column(nullable=false, length=2000)
+    private String diagnoses = "";
 
     @Column(nullable=false, unique=true, length=180)
     private String email;
@@ -52,6 +59,8 @@ public class User {
 
     public Long getId(){return id;}
     public String getName(){return name;}
+    public LocalDate getBirthDate(){return birthDate;}
+    public String getDiagnoses(){return diagnoses;}
     public String getEmail(){return email;}
     public String getPasswordHash(){return passwordHash;}
     public boolean isEmailVerified(){return emailVerified;}
@@ -63,6 +72,8 @@ public class User {
     public boolean isWelcomeEmailSent(){return welcomeEmailSent;}
 
     public void setName(String v){name=v;}
+    public void setBirthDate(LocalDate v){birthDate=v;}
+    public void setDiagnoses(String v){diagnoses=v;}
     public void setEmail(String v){email=v;}
     public void setPasswordHash(String v){passwordHash=v;}
     public void setGoogleSubject(String v){googleSubject=v;}

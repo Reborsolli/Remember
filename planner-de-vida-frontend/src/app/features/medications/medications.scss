@@ -550,6 +550,20 @@
   margin-top: 16px;
 }
 
+.emergency-preferences {
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid #dce8e1;
+  border-radius: 12px;
+  background: #fbfdfb;
+}
+
+.emergency-preferences > strong {
+  color: #43584e;
+  font-size: 13px;
+}
+
 .emergency-checkbox {
   display: flex !important;
   flex-direction: row;
@@ -564,6 +578,11 @@
   margin: 1px 0 0;
   padding: 0 !important;
   accent-color: #3f9c73;
+}
+
+.emergency-preferences .emergency-checkbox input {
+  width: 22px !important;
+  height: 22px;
 }
 
 .emergency-checkbox span {
@@ -608,6 +627,15 @@
   border-color: #456b59;
   background: #294437;
   color: #a6e2c3;
+}
+
+:host-context(.dark-mode) .emergency-preferences {
+  border-color: #46564d;
+  background: #29332e;
+}
+
+:host-context(.dark-mode) .emergency-preferences > strong {
+  color: #e0ebe5;
 }
 
 :host-context(.dark-mode) .emergency-remove {

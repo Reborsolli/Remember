@@ -32,6 +32,18 @@ public class EmergencyContactSettings {
     @Column(nullable = false)
     private boolean consent;
 
+    @Column(name = "notify_whatsapp", nullable = false)
+    private boolean notifyWhatsapp;
+
+    @Column(name = "notify_email", nullable = false)
+    private boolean notifyEmail;
+
+    @Column(name = "notify_medication_late", nullable = false)
+    private boolean notifyMedicationLate;
+
+    @Column(name = "notify_urgent_events", nullable = false)
+    private boolean notifyUrgentEvents;
+
     @Column(name = "medication_late_minutes", nullable = false)
     private int medicationLateMinutes = 30;
 
@@ -54,6 +66,14 @@ public class EmergencyContactSettings {
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
     public boolean isConsent() { return consent; }
     public void setConsent(boolean consent) { this.consent = consent; }
+    public boolean isNotifyWhatsapp() { return notifyWhatsapp; }
+    public void setNotifyWhatsapp(boolean notifyWhatsapp) { this.notifyWhatsapp = notifyWhatsapp; }
+    public boolean isNotifyEmail() { return notifyEmail; }
+    public void setNotifyEmail(boolean notifyEmail) { this.notifyEmail = notifyEmail; }
+    public boolean isNotifyMedicationLate() { return notifyMedicationLate; }
+    public void setNotifyMedicationLate(boolean notifyMedicationLate) { this.notifyMedicationLate = notifyMedicationLate; }
+    public boolean isNotifyUrgentEvents() { return notifyUrgentEvents; }
+    public void setNotifyUrgentEvents(boolean notifyUrgentEvents) { this.notifyUrgentEvents = notifyUrgentEvents; }
     public int getMedicationLateMinutes() { return medicationLateMinutes; }
     public void setMedicationLateMinutes(int medicationLateMinutes) { this.medicationLateMinutes = medicationLateMinutes; }
     public int getUrgentReminderMinutes() { return urgentReminderMinutes; }

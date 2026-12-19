@@ -55,7 +55,7 @@
             </div>
           }
         </div>
-        <div class="top-actions"><button class="icon-button"><mat-icon>notifications_none</mat-icon></button><div class="profile"><div class="avatar">{{ userInitial }}</div><span>Olá, {{ userName }}</span><mat-icon>expand_more</mat-icon></div></div>
+        <div class="top-actions"><button class="icon-button"><mat-icon>notifications_none</mat-icon></button><button type="button" class="profile profile-trigger" (click)="openProfileDialog()" aria-label="Abrir perfil e contato de emergência" aria-haspopup="dialog"><div class="avatar">{{ userInitial }}</div><span>Olá, {{ userName }}</span><mat-icon>expand_more</mat-icon></button></div>
       </header>
       <section class="page-content">
         @if (showBackButton) {
@@ -66,6 +66,110 @@
         <router-outlet></router-outlet>
       </section>
     </main>
+    @if (profileDialogOpen) {
+      <div class="profile-dialog-backdrop" (click)="closeProfileDialog()">
+        <section class="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-dialog-title" (click)="$event.stopPropagation()">
+          <header class="profile-dialog-header">
+            <div>
+              <span class="profile-dialog-kicker">PERFIL E SEGURANÇA</span>
+              <h2 id="profile-dialog-title">Meus dados e avisos</h2>
+            </div>
+            <button type="button" class="profile-dialog-close" (click)="closeProfileDialog()" [disabled]="profileSaving" aria-label="Fechar">×</button>
+          </header>
+          <p class="profile-dialog-intro">Mantenha seus dados importantes e escolha quando e por onde seu contato de confiança será avisado.</p>
+
+          @if (profileLoading) {
+            <p class="profile-dialog-status" role="status">Carregando seu perfil e as preferências de aviso…</p>
+          } @else if (!profileLoaded) {
+            <div class="profile-dialog-error" role="alert">{{ profileError }}</div>
+            <button type="button" class="profile-retry" (click)="retryProfileLoad()">Tentar carregar novamente</button>
+          } @else {
+            <div class="profile-dialog-content">
+              <section class="profile-form-section" aria-labelledby="personal-data-title">
+                <h3 id="personal-data-title"><mat-icon>person</mat-icon> Dados pessoais</h3>
+                <div class="profile-form-grid">
+                  <label class="profile-field full">
+                    <span>Nome completo</span>
+                    <input [(ngModel)]="profile.fullName" name="profileFullName" maxlength="120" autocomplete="name" placeholder="Seu nome completo">
+                  </label>
+                  <label class="profile-field">
+                    <span>Data de nascimento <small>(opcional)</small></span>
+                    <input [(ngModel)]="profile.dateOfBirth" name="profileDateOfBirth" type="date" [max]="maxDateOfBirth">
+                  </label>
+                  <label class="profile-field full">
+                    <span>CIDs ou diagnósticos <small>(opcional)</small></span>
+                    <textarea [(ngModel)]="profile.diagnoses" name="profileDiagnoses" maxlength="2000" rows="3" placeholder="Você pode informar mais de um. Esses dados não serão enviados nos alertas."></textarea>
+                  </label>
+                </div>
+              </section>
+
+              <section class="profile-form-section" aria-labelledby="emergency-data-title">
+                <h3 id="emergency-data-title"><mat-icon>contact_emergency</mat-icon> Contato de emergência</h3>
+                <div class="profile-form-grid">
+                  <label class="profile-field">
+                    <span>Nome do contato</span>
+                    <input [(ngModel)]="profileEmergencyContact.contactName" name="emergencyContactName" maxlength="120" autocomplete="name" placeholder="Nome da pessoa de confiança">
+                  </label>
+                  <label class="profile-field">
+                    <span>WhatsApp <small>(com DDI)</small></span>
+                    <input [(ngModel)]="profileEmergencyContact.phoneE164" name="emergencyContactPhone" type="tel" autocomplete="tel" placeholder="+55 11 99999-9999">
+                  </label>
+                  <label class="profile-field full">
+                    <span>E-mail do contato</span>
+                    <input [(ngModel)]="profileEmergencyContact.emailAddress" name="emergencyContactEmail" type="email" autocomplete="email" maxlength="254" placeholder="contato@exemplo.com">
+                  </label>
+                </div>
+                @if (profileEmergencyContact.whatsappConfigured || profileEmergencyContact.emailConfigured) {
+                  <p class="profile-provider-note">
+                    @if (profileEmergencyContact.whatsappConfigured) { WhatsApp disponível. }
+                    @if (profileEmergencyContact.emailConfigured) { E-mail disponível. }
+                  </p>
+                } @else {
+                  <p class="profile-provider-note">O servidor ainda não tem canais de envio habilitados. As preferências ficam salvas, mas os avisos não serão enviados até a configuração.</p>
+                }
+              </section>
+
+              <section class="profile-form-section" aria-labelledby="notification-options-title">
+                <h3 id="notification-options-title"><mat-icon>notifications_active</mat-icon> Escolha os avisos</h3>
+                <fieldset class="profile-choice-group">
+                  <legend>Por onde enviar</legend>
+                  <label class="profile-choice"><input [(ngModel)]="profileEmergencyContact.notifyWhatsapp" name="notifyWhatsapp" type="checkbox"><span>WhatsApp</span></label>
+                  <label class="profile-choice"><input [(ngModel)]="profileEmergencyContact.notifyEmail" name="notifyEmail" type="checkbox"><span>E-mail</span></label>
+                </fieldset>
+                <fieldset class="profile-choice-group">
+                  <legend>Em quais situações</legend>
+                  <label class="profile-choice"><input [(ngModel)]="profileEmergencyContact.notifyMedicationLate" name="notifyMedicationLate" type="checkbox"><span>Dose de medicamento não confirmada</span></label>
+                  <label class="profile-choice"><input [(ngModel)]="profileEmergencyContact.notifyUrgentEvents" name="notifyUrgentEvents" type="checkbox"><span>Compromisso importante cadastrado e lembrete antes do horário</span></label>
+                </fieldset>
+                <div class="profile-form-grid profile-alert-times">
+                  <label class="profile-field">
+                    <span>Avisar após a dose (minutos)</span>
+                    <input [(ngModel)]="profileEmergencyContact.medicationLateMinutes" name="medicationLateMinutes" type="number" min="5" max="240" step="5">
+                  </label>
+                  <label class="profile-field">
+                    <span>Lembrar antes do compromisso (minutos)</span>
+                    <input [(ngModel)]="profileEmergencyContact.urgentReminderMinutes" name="urgentReminderMinutes" type="number" min="5" max="1440" step="5">
+                  </label>
+                </div>
+                <label class="profile-choice profile-activation"><input [(ngModel)]="profileEmergencyContact.enabled" name="emergencyAlertsEnabled" type="checkbox"><span>Ativar esses avisos e habilitar o botão SOS</span></label>
+                <label class="profile-choice"><input [(ngModel)]="profileEmergencyContact.consent" name="emergencyContactConsent" type="checkbox"><span>Confirmo que essa pessoa autorizou receber mensagens.</span></label>
+                <p class="profile-privacy-note">O SOS manual usa os canais selecionados. Os avisos são genéricos: não incluem CIDs, diagnósticos nem nomes de medicamentos.</p>
+              </section>
+            </div>
+          }
+
+          @if (profileError && profileLoaded) {
+            <p class="profile-dialog-error" role="alert">{{ profileError }}</p>
+          }
+          <footer class="profile-dialog-actions">
+            <button type="button" class="profile-cancel" (click)="closeProfileDialog()" [disabled]="profileSaving">Cancelar</button>
+            <button type="button" class="profile-save" (click)="saveProfileAndEmergencySettings()" [disabled]="!profileLoaded || profileSaving">
+              {{ profileSaving ? 'Salvando…' : 'Salvar perfil e avisos' }}
+            </button>
+          </footer>
+        </section>
+      </div>
+    }
     <button type="button" class="sos-floating-button" (click)="openSosDialog()">
       <mat-icon aria-hidden="true">emergency</mat-icon><span>SOS / Pedir ajuda</span>
     </button>

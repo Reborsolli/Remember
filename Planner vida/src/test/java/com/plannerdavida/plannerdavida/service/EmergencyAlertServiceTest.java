@@ -148,6 +148,7 @@ class EmergencyAlertServiceTest {
         EmergencyContactSettings contact = enabledContact();
         contact.setUserId(12L);
         contact.setEmailAddress("trusted@example.com");
+        contact.setNotifyEmail(true);
         when(contacts.findByUserId(12L)).thenReturn(Optional.of(contact));
         when(whatsapp.isConfigured()).thenReturn(true);
         when(email.isEnabled()).thenReturn(true);
@@ -163,6 +164,44 @@ class EmergencyAlertServiceTest {
         assertTrue(result.alerts().stream().allMatch(alert -> "sent".equals(alert.status())));
         verify(whatsapp).sendGenericTemplate(eq("+5511999999999"), anyString());
         verify(email).sendEmergencyAlert(eq("trusted@example.com"), eq("Pedido de ajuda — Planner de Vida"), anyString());
+    }
+
+    @Test
+    void sendsManualHelpOnlyThroughSelectedChannels() throws Exception {
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(12L);
+        EmergencyContactSettings contact = enabledContact();
+        contact.setUserId(12L);
+        contact.setNotifyWhatsapp(false);
+        contact.setNotifyEmail(true);
+        contact.setEmailAddress("trusted@example.com");
+        when(contacts.findByUserId(12L)).thenReturn(Optional.of(contact));
+        when(email.isEnabled()).thenReturn(true);
+        when(email.sendEmergencyAlert(eq("trusted@example.com"), eq("Pedido de ajuda — Planner de Vida"), anyString()))
+                .thenReturn(true);
+        when(logs.findByUserIdAndAlertKeyAndChannel(eq(12L), anyString(), eq("email"))).thenReturn(Optional.empty());
+        when(logs.save(any(EmergencyAlertLog.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = createService("2026-03-05T08:31:00Z").sendManualSos(user);
+
+        assertTrue(result.accepted());
+        assertEquals(1, result.alerts().size());
+        assertEquals("email", result.alerts().getFirst().channel());
+        verify(whatsapp, never()).sendGenericTemplate(any(), any());
+        verify(email).sendEmergencyAlert(eq("trusted@example.com"), eq("Pedido de ajuda — Planner de Vida"), anyString());
+    }
+
+    @Test
+    void doesNotSendAnAutomaticLateDoseAlertWhenThatMomentIsNotSelected() throws Exception {
+        when(whatsapp.isConfigured()).thenReturn(true);
+        EmergencyContactSettings contact = enabledContact();
+        contact.setNotifyMedicationLate(false);
+        when(contacts.findByEnabledTrueAndConsentTrue()).thenReturn(List.of(contact));
+
+        createService("2026-03-05T08:31:00Z").scanScheduledAlerts();
+
+        verify(medications, never()).findByUserIdAndActiveTrueOrderByTimeAsc(9L);
+        verify(whatsapp, never()).sendGenericTemplate(any(), any());
     }
 
     @Test
@@ -224,6 +263,9 @@ class EmergencyAlertServiceTest {
         contact.setPhoneE164("+5511999999999");
         contact.setEnabled(true);
         contact.setConsent(true);
+        contact.setNotifyWhatsapp(true);
+        contact.setNotifyMedicationLate(true);
+        contact.setNotifyUrgentEvents(true);
         contact.setMedicationLateMinutes(30);
         contact.setUrgentReminderMinutes(60);
         contact.setTimeZone("UTC");

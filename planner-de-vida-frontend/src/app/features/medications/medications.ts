@@ -51,6 +51,10 @@ export class Medications implements OnInit {
     emailAddress: '',
     enabled: false,
     consent: false,
+    notifyWhatsapp: false,
+    notifyEmail: false,
+    notifyMedicationLate: false,
+    notifyUrgentEvents: false,
     medicationLateMinutes: 30,
     urgentReminderMinutes: 60,
     timeZone: '',
@@ -193,9 +197,12 @@ export class Medications implements OnInit {
       this.emergencyContactError = 'Informe um endereço de e-mail válido.';
       return;
     }
+    const hasSelectedAddress =
+      (this.emergencyContact.notifyWhatsapp && !!phoneE164) ||
+      (this.emergencyContact.notifyEmail && !!emailAddress);
     if (this.emergencyContact.enabled &&
-      (!this.emergencyContact.contactName.trim() || (!phoneE164 && !emailAddress) || !this.emergencyContact.consent)) {
-      this.emergencyContactError = 'Informe o nome, pelo menos um canal de contato e confirme a autorização.';
+      (!this.emergencyContact.contactName.trim() || !hasSelectedAddress || !this.emergencyContact.consent)) {
+      this.emergencyContactError = 'Informe o contato, selecione um canal com endereço cadastrado e confirme a autorização.';
       return;
     }
 
@@ -207,6 +214,10 @@ export class Medications implements OnInit {
       emailAddress,
       enabled: this.emergencyContact.enabled,
       consent: this.emergencyContact.consent,
+      notifyWhatsapp: this.emergencyContact.notifyWhatsapp,
+      notifyEmail: this.emergencyContact.notifyEmail,
+      notifyMedicationLate: this.emergencyContact.notifyMedicationLate,
+      notifyUrgentEvents: this.emergencyContact.notifyUrgentEvents,
       medicationLateMinutes: this.emergencyContact.medicationLateMinutes,
       urgentReminderMinutes: this.emergencyContact.urgentReminderMinutes,
       timeZone: this.emergencyContact.timeZone || this.browserTimeZone()
@@ -240,6 +251,10 @@ export class Medications implements OnInit {
           emailAddress: '',
           enabled: false,
           consent: false,
+          notifyWhatsapp: false,
+          notifyEmail: false,
+          notifyMedicationLate: false,
+          notifyUrgentEvents: false,
           medicationLateMinutes: 30,
           urgentReminderMinutes: 60,
           timeZone: this.browserTimeZone(),

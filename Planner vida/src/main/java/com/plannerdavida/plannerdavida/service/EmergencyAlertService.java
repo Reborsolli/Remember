@@ -77,10 +77,10 @@ public class EmergencyAlertService {
 
         List<EmergencyAlertLog> deliveries = new ArrayList<>();
         String message = "Uma pessoa pediu ajuda. Entre em contato assim que possível.";
-        if (whatsapp.isConfigured() && !contact.getPhoneE164().isBlank()) {
+        if (contact.isNotifyWhatsapp() && whatsapp.isConfigured() && !contact.getPhoneE164().isBlank()) {
             deliveries.add(sendChannel(contact, alertKey, "whatsapp", "manual_sos", message, user.getName()));
         }
-        if (email.isEnabled() && !contact.getEmailAddress().isBlank()) {
+        if (contact.isNotifyEmail() && email.isEnabled() && !contact.getEmailAddress().isBlank()) {
             deliveries.add(sendChannel(contact, alertKey, "email", "manual_sos", message, user.getName()));
         }
         if (deliveries.isEmpty()) {
@@ -95,13 +95,16 @@ public class EmergencyAlertService {
 
     public void urgentEventCreated(PlannerEvent event) {
         if (event.getId() == null || event.getUser() == null || event.getUser().getId() == null) return;
-        contacts.findByUserId(event.getUser().getId())
-                .ifPresent(contact -> sendOnce(
+        contacts.findByUserId(event.getUser().getId()).ifPresent(contact -> {
+            if (contact.isNotifyUrgentEvents()) {
+                sendOnce(
                         contact,
                         "event-created:" + event.getId(),
                         EVENT_CREATED_ALERT,
                         "urgent event created"
-                ));
+                );
+            }
+        });
     }
 
     @Scheduled(fixedDelayString = "${app.whatsapp.alert-scan-interval-ms:60000}")
@@ -124,6 +127,7 @@ public class EmergencyAlertService {
     }
 
     private void checkLateMedications(EmergencyContactSettings contact, LocalDateTime now) {
+        if (!contact.isNotifyMedicationLate()) return;
         Long userId = contact.getUserId();
         LocalDate today = now.toLocalDate();
 
@@ -151,6 +155,7 @@ public class EmergencyAlertService {
     }
 
     private void checkUrgentEvents(EmergencyContactSettings contact, LocalDateTime now) {
+        if (!contact.isNotifyUrgentEvents()) return;
         LocalDate today = now.toLocalDate();
         for (int dayOffset = 0; dayOffset <= 1; dayOffset++) {
             LocalDate eventDate = today.plusDays(dayOffset);
@@ -182,12 +187,35 @@ public class EmergencyAlertService {
             String alertType
     ) {
         if (!contact.isEnabled() || !contact.isConsent()) return;
-        if (whatsapp.isConfigured() && !contact.getPhoneE164().isBlank()) {
+        boolean delivered = false;
+        if (contact.isNotifyWhatsapp() && whatsapp.isConfigured() && !contact.getPhoneE164().isBlank()) {
             sendChannel(contact, alertKey, "whatsapp", alertType, message, "A pessoa acompanhada");
+            delivered = true;
         }
-        if (email.isEnabled() && !contact.getEmailAddress().isBlank()) {
+        if (contact.isNotifyEmail() && email.isEnabled() && !contact.getEmailAddress().isBlank()) {
             sendChannel(contact, alertKey, "email", alertType, message, "A pessoa acompanhada");
+            delivered = true;
         }
+        if (!delivered) {
+            recordAutomaticFailure(contact, alertKey, alertType);
+        }
+    }
+
+    private void recordAutomaticFailure(
+            EmergencyContactSettings contact,
+            String alertKey,
+            String alertType
+    ) {
+        if (alertLogs.findByUserIdAndAlertKeyAndChannel(contact.getUserId(), alertKey, "none").isPresent()) return;
+        EmergencyAlertLog log = new EmergencyAlertLog();
+        log.setUserId(contact.getUserId());
+        log.setAlertKey(alertKey);
+        log.setChannel("none");
+        log.setAlertType(alertType);
+        log.setStatus("failed");
+        log.setErrorMessage("No selected delivery channel is configured");
+        log.setSentAt(clock.instant());
+        alertLogs.save(log);
     }
 
     private EmergencyAlertLog sendChannel(

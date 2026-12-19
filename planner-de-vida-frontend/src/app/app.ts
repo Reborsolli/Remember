@@ -1,10 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { forkJoin } from 'rxjs';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
-import { ApiService, EmergencyAlertStatus } from './core/api.service';
+import { ApiService, EmergencyAlertStatus, EmergencyContactSettings, UserProfile } from './core/api.service';
 import { AuthStorage } from './core/auth-storage';
 
 @Component({
@@ -33,9 +34,35 @@ export class App {
   sosOutcome = '';
   sosAccepted: boolean | null = null;
   sosHistory: EmergencyAlertStatus[] = [];
+  profileDialogOpen = false;
+  profileLoading = false;
+  profileLoaded = false;
+  profileSaving = false;
+  profileError = '';
+  profile: UserProfile = { fullName: '', dateOfBirth: null, diagnoses: '' };
+  profileEmergencyContact: EmergencyContactSettings = {
+    contactName: '',
+    phoneE164: '',
+    emailAddress: '',
+    enabled: false,
+    consent: false,
+    notifyWhatsapp: false,
+    notifyEmail: false,
+    notifyMedicationLate: false,
+    notifyUrgentEvents: false,
+    medicationLateMinutes: 30,
+    urgentReminderMinutes: 60,
+    timeZone: '',
+    whatsappConfigured: false,
+    emailConfigured: false
+  };
 
   get userInitial(): string {
     return (this.userName.trim().charAt(0) || 'U').toUpperCase();
+  }
+
+  get maxDateOfBirth(): string {
+    return this.api.isoToday();
   }
   private readonly dailyPhrases = [
     'Grandes sonhos começam com pequenos passos.',
@@ -101,6 +128,140 @@ export class App {
   private loadUserName() {
     const storedName = this.authStorage.getUserName()?.trim();
     if (storedName) this.userName = storedName;
+  }
+
+  openProfileDialog() {
+    this.profileDialogOpen = true;
+    this.profileError = '';
+    this.profileLoaded = false;
+    this.profileLoading = true;
+    forkJoin({
+      profile: this.api.userProfile(),
+      emergencyContact: this.api.emergencyContactSettings()
+    }).subscribe({
+      next: ({ profile, emergencyContact }) => {
+        this.profile = {
+          ...profile,
+          dateOfBirth: profile.dateOfBirth || null
+        };
+        this.userName = profile.fullName;
+        this.authStorage.updateUserName(profile.fullName);
+        this.profileEmergencyContact = {
+          ...emergencyContact,
+          timeZone: emergencyContact.timeZone || this.browserTimeZone()
+        };
+        this.profileLoading = false;
+        this.profileLoaded = true;
+      },
+      error: error => {
+        console.error('Erro ao carregar perfil e contato de emergência:', error);
+        this.profileLoading = false;
+        this.profileError = 'Não foi possível carregar o perfil e as preferências. Tente novamente.';
+      }
+    });
+  }
+
+  retryProfileLoad() {
+    if (!this.profileLoading) this.openProfileDialog();
+  }
+
+  closeProfileDialog() {
+    if (this.profileSaving) return;
+    this.profileDialogOpen = false;
+    this.profileError = '';
+  }
+
+  saveProfileAndEmergencySettings() {
+    const fullName = this.profile.fullName.trim();
+    const diagnoses = this.profile.diagnoses.trim();
+    const phoneE164 = this.profileEmergencyContact.phoneE164.trim().replace(/[\s()-]/g, '');
+    const emailAddress = this.profileEmergencyContact.emailAddress.trim().toLowerCase();
+    if (fullName.length < 2 || fullName.length > 120) {
+      this.profileError = 'Informe seu nome completo (até 120 caracteres).';
+      return;
+    }
+    if (this.profile.dateOfBirth && this.profile.dateOfBirth > this.api.isoToday()) {
+      this.profileError = 'A data de nascimento não pode estar no futuro.';
+      return;
+    }
+    if (diagnoses.length > 2000) {
+      this.profileError = 'Os diagnósticos devem ter até 2000 caracteres.';
+      return;
+    }
+    if (phoneE164 && !/^\+[1-9]\d{7,14}$/.test(phoneE164)) {
+      this.profileError = 'Confira o WhatsApp no formato internacional, por exemplo +55 11 99999-9999.';
+      return;
+    }
+    if (emailAddress && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress)) {
+      this.profileError = 'Informe um e-mail válido para o contato de emergência.';
+      return;
+    }
+    const selectedChannelHasAddress =
+      (this.profileEmergencyContact.notifyWhatsapp && !!phoneE164) ||
+      (this.profileEmergencyContact.notifyEmail && !!emailAddress);
+    if (this.profileEmergencyContact.enabled &&
+      (!this.profileEmergencyContact.contactName.trim() || !selectedChannelHasAddress || !this.profileEmergencyContact.consent)) {
+      this.profileError = 'Para ativar os avisos, informe o contato, escolha um canal com endereço cadastrado e confirme a autorização.';
+      return;
+    }
+    if (this.profileEmergencyContact.medicationLateMinutes < 5 ||
+      this.profileEmergencyContact.medicationLateMinutes > 240 ||
+      this.profileEmergencyContact.urgentReminderMinutes < 5 ||
+      this.profileEmergencyContact.urgentReminderMinutes > 1440) {
+      this.profileError = 'Confira os tempos dos avisos: dose entre 5 e 240 minutos; compromisso entre 5 minutos e 24 horas.';
+      return;
+    }
+
+    this.profileSaving = true;
+    this.profileError = '';
+    const profilePayload: UserProfile = {
+      fullName,
+      dateOfBirth: this.profile.dateOfBirth || null,
+      diagnoses
+    };
+    const emergencyContactPayload: Omit<EmergencyContactSettings, 'whatsappConfigured' | 'emailConfigured'> = {
+      contactName: this.profileEmergencyContact.contactName.trim(),
+      phoneE164,
+      emailAddress,
+      enabled: this.profileEmergencyContact.enabled,
+      consent: this.profileEmergencyContact.consent,
+      notifyWhatsapp: this.profileEmergencyContact.notifyWhatsapp,
+      notifyEmail: this.profileEmergencyContact.notifyEmail,
+      notifyMedicationLate: this.profileEmergencyContact.notifyMedicationLate,
+      notifyUrgentEvents: this.profileEmergencyContact.notifyUrgentEvents,
+      medicationLateMinutes: this.profileEmergencyContact.medicationLateMinutes,
+      urgentReminderMinutes: this.profileEmergencyContact.urgentReminderMinutes,
+      timeZone: this.profileEmergencyContact.timeZone || this.browserTimeZone()
+    };
+
+    this.api.saveUserProfile(profilePayload).subscribe({
+      next: savedProfile => {
+        this.profile = { ...savedProfile, dateOfBirth: savedProfile.dateOfBirth || null };
+        this.userName = savedProfile.fullName;
+        this.authStorage.updateUserName(savedProfile.fullName);
+        this.api.saveEmergencyContactSettings(emergencyContactPayload).subscribe({
+          next: settings => {
+            this.profileEmergencyContact = settings;
+            this.profileSaving = false;
+            this.profileDialogOpen = false;
+          },
+          error: error => {
+            console.error('Erro ao salvar preferências de contato de emergência:', error);
+            this.profileSaving = false;
+            this.profileError = 'Seu perfil foi salvo, mas não foi possível salvar o contato e os avisos. Confira os dados e tente novamente.';
+          }
+        });
+      },
+      error: error => {
+        console.error('Erro ao salvar perfil:', error);
+        this.profileSaving = false;
+        this.profileError = 'Não foi possível salvar o perfil. Confira os dados e tente novamente.';
+      }
+    });
+  }
+
+  private browserTimeZone(): string {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
   }
 
   private getDailyPhrase(): string {

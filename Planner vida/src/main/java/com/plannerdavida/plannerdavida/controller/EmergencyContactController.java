@@ -55,6 +55,10 @@ public class EmergencyContactController {
                         "",
                         false,
                         false,
+                        false,
+                        false,
+                        false,
+                        false,
                         30,
                         60,
                         "",
@@ -81,6 +85,8 @@ public class EmergencyContactController {
         int urgentReminderMinutes = request.urgentReminderMinutes() == null
                 ? 60
                 : request.urgentReminderMinutes();
+        boolean hasSelectedContactChannel = request.notifyWhatsapp() && !phone.isBlank()
+                || request.notifyEmail() && !emailAddress.isBlank();
 
         if (name.length() > 120 || phone.length() > 16 || emailAddress.length() > 254) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contact details are too long");
@@ -92,9 +98,9 @@ public class EmergencyContactController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a valid contact e-mail");
         }
         if (request.enabled() && (name.isBlank()
-                || (phone.isBlank() && emailAddress.isBlank())
+                || !hasSelectedContactChannel
                 || !request.consent())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A contact channel and consent are required to enable alerts");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select a contact channel with its address and confirm consent to enable alerts");
         }
         if (medicationLateMinutes < 5 || medicationLateMinutes > 240
                 || urgentReminderMinutes < 5 || urgentReminderMinutes > 1440) {
@@ -118,6 +124,10 @@ public class EmergencyContactController {
         settings.setEmailAddress(emailAddress);
         settings.setEnabled(request.enabled());
         settings.setConsent(request.consent());
+        settings.setNotifyWhatsapp(request.notifyWhatsapp());
+        settings.setNotifyEmail(request.notifyEmail());
+        settings.setNotifyMedicationLate(request.notifyMedicationLate());
+        settings.setNotifyUrgentEvents(request.notifyUrgentEvents());
         settings.setMedicationLateMinutes(medicationLateMinutes);
         settings.setUrgentReminderMinutes(urgentReminderMinutes);
         settings.setTimeZone(timeZone);
@@ -139,6 +149,10 @@ public class EmergencyContactController {
                 settings.getEmailAddress(),
                 settings.isEnabled(),
                 settings.isConsent(),
+                settings.isNotifyWhatsapp(),
+                settings.isNotifyEmail(),
+                settings.isNotifyMedicationLate(),
+                settings.isNotifyUrgentEvents(),
                 settings.getMedicationLateMinutes(),
                 settings.getUrgentReminderMinutes(),
                 settings.getTimeZone(),
@@ -158,6 +172,10 @@ public class EmergencyContactController {
             String emailAddress,
             boolean enabled,
             boolean consent,
+            boolean notifyWhatsapp,
+            boolean notifyEmail,
+            boolean notifyMedicationLate,
+            boolean notifyUrgentEvents,
             Integer medicationLateMinutes,
             Integer urgentReminderMinutes,
             String timeZone
@@ -169,6 +187,10 @@ public class EmergencyContactController {
             String emailAddress,
             boolean enabled,
             boolean consent,
+            boolean notifyWhatsapp,
+            boolean notifyEmail,
+            boolean notifyMedicationLate,
+            boolean notifyUrgentEvents,
             int medicationLateMinutes,
             int urgentReminderMinutes,
             String timeZone,

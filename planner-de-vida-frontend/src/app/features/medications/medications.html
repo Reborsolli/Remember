@@ -168,6 +168,16 @@
           <label><span>Nome do contato</span><input [(ngModel)]="emergencyContact.contactName" maxlength="120" placeholder="Nome"></label>
           <label><span>WhatsApp (opcional)</span><input [(ngModel)]="emergencyContact.phoneE164" type="tel" autocomplete="tel" placeholder="+55 11 99999-9999"></label>
           <label><span>E-mail (opcional)</span><input [(ngModel)]="emergencyContact.emailAddress" type="email" autocomplete="email" maxlength="254" placeholder="contato@exemplo.com"></label>
+          <div class="full emergency-preferences">
+            <strong>Por onde enviar</strong>
+            <label class="emergency-checkbox"><input [(ngModel)]="emergencyContact.notifyWhatsapp" type="checkbox"><span>WhatsApp</span></label>
+            <label class="emergency-checkbox"><input [(ngModel)]="emergencyContact.notifyEmail" type="checkbox"><span>E-mail</span></label>
+          </div>
+          <div class="full emergency-preferences">
+            <strong>Em quais situações avisar</strong>
+            <label class="emergency-checkbox"><input [(ngModel)]="emergencyContact.notifyMedicationLate" type="checkbox"><span>Quando uma dose não for confirmada</span></label>
+            <label class="emergency-checkbox"><input [(ngModel)]="emergencyContact.notifyUrgentEvents" type="checkbox"><span>Quando um compromisso importante for cadastrado e antes de acontecer</span></label>
+          </div>
           <label><span>Avisar se a dose não for marcada (minutos)</span><input [(ngModel)]="emergencyContact.medicationLateMinutes" type="number" min="5" max="240" step="5"></label>
           <label><span>Avisar antes de compromisso inadiável (minutos)</span><input [(ngModel)]="emergencyContact.urgentReminderMinutes" type="number" min="5" max="1440" step="5"></label>
           <label class="full emergency-checkbox">

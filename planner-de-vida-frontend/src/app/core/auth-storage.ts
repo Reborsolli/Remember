@@ -31,6 +31,17 @@ export class AuthStorage {
     return this.getValue('remember-user-name');
   }
 
+  updateUserName(name: string): void {
+    if (typeof window === 'undefined') return;
+
+    const storage = window.localStorage.getItem('remember-auth') === 'true'
+      ? window.localStorage
+      : window.sessionStorage;
+    if (storage.getItem('remember-auth') === 'true') {
+      storage.setItem('remember-user-name', name);
+    }
+  }
+
   clearSession(): void {
     if (typeof window === 'undefined') return;
 
