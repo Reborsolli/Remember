@@ -66,5 +66,55 @@
         <router-outlet></router-outlet>
       </section>
     </main>
+    <button type="button" class="sos-floating-button" (click)="openSosDialog()">
+      <mat-icon aria-hidden="true">emergency</mat-icon><span>SOS / Pedir ajuda</span>
+    </button>
+    @if (sosDialogOpen) {
+      <div class="sos-dialog-backdrop" (click)="closeSosDialog()">
+        <section class="sos-dialog" role="dialog" aria-modal="true" aria-labelledby="sos-dialog-title" (click)="$event.stopPropagation()">
+          <button type="button" class="sos-dialog-close" (click)="closeSosDialog()" [disabled]="sosSending" aria-label="Fechar">×</button>
+          <span class="sos-dialog-kicker">SEGURANÇA</span>
+          <h2 id="sos-dialog-title">🚨 Pedir ajuda</h2>
+          <p>Este pedido será enviado ao contato de emergência pelos canais configurados. Use somente quando precisar de ajuda.</p>
+          @if (sosOutcome) {
+            <p class="sos-outcome" [class.accepted]="sosAccepted" [class.rejected]="!sosAccepted" role="status">{{ sosOutcome }}</p>
+          }
+          @if (sosError) {
+            <p class="sos-error" role="alert">{{ sosError }}</p>
+          }
+          <div class="sos-dialog-actions">
+            <button type="button" class="sos-cancel" (click)="closeSosDialog()" [disabled]="sosSending">↩️ Fechar</button>
+            <button type="button" class="sos-confirm" (click)="sendEmergencyHelp()" [disabled]="sosSending">
+              {{ sosSending ? 'Enviando…' : '🚨 Sim, pedir ajuda' }}
+            </button>
+          </div>
+          <section class="sos-history" aria-labelledby="sos-history-title">
+            <div class="sos-history-heading">
+              <h3 id="sos-history-title">Histórico de tentativas</h3>
+              <button type="button" (click)="loadEmergencyAlertHistory()" [disabled]="sosHistoryLoading">
+                🔄 Atualizar
+              </button>
+            </div>
+            @if (sosHistoryLoading) {
+              <p role="status">Carregando histórico…</p>
+            } @else if (sosHistory.length) {
+              <ul>
+                @for (alert of sosHistory; track alert.id) {
+                  <li>
+                    <div><strong>{{ alertTypeLabel(alert.alertType) }}</strong><small>{{ alertChannelLabel(alert.channel) }} · {{ formatAlertTime(alert.attemptedAt) }}</small></div>
+                    <span [class.sent]="alert.status === 'sent'" [class.failed]="alert.status === 'failed'">{{ alertStatusLabel(alert.status) }}</span>
+                    @if (alert.errorMessage) {
+                      <small class="sos-history-error">{{ alert.errorMessage }}</small>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p>Nenhuma tentativa de alerta registrada.</p>
+            }
+          </section>
+        </section>
+      </div>
+    }
   </div>
 }

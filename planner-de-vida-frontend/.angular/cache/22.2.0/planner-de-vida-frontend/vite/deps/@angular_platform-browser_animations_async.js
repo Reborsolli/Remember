@@ -1,7 +1,7 @@
 import { i as init_defineProperty, r as _defineProperty } from "./objectSpread2-DIgJmy24.js";
 import { Ac as Injector, Al as ɵɵdefineInjectable, Ei as performanceMarkFeature, Fn as Injectable, Kc as RuntimeError, Rc as NgZone, Wi as setClassMetadata, Zo as ɵɵinvalidFactory, _c as DOCUMENT, _l as makeEnvironmentProviders, ar as RendererFactory2, dl as inject, fc as ANIMATION_MODULE_TYPE, gc as ChangeDetectionScheduler, kc as InjectionToken } from "./core-8nfROWGs.js";
-import "./common-Dxs8a4mr.js";
-import { r as DomRendererFactory2 } from "./_dom_renderer-chunk-CvRm7cTC.js";
+import "./common-ypP5H8Ea.js";
+import { r as DomRendererFactory2 } from "./_dom_renderer-chunk-BlJ87vtM.js";
 //#region node_modules/@angular/platform-browser/fesm2022/animations-async.mjs
 /**
 * @license Angular v22.2.0

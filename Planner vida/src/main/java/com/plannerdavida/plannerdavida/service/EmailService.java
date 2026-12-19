@@ -1,9 +1,11 @@
 package com.plannerdavida.plannerdavida.service;
 
 import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.MessagingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,33 @@ public class EmailService {
 
     public void sendAccountCreated(String name, String email) {
         sendWelcomeEmail(name, email);
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public boolean sendEmergencyAlert(String email, String subject, String body) {
+        if (!enabled) return false;
+
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
+            helper.setFrom(from);
+            helper.setTo(email);
+            helper.setSubject(subject);
+            helper.setText("""
+                    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#334044;line-height:1.6">
+                      <h2 style="color:#527b68">Aviso do Planner de Vida</h2>
+                      <p>%s</p>
+                    </div>
+                    """.formatted(escapeHtml(body)), true);
+            mailSender.send(message);
+            return true;
+        } catch (MessagingException | MailException error) {
+            log.error("Não foi possível enviar o alerta de emergência por e-mail", error);
+            return false;
+        }
     }
 
     public boolean sendVerificationCode(String name, String email, String code) {

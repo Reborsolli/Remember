@@ -261,6 +261,38 @@ html.dark-mode a {
   body.medication-report-printing .medication-report-no-print {
     display: none !important;
   }
+  body.weekly-summary-printing .sidebar,
+  body.weekly-summary-printing .topbar,
+  body.weekly-summary-printing .page-back-button,
+  body.weekly-summary-printing .weekly-summary-page > :not(.weekly-summary-print-area) {
+    display: none !important;
+  }
+
+  body.weekly-summary-printing .app-shell {
+    display: block !important;
+    min-height: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body.weekly-summary-printing .main-area {
+    margin: 0 !important;
+  }
+
+  body.weekly-summary-printing .page-content {
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.weekly-summary-printing .weekly-summary-print-area {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    color: #000 !important;
+  }
 }
 
 /* Material Icons — evita que os nomes dos ícones apareçam como texto */

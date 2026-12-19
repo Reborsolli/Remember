@@ -1,6 +1,7 @@
 package com.plannerdavida.plannerdavida.service;
 
 import com.plannerdavida.plannerdavida.entity.EmergencyContactSettings;
+import com.plannerdavida.plannerdavida.entity.EmergencyAlertLog;
 import com.plannerdavida.plannerdavida.entity.Medication;
 import com.plannerdavida.plannerdavida.entity.PlannerEvent;
 import com.plannerdavida.plannerdavida.entity.User;
@@ -19,6 +20,9 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -29,6 +33,7 @@ class EmergencyAlertServiceTest {
     private final MedicationTakenRepository taken = mock(MedicationTakenRepository.class);
     private final PlannerEventRepository events = mock(PlannerEventRepository.class);
     private final WhatsAppCloudApiService whatsapp = mock(WhatsAppCloudApiService.class);
+    private final EmailService email = mock(EmailService.class);
 
     @Test
     void doesNotScanOrSendWhenWhatsAppIsNotConfigured() throws Exception {
@@ -56,8 +61,6 @@ class EmergencyAlertServiceTest {
         )).thenReturn(Optional.empty());
         when(events.findByUserIdAndEventDateAndUrgency(9L, LocalDate.of(2026, 3, 5), "no-delay"))
                 .thenReturn(List.of());
-        when(logs.existsByUserIdAndAlertKey(9L, "medication-late:17:2026-03-05"))
-                .thenReturn(false);
         when(logs.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         createService("2026-03-05T08:31:00Z").scanScheduledAlerts();
@@ -66,7 +69,7 @@ class EmergencyAlertServiceTest {
                 "+5511999999999",
                 "Uma dose programada ainda não foi confirmada."
         );
-        verify(logs).save(any());
+        verify(logs, times(2)).save(any());
     }
 
     @Test
@@ -81,8 +84,6 @@ class EmergencyAlertServiceTest {
         when(event.getStartTime()).thenReturn(LocalTime.of(9, 30));
         when(events.findByUserIdAndEventDateAndUrgency(9L, LocalDate.of(2026, 3, 5), "no-delay"))
                 .thenReturn(List.of(event));
-        when(logs.existsByUserIdAndAlertKey(9L, "event-reminder:22:2026-03-05:09:30"))
-                .thenReturn(false);
         when(logs.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         createService("2026-03-05T08:31:00Z").scanScheduledAlerts();
@@ -108,8 +109,6 @@ class EmergencyAlertServiceTest {
         when(event.getStartTime()).thenReturn(LocalTime.of(23, 31));
         when(events.findByUserIdAndEventDateAndUrgency(9L, LocalDate.of(2026, 3, 6), "no-delay"))
                 .thenReturn(List.of(event));
-        when(logs.existsByUserIdAndAlertKey(9L, "event-reminder:23:2026-03-06:23:31"))
-                .thenReturn(false);
         when(logs.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         createService("2026-03-05T23:31:00Z").scanScheduledAlerts();
@@ -125,7 +124,6 @@ class EmergencyAlertServiceTest {
         when(whatsapp.isConfigured()).thenReturn(true);
         EmergencyContactSettings contact = enabledContact();
         when(contacts.findByUserId(9L)).thenReturn(Optional.of(contact));
-        when(logs.existsByUserIdAndAlertKey(9L, "event-created:22")).thenReturn(false);
         when(logs.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         User user = mock(User.class);
@@ -142,6 +140,71 @@ class EmergencyAlertServiceTest {
         );
     }
 
+    @Test
+    void sendsManualHelpOnEveryConfiguredChannelAndRecordsStatus() throws Exception {
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(12L);
+        when(user.getName()).thenReturn("Ana");
+        EmergencyContactSettings contact = enabledContact();
+        contact.setUserId(12L);
+        contact.setEmailAddress("trusted@example.com");
+        when(contacts.findByUserId(12L)).thenReturn(Optional.of(contact));
+        when(whatsapp.isConfigured()).thenReturn(true);
+        when(email.isEnabled()).thenReturn(true);
+        when(email.sendEmergencyAlert(eq("trusted@example.com"), eq("Pedido de ajuda — Planner de Vida"), anyString()))
+                .thenReturn(true);
+        when(logs.findByUserIdAndAlertKeyAndChannel(eq(12L), anyString(), anyString())).thenReturn(Optional.empty());
+        when(logs.save(any(EmergencyAlertLog.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = createService("2026-03-05T08:31:00Z").sendManualSos(user);
+
+        assertTrue(result.accepted());
+        assertEquals(2, result.alerts().size());
+        assertTrue(result.alerts().stream().allMatch(alert -> "sent".equals(alert.status())));
+        verify(whatsapp).sendGenericTemplate(eq("+5511999999999"), anyString());
+        verify(email).sendEmergencyAlert(eq("trusted@example.com"), eq("Pedido de ajuda — Planner de Vida"), anyString());
+    }
+
+    @Test
+    void recordsFailureAndDoesNotSendWhenContactHasNotAuthorizedAlerts() throws Exception {
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(12L);
+        EmergencyContactSettings contact = enabledContact();
+        contact.setUserId(12L);
+        contact.setConsent(false);
+        when(contacts.findByUserId(12L)).thenReturn(Optional.of(contact));
+        when(logs.save(any(EmergencyAlertLog.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = createService("2026-03-05T08:31:00Z").sendManualSos(user);
+
+        assertFalse(result.accepted());
+        assertEquals("failed", result.alerts().getFirst().status());
+        assertEquals("none", result.alerts().getFirst().channel());
+        verify(whatsapp, never()).sendGenericTemplate(any(), any());
+        verify(email, never()).sendEmergencyAlert(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void recordsProviderFailureForTheManualAlertChannel() throws Exception {
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(12L);
+        EmergencyContactSettings contact = enabledContact();
+        contact.setUserId(12L);
+        when(contacts.findByUserId(12L)).thenReturn(Optional.of(contact));
+        when(whatsapp.isConfigured()).thenReturn(true);
+        when(logs.findByUserIdAndAlertKeyAndChannel(eq(12L), anyString(), eq("whatsapp")))
+                .thenReturn(Optional.empty());
+        when(logs.save(any(EmergencyAlertLog.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        doThrow(new java.io.IOException("provider down"))
+                .when(whatsapp).sendGenericTemplate(any(), any());
+
+        var result = createService("2026-03-05T08:31:00Z").sendManualSos(user);
+
+        assertFalse(result.accepted());
+        assertEquals("failed", result.alerts().getFirst().status());
+        assertEquals("Delivery failed through whatsapp", result.alerts().getFirst().errorMessage());
+    }
+
     private EmergencyAlertService createService(String instant) {
         return new EmergencyAlertService(
                 contacts,
@@ -150,6 +213,7 @@ class EmergencyAlertServiceTest {
                 taken,
                 events,
                 whatsapp,
+                email,
                 Clock.fixed(Instant.parse(instant), ZoneOffset.UTC)
         );
     }

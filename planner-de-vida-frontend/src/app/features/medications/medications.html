@@ -130,7 +130,7 @@
     }
   </section>
 
-  <div class="med-tip"><mat-icon>notifications_active</mat-icon> As notificações do navegador dependem deste aparelho. Configure alertas automáticos pelo WhatsApp em “Contato de emergência”.</div>
+  <div class="med-tip"><mat-icon>notifications_active</mat-icon> As notificações do navegador dependem deste aparelho. Configure o contato para alertas automáticos por WhatsApp ou e-mail.</div>
 
   @if (emergencyContactModalOpen) {
     <div class="modal-backdrop" (click)="closeEmergencyContactSettings()">
@@ -149,19 +149,25 @@
           </div>
         }
 
-        @if (emergencyContactLoaded && !emergencyContact.whatsappConfigured) {
+        @if (emergencyContactLoaded && !emergencyContact.whatsappConfigured && !emergencyContact.emailConfigured) {
           <div class="emergency-provider-status" role="status">
-            O envio automático está aguardando a configuração segura da WhatsApp Cloud API no servidor. Seus dados ficam salvos, mas nenhuma mensagem será enviada até a integração estar pronta.
+            Os serviços de envio ainda não estão habilitados no servidor. Seus dados ficam salvos, mas os avisos não serão enviados até a configuração estar pronta.
           </div>
         } @else if (emergencyContactLoaded) {
           <div class="emergency-provider-status ready" role="status">
-            Credenciais da WhatsApp Cloud API encontradas. O envio também depende de um modelo genérico aprovado pela Meta.
+            @if (emergencyContact.whatsappConfigured) {
+              WhatsApp disponível; o envio depende de um modelo genérico aprovado pela Meta.
+            }
+            @if (emergencyContact.emailConfigured) {
+              E-mail disponível para alertas.
+            }
           </div>
         }
 
         <div class="form-grid emergency-contact-form">
           <label><span>Nome do contato</span><input [(ngModel)]="emergencyContact.contactName" maxlength="120" placeholder="Nome"></label>
-          <label><span>WhatsApp com código do país</span><input [(ngModel)]="emergencyContact.phoneE164" type="tel" autocomplete="tel" placeholder="+55 11 99999-9999"></label>
+          <label><span>WhatsApp (opcional)</span><input [(ngModel)]="emergencyContact.phoneE164" type="tel" autocomplete="tel" placeholder="+55 11 99999-9999"></label>
+          <label><span>E-mail (opcional)</span><input [(ngModel)]="emergencyContact.emailAddress" type="email" autocomplete="email" maxlength="254" placeholder="contato@exemplo.com"></label>
           <label><span>Avisar se a dose não for marcada (minutos)</span><input [(ngModel)]="emergencyContact.medicationLateMinutes" type="number" min="5" max="240" step="5"></label>
           <label><span>Avisar antes de compromisso inadiável (minutos)</span><input [(ngModel)]="emergencyContact.urgentReminderMinutes" type="number" min="5" max="1440" step="5"></label>
           <label class="full emergency-checkbox">
@@ -178,7 +184,7 @@
           <div class="modal-error"><mat-icon>error_outline</mat-icon><span>{{ emergencyContactError }}</span></div>
         }
         <div class="modal-actions emergency-contact-actions">
-          @if (emergencyContact.contactName || emergencyContact.phoneE164) {
+          @if (emergencyContact.contactName || emergencyContact.phoneE164 || emergencyContact.emailAddress) {
             <button type="button" class="emergency-remove" [disabled]="!emergencyContactLoaded || emergencyContactSaving" (click)="deleteEmergencyContactSettings()">Remover contato</button>
           }
           <button type="button" class="modal-cancel" [disabled]="emergencyContactSaving" (click)="closeEmergencyContactSettings()">Cancelar</button>

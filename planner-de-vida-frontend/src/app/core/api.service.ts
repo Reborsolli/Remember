@@ -47,12 +47,36 @@ export interface MedicationReport {
 export interface EmergencyContactSettings {
   contactName: string;
   phoneE164: string;
+  emailAddress: string;
   enabled: boolean;
   consent: boolean;
   medicationLateMinutes: number;
   urgentReminderMinutes: number;
   timeZone: string;
   whatsappConfigured: boolean;
+  emailConfigured: boolean;
+}
+export interface EmergencyAlertStatus {
+  id: number;
+  channel: 'whatsapp' | 'email' | 'none';
+  alertType: string;
+  status: 'pending' | 'sent' | 'failed';
+  attemptedAt: string;
+  errorMessage: string | null;
+}
+export interface EmergencySosResult {
+  accepted: boolean;
+  message: string;
+  alerts: EmergencyAlertStatus[];
+}
+export interface EssentialInfo {
+  importantContacts: string;
+  allergies: string;
+  bloodType: string;
+  continuousMedications: string;
+  importantLocations: string;
+  emergencyInstructions: string;
+  updatedAt: string | null;
 }
 export interface Note { id:number; title:string; content:string; createdAt:string; updatedAt:string; }
 export interface NoteAudioInfo { id: number; contentType: string; sizeBytes: number; }
@@ -60,6 +84,22 @@ export interface MetricEntry { id:number; type:string; minutes:number; entryDate
 export interface Reminder { id:number; title:string; reminderDate?:string; reminderTime?:string; completed:boolean; }
 export type MoodType = 'happy' | 'sad' | 'apathetic' | 'anxious' | 'angry' | 'fatigued';
 export interface MoodEntry { id: number; mood: MoodType; recordedAt: string; }
+export interface WhereStoppedState { noteText: string | null; recordedAt: string | null; }
+export type EnergyLevel = 'low' | 'medium' | 'high';
+export interface DailyEnergy { date: string; energyLevel: EnergyLevel | null; recordedAt: string | null; }
+export interface RoutineStep { id: number; title: string; position: number; completed: boolean; }
+export interface ReusableRoutine { id: number; title: string; steps: RoutineStep[]; }
+export interface WeeklySummaryHabit { id: number; name: string; completionDates: string[]; }
+export interface WeeklySummaryPayload {
+  from: string;
+  to: string;
+  generatedAt: string;
+  moods: MoodEntry[];
+  energy: DailyEnergy[];
+  medications: MedicationReport;
+  habits: WeeklySummaryHabit[];
+  events: PlannerEvent[];
+}
 
 @Injectable({providedIn:'root'})
 export class ApiService {
@@ -240,6 +280,39 @@ export class ApiService {
   createMoodEntry(entry: { mood: MoodType; clientId: string; recordedAt?: string }) {
     return this.http.post<MoodEntry>(`${this.base}/moods`, entry).pipe(timeout(10000));
   }
+  whereStopped() {
+    return this.http.get<WhereStoppedState>(`${this.base}/where-stopped`).pipe(timeout(10000));
+  }
+  saveWhereStopped(noteText: string) {
+    return this.http.put<WhereStoppedState>(`${this.base}/where-stopped`, { noteText }).pipe(timeout(10000));
+  }
+  dailyEnergy(date: string): Observable<DailyEnergy> {
+    return this.http.get<DailyEnergy>(`${this.base}/energy`, { params: { date }, cache: 'no-store' }).pipe(timeout(10000));
+  }
+  saveDailyEnergy(date: string, energyLevel: EnergyLevel): Observable<DailyEnergy> {
+    return this.http.put<DailyEnergy>(`${this.base}/energy`, { date, energyLevel }).pipe(timeout(10000));
+  }
+  routines(date = this.isoToday()): Observable<ReusableRoutine[]> {
+    return this.http.get<ReusableRoutine[]>(`${this.base}/routines`, { params: { date }, cache: 'no-store' }).pipe(timeout(10000));
+  }
+  createRoutine(routine: { title: string; steps: string[] }): Observable<ReusableRoutine> {
+    return this.http.post<ReusableRoutine>(`${this.base}/routines`, routine).pipe(timeout(10000));
+  }
+  updateRoutine(id: number, routine: { title: string; steps: string[] }): Observable<ReusableRoutine> {
+    return this.http.put<ReusableRoutine>(`${this.base}/routines/${id}`, routine).pipe(timeout(10000));
+  }
+  deleteRoutine(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/routines/${id}`).pipe(timeout(10000));
+  }
+  completeRoutineStep(routineId: number, stepId: number, date = this.isoToday()): Observable<void> {
+    return this.http.post<void>(`${this.base}/routines/${routineId}/steps/${stepId}/completion`, null, { params: { date } }).pipe(timeout(10000));
+  }
+  uncompleteRoutineStep(routineId: number, stepId: number, date = this.isoToday()): Observable<void> {
+    return this.http.delete<void>(`${this.base}/routines/${routineId}/steps/${stepId}/completion`, { params: { date } }).pipe(timeout(10000));
+  }
+  resetRoutine(routineId: number, date = this.isoToday()): Observable<void> {
+    return this.http.delete<void>(`${this.base}/routines/${routineId}/completions`, { params: { date } }).pipe(timeout(10000));
+  }
   updateMoodEntry(id: number, mood: MoodType) {
     return this.http.put<MoodEntry>(`${this.base}/moods/${id}`, { mood }).pipe(timeout(10000));
   }
@@ -275,11 +348,27 @@ export class ApiService {
   emergencyContactSettings(): Observable<EmergencyContactSettings> {
     return this.http.get<EmergencyContactSettings>(`${this.base}/emergency-contact`).pipe(timeout(10000));
   }
-  saveEmergencyContactSettings(settings: Omit<EmergencyContactSettings, 'whatsappConfigured'>): Observable<EmergencyContactSettings> {
+  saveEmergencyContactSettings(settings: Omit<EmergencyContactSettings, 'whatsappConfigured' | 'emailConfigured'>): Observable<EmergencyContactSettings> {
     return this.http.put<EmergencyContactSettings>(`${this.base}/emergency-contact`, settings).pipe(timeout(10000));
   }
   deleteEmergencyContactSettings(): Observable<void> {
     return this.http.delete<void>(`${this.base}/emergency-contact`).pipe(timeout(10000));
+  }
+  emergencyAlertHistory(): Observable<EmergencyAlertStatus[]> {
+    return this.http.get<EmergencyAlertStatus[]>(`${this.base}/emergency-alerts`, { cache: 'no-store' }).pipe(timeout(10000));
+  }
+  requestEmergencyHelp(): Observable<EmergencySosResult> {
+    return this.http.post<EmergencySosResult>(`${this.base}/emergency-alerts/sos`, {}).pipe(timeout(15000));
+  }
+  weeklySummary(from: string, to: string): Observable<WeeklySummaryPayload> {
+    return this.http.get<WeeklySummaryPayload>(`${this.base}/summary/weekly`, { params: { from, to }, cache: 'no-store' }).pipe(timeout(15000));
+  }
+
+  essentialInfo(): Observable<EssentialInfo> {
+    return this.http.get<EssentialInfo>(`${this.base}/essential-info`).pipe(timeout(10000));
+  }
+  saveEssentialInfo(info: Omit<EssentialInfo, 'updatedAt'>): Observable<EssentialInfo> {
+    return this.http.put<EssentialInfo>(`${this.base}/essential-info`, info).pipe(timeout(10000));
   }
 
   notes(): Observable<Note[]> {

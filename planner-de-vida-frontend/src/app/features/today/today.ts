@@ -7,14 +7,18 @@ import { WeeklyPlanner } from '../weekly-planner/weekly-planner';
 import {
   ApiService,
   Dashboard,
+  DailyEnergy,
   DailyGoal,
+  EnergyLevel,
   HabitDay,
   MoodEntry,
   MoodType,
   MedicationDay,
   PlannerEvent,
   Priority,
-  RecurringMagnetTemplate
+  ReusableRoutine,
+  RecurringMagnetTemplate,
+  WhereStoppedState
 } from '../../core/api.service';
 
 
@@ -86,6 +90,14 @@ interface EventForm {
   repeatUntil: string;
 }
 
+interface FocusNowItem {
+  key: string;
+  label: string;
+  title: string;
+  kind: string;
+  time: string;
+}
+
 @Component({
   selector: 'app-today',
   standalone: true,
@@ -98,6 +110,33 @@ export class Today {
   private cdr = inject(ChangeDetectorRef);
 
   data: Dashboard | null = null;
+  whereStopped: WhereStoppedState | null = null;
+  whereStoppedDraft = '';
+  whereStoppedLoading = true;
+  whereStoppedSaving = false;
+  whereStoppedEditing = false;
+  whereStoppedError = '';
+  focusNow = false;
+  dailyEnergy: DailyEnergy | null = null;
+  energyLoading = true;
+  energySaving = false;
+  energyError = '';
+  readonly energyOptions: { level: EnergyLevel; label: string; icon: string }[] = [
+    { level: 'low', label: 'Baixa', icon: '🔋' },
+    { level: 'medium', label: 'Média', icon: '🔋' },
+    { level: 'high', label: 'Alta', icon: '⚡' }
+  ];
+  routines: ReusableRoutine[] = [];
+  routinesLoading = true;
+  routinesError = '';
+  routineEditorOpen = false;
+  routineTitleDraft = '';
+  routineStepsDraft = '';
+  editingRoutineId: number | null = null;
+  routineSaving = false;
+  routineBusyIds = new Set<number>();
+  routineStepBusyKeys = new Set<string>();
+  routineDeleteConfirmId: number | null = null;
 
   get greeting(): string {
     const hour = new Date().getHours();
@@ -1001,6 +1040,7 @@ export class Today {
 
   selectAgendaDay(date: string) {
     this.agendaDate = date;
+    this.loadDailyEnergy(date);
     const insideCurrentWeek = this.weekDays.some(day => day.date === date);
 
     if (!insideCurrentWeek) {
@@ -1098,8 +1138,321 @@ export class Today {
     this.buildHabitMonth();
     this.loadScreenPreferences();
     this.loadDayMood(this.agendaDate);
+    this.loadDailyEnergy(this.agendaDate);
+    this.loadRoutines();
+    this.loadMoodHistory();
+    this.loadWhereStopped();
     this.load();
     this.startMedicationAlarmWatcher();
+  }
+
+  private loadWhereStopped() {
+    this.whereStoppedLoading = true;
+    this.whereStoppedError = '';
+    this.api.whereStopped().subscribe({
+      next: state => {
+        this.whereStopped = state.noteText && state.recordedAt ? state : null;
+        this.whereStoppedLoading = false;
+      },
+      error: error => {
+        console.error('Erro ao carregar o registro Onde Parei:', error);
+        this.whereStoppedLoading = false;
+        this.whereStoppedError = 'Não foi possível carregar o último registro.';
+      }
+    });
+  }
+
+  private loadDailyEnergy(date: string) {
+    this.energyLoading = true;
+    this.energyError = '';
+    this.api.dailyEnergy(date).subscribe({
+      next: energy => {
+        this.dailyEnergy = energy;
+        this.energyLoading = false;
+      },
+      error: error => {
+        console.error('Erro ao carregar energia do dia:', error);
+        this.dailyEnergy = null;
+        this.energyLoading = false;
+        this.energyError = 'Não foi possível carregar sua energia. Tente novamente.';
+      }
+    });
+  }
+
+  setEnergyLevel(level: EnergyLevel) {
+    if (this.energySaving || this.energyLoading) return;
+    this.energySaving = true;
+    this.energyError = '';
+    this.api.saveDailyEnergy(this.agendaDate, level).subscribe({
+      next: energy => {
+        this.dailyEnergy = energy;
+        this.energySaving = false;
+      },
+      error: error => {
+        console.error('Erro ao salvar energia do dia:', error);
+        this.energySaving = false;
+        this.energyError = 'Não foi possível salvar. Tente novamente.';
+      }
+    });
+  }
+
+  private loadRoutines() {
+    this.routinesLoading = true;
+    this.routinesError = '';
+    this.api.routines().subscribe({
+      next: routines => {
+        this.routines = routines;
+        this.routinesLoading = false;
+      },
+      error: error => {
+        console.error('Erro ao carregar rotinas:', error);
+        this.routinesLoading = false;
+        this.routinesError = 'Não foi possível carregar suas rotinas.';
+      }
+    });
+  }
+
+  openRoutineEditor(routine?: ReusableRoutine) {
+    this.editingRoutineId = routine?.id ?? null;
+    this.routineTitleDraft = routine?.title ?? '';
+    this.routineStepsDraft = routine?.steps.map(step => step.title).join('\n') ?? '';
+    this.routinesError = '';
+    this.routineEditorOpen = true;
+  }
+
+  cancelRoutineEditor() {
+    if (this.routineSaving) return;
+    this.routineEditorOpen = false;
+    this.routinesError = '';
+  }
+
+  saveRoutine() {
+    const title = this.routineTitleDraft.trim();
+    const steps = this.routineStepsDraft.split(/\r?\n/).map(step => step.trim()).filter(Boolean);
+    if (!title || title.length > 80 || steps.length === 0 || steps.length > 12 || steps.some(step => step.length > 120)) {
+      this.routinesError = 'Informe um nome e de 1 a 12 etapas (até 120 caracteres cada).';
+      return;
+    }
+
+    this.routineSaving = true;
+    this.routinesError = '';
+    const request = { title, steps };
+    const save = this.editingRoutineId === null
+      ? this.api.createRoutine(request)
+      : this.api.updateRoutine(this.editingRoutineId, request);
+    save.subscribe({
+      next: () => {
+        this.routineSaving = false;
+        this.routineEditorOpen = false;
+        this.loadRoutines();
+      },
+      error: error => {
+        console.error('Erro ao salvar rotina:', error);
+        this.routineSaving = false;
+        this.routinesError = 'Não foi possível salvar a rotina. Tente novamente.';
+      }
+    });
+  }
+
+  toggleRoutineStep(routine: ReusableRoutine, stepId: number, completed: boolean) {
+    const key = `${routine.id}:${stepId}`;
+    if (this.routineStepBusyKeys.has(key)) return;
+    this.routineStepBusyKeys = new Set(this.routineStepBusyKeys).add(key);
+    this.routinesError = '';
+    const action = completed
+      ? this.api.uncompleteRoutineStep(routine.id, stepId)
+      : this.api.completeRoutineStep(routine.id, stepId);
+    action.subscribe({
+      next: () => {
+        this.routineStepBusyKeys.delete(key);
+        this.loadRoutines();
+      },
+      error: error => {
+        console.error('Erro ao atualizar etapa da rotina:', error);
+        this.routineStepBusyKeys.delete(key);
+        this.routinesError = 'Não foi possível atualizar a etapa. Tente novamente.';
+      }
+    });
+  }
+
+  isRoutineStepBusy(routineId: number, stepId: number): boolean {
+    return this.routineStepBusyKeys.has(`${routineId}:${stepId}`);
+  }
+
+  resetRoutine(routineId: number) {
+    if (this.routineBusyIds.has(routineId)) return;
+    this.routineBusyIds = new Set(this.routineBusyIds).add(routineId);
+    this.routinesError = '';
+    this.api.resetRoutine(routineId).subscribe({
+      next: () => {
+        this.routineBusyIds.delete(routineId);
+        this.loadRoutines();
+      },
+      error: error => {
+        console.error('Erro ao reiniciar rotina:', error);
+        this.routineBusyIds.delete(routineId);
+        this.routinesError = 'Não foi possível reiniciar a rotina. Tente novamente.';
+      }
+    });
+  }
+
+  requestDeleteRoutine(routineId: number) {
+    this.routineDeleteConfirmId = routineId;
+  }
+
+  cancelDeleteRoutine() {
+    this.routineDeleteConfirmId = null;
+  }
+
+  deleteRoutine(routineId: number) {
+    if (this.routineBusyIds.has(routineId)) return;
+    this.routineBusyIds = new Set(this.routineBusyIds).add(routineId);
+    this.routinesError = '';
+    this.api.deleteRoutine(routineId).subscribe({
+      next: () => {
+        this.routineBusyIds.delete(routineId);
+        this.routineDeleteConfirmId = null;
+        this.loadRoutines();
+      },
+      error: error => {
+        console.error('Erro ao excluir rotina:', error);
+        this.routineBusyIds.delete(routineId);
+        this.routinesError = 'Não foi possível excluir a rotina. Tente novamente.';
+      }
+    });
+  }
+
+  openWhereStoppedEditor() {
+    this.whereStoppedDraft = '';
+    this.whereStoppedError = '';
+    this.whereStoppedEditing = true;
+  }
+
+  cancelWhereStoppedEdit() {
+    if (this.whereStoppedSaving) return;
+    this.whereStoppedEditing = false;
+    this.whereStoppedError = '';
+  }
+
+  saveWhereStopped() {
+    const noteText = this.whereStoppedDraft.trim();
+    if (!noteText || this.whereStoppedSaving) {
+      if (!noteText) this.whereStoppedError = 'Escreva uma frase curta antes de salvar.';
+      return;
+    }
+
+    this.whereStoppedSaving = true;
+    this.whereStoppedError = '';
+    this.api.saveWhereStopped(noteText).subscribe({
+      next: state => {
+        this.whereStopped = state;
+        this.whereStoppedDraft = '';
+        this.whereStoppedEditing = false;
+        this.whereStoppedSaving = false;
+      },
+      error: error => {
+        console.error('Erro ao salvar o registro Onde Parei:', error);
+        this.whereStoppedSaving = false;
+        this.whereStoppedError = 'Não foi possível salvar. Tente novamente.';
+      }
+    });
+  }
+
+  formatWhereStoppedAt(recordedAt: string | null): string {
+    if (!recordedAt) return '';
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(new Date(recordedAt));
+  }
+
+  toggleFocusNow() {
+    this.focusNow = !this.focusNow;
+  }
+
+  get focusNowItems(): FocusNowItem[] {
+    const data = this.data;
+    if (!data) return [];
+
+    const viewingToday = data.date === this.api.isoToday();
+    const events = data.events
+      .filter(event => event.eventDate === data.date && !event.completed)
+      .sort((a, b) => (a.startTime ?? '99:99').localeCompare(b.startTime ?? '99:99'));
+
+    if (!viewingToday) {
+      const next = events[0];
+      return next
+        ? [{ key: `event-${next.id}`, label: 'Próximo compromisso', title: next.title, kind: 'Compromisso', time: next.startTime ? this.formatTime(next.startTime) : 'Sem horário definido' }]
+        : this.focusPriorityFallback();
+    }
+
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const scheduled = events
+      .filter(event => !!event.startTime)
+      .map(event => ({ event, start: this.minutesFromTime(event.startTime) }))
+      .filter((entry): entry is { event: PlannerEvent; start: number } => entry.start !== null);
+    const current = scheduled.find(({ event, start }) => {
+      const end = event.endTime ? this.minutesFromTime(event.endTime) : start + 60;
+      return start <= currentMinutes && end !== null && currentMinutes < end;
+    })?.event;
+    const upcoming = scheduled.find(entry => entry.start > currentMinutes)?.event;
+    const focusItems: FocusNowItem[] = [];
+
+    if (current) {
+      focusItems.push({
+        key: `event-${current.id}`,
+        label: 'Acontecendo agora',
+        title: current.title,
+        kind: 'Compromisso',
+        time: this.formatTime(current.startTime)
+      });
+    }
+
+    const next = upcoming ?? events.find(event => !event.startTime);
+    if (next) {
+      focusItems.push({
+        key: `event-${next.id}`,
+        label: current ? 'A seguir' : 'Próximo compromisso',
+        title: next.title,
+        kind: 'Compromisso',
+        time: next.startTime ? this.formatTime(next.startTime) : 'Sem horário definido'
+      });
+    } else if (!current) {
+      return this.focusPriorityFallback();
+    }
+
+    if (focusItems.length < 2) {
+      const priority = data.priorities.find(item => !item.completed);
+      if (priority && current) {
+        focusItems.push({
+          key: `priority-${priority.id}`,
+          label: current ? 'Próxima tarefa' : 'Tarefa para retomar',
+          title: priority.title,
+          kind: 'Tarefa',
+          time: ''
+        });
+      }
+    }
+    return focusItems;
+  }
+
+  private focusPriorityFallback(): FocusNowItem[] {
+    const priority = this.data?.priorities.find(item => !item.completed);
+    return priority
+      ? [{ key: `priority-${priority.id}`, label: 'Próxima tarefa', title: priority.title, kind: 'Tarefa', time: '' }]
+      : [];
+  }
+
+  private minutesFromTime(time?: string | null): number | null {
+    if (!time) return null;
+    const [hours, minutes] = time.split(':').map(Number);
+    if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+      return null;
+    }
+    return hours * 60 + minutes;
   }
 
   private loadRecurringMagnets() {

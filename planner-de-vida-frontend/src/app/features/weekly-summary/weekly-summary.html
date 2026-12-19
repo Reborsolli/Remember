@@ -1,0 +1,183 @@
+<div class="weekly-summary-page">
+  <header class="summary-hero">
+    <div>
+      <span class="summary-eyebrow"><mat-icon>summarize</mat-icon> ACOMPANHAMENTO</span>
+      <h1>Resumo semanal</h1>
+      <p>Um registro organizado para conversar com seu profissional de saúde.</p>
+    </div>
+  </header>
+
+  <form class="summary-controls summary-no-print" (ngSubmit)="loadSummary()">
+    <label>
+      <span>Último dia do período</span>
+      <input type="date" name="endDate" [(ngModel)]="endDate" [max]="today" required>
+    </label>
+    <span class="summary-period">
+      @if (summary) {
+        {{ formatDate(summary.from) }} – {{ formatDate(summary.to) }}
+      } @else {
+        Período de 7 dias
+      }
+    </span>
+    <div class="summary-actions">
+      <button type="submit" class="summary-refresh" [disabled]="loading">
+        <mat-icon>refresh</mat-icon>{{ loading ? 'Atualizando…' : 'Atualizar resumo' }}
+      </button>
+      <button type="button" class="summary-print" [disabled]="!canPrint" (click)="printSummary()">
+        <mat-icon>print</mat-icon>Imprimir / Salvar em PDF
+      </button>
+    </div>
+  </form>
+
+  @if (error) {
+    <div class="summary-state summary-error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error }}</span>
+      <button type="button" (click)="loadSummary()">Tentar novamente</button>
+    </div>
+  } @else if (loading) {
+    <div class="summary-state" role="status">
+      <mat-icon>hourglass_top</mat-icon>
+      <span>Preparando o resumo dos últimos 7 dias…</span>
+    </div>
+  }
+
+  @if (summary) {
+    <article class="weekly-summary-print-area" aria-labelledby="summary-title">
+      <header class="summary-report-header">
+        <div>
+          <span class="summary-eyebrow">RELATÓRIO DE ACOMPANHAMENTO</span>
+          <h2 id="summary-title">Resumo semanal para profissional</h2>
+          <p>Período: {{ formatDate(summary.from) }} a {{ formatDate(summary.to) }}</p>
+        </div>
+        <small>Gerado em {{ summary.generatedAt.toLocaleDateString('pt-BR') }}</small>
+      </header>
+
+      <div class="summary-disclaimer">
+        Resumo informativo baseado somente no que foi registrado no Planner. Não é avaliação nem orientação médica.
+        “Sem registro” não confirma que um medicamento não foi tomado ou que uma atividade não foi realizada.
+      </div>
+
+      <div class="summary-stats" aria-label="Resumo do período">
+        <div><strong>{{ summary.moods.length }}</strong><span>registros de humor</span></div>
+        <div><strong>{{ summary.energy.length }}</strong><span>registros de energia</span></div>
+        <div><strong>{{ medicationTakenCount }}</strong><span>doses marcadas</span></div>
+        <div><strong>{{ medicationUnrecordedCount }}</strong><span>doses sem registro</span></div>
+        <div><strong>{{ habitCompletionCount }}</strong><span>marcações de hábitos</span></div>
+        <div><strong>{{ summary.events.length }}</strong><span>compromissos registrados</span></div>
+      </div>
+
+      <section class="summary-section">
+        <div class="summary-section-heading">
+          <div><span class="summary-section-kicker">BEM-ESTAR</span><h3>Humor registrado</h3></div>
+          <strong>{{ summary.moods.length }} {{ summary.moods.length === 1 ? 'registro' : 'registros' }}</strong>
+        </div>
+        @if (moodTotals.length) {
+          <div class="mood-totals">
+            @for (item of moodTotals; track item.mood) {
+              <span>{{ item.emoji }} {{ item.label }} <strong>{{ item.count }}</strong></span>
+            }
+          </div>
+          <ul class="summary-list">
+            @for (entry of summary.moods; track entry.id) {
+              <li><time>{{ formatMoodDate(entry.recordedAt) }}</time><span>{{ moodEmoji(entry.mood) }} {{ moodLabel(entry.mood) }}</span></li>
+            }
+          </ul>
+        } @else {
+          <p class="summary-empty">Nenhum registro de humor neste período.</p>
+        }
+      </section>
+
+      <section class="summary-section">
+        <div class="summary-section-heading">
+          <div><span class="summary-section-kicker">BEM-ESTAR</span><h3>Energia e fadiga</h3></div>
+          <strong>{{ summary.energy.length }} {{ summary.energy.length === 1 ? 'registro' : 'registros' }}</strong>
+        </div>
+        @if (summary.energy.length) {
+          <ul class="summary-list">
+            @for (entry of summary.energy; track entry.date) {
+              <li><time>{{ formatDate(entry.date) }}</time><span>{{ energyIcon(entry.energyLevel || '') }} Energia {{ energyLabel(entry.energyLevel || '') }}</span></li>
+            }
+          </ul>
+        } @else {
+          <p class="summary-empty">Nenhum registro de energia neste período.</p>
+        }
+      </section>
+
+      <section class="summary-section">
+        <div class="summary-section-heading">
+          <div><span class="summary-section-kicker">CUIDADOS</span><h3>Medicamentos</h3></div>
+          <strong>{{ medicationTakenCount }} marcadas · {{ medicationUnrecordedCount }} sem registro</strong>
+        </div>
+        @if (summary.medications.entries.length) {
+          <div class="summary-table">
+            <div class="summary-table-row summary-table-head">
+              <span>Data e horário</span><span>Medicamento</span><span>Registro</span>
+            </div>
+            @for (entry of summary.medications.entries; track entry.date + '-' + entry.medicationId) {
+              <div class="summary-table-row">
+                <span>{{ formatDate(entry.date) }} · {{ formatTime(entry.time) }}</span>
+                <span class="summary-medication">
+                  <strong>{{ entry.name }}</strong>
+                  <small>{{ entry.dosage || 'Dosagem não informada' }} · {{ entry.quantity || 'Dose não informada' }}</small>
+                </span>
+                <span [class.summary-positive]="entry.taken">{{ entry.taken ? 'Marcado como tomado' : 'Sem registro' }}</span>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="summary-empty">Nenhuma dose cadastrada para este período.</p>
+        }
+      </section>
+
+      <section class="summary-section">
+        <div class="summary-section-heading">
+          <div><span class="summary-section-kicker">ROTINA</span><h3>Hábitos</h3></div>
+          <strong>{{ habitCompletionCount }} {{ habitCompletionCount === 1 ? 'marcação' : 'marcações' }}</strong>
+        </div>
+        @if (summary.habits.length) {
+          <ul class="summary-list habit-summary-list">
+            @for (habit of summary.habits; track habit.id) {
+              <li>
+                <strong>{{ habit.name }}</strong>
+                <span>
+                  @if (habit.completionDates.length) {
+                    Marcado em {{ formatCompletionDates(habit.completionDates) }}
+                  } @else {
+                    Nenhuma marcação registrada
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="summary-empty">Nenhum hábito ativo ou registro de hábito neste período.</p>
+        }
+      </section>
+
+      <section class="summary-section">
+        <div class="summary-section-heading">
+          <div><span class="summary-section-kicker">AGENDA</span><h3>Compromissos</h3></div>
+          <strong>{{ completedEventCount }} de {{ summary.events.length }} marcados como concluídos</strong>
+        </div>
+        @if (summary.events.length) {
+          <ul class="summary-list event-summary-list">
+            @for (event of summary.events; track event.id) {
+              <li>
+                <div><strong>{{ event.title }}</strong><small>{{ formatDate(event.eventDate) }} · {{ formatTime(event.startTime) }}</small></div>
+                <span [class.summary-positive]="event.completed">{{ event.completed ? 'Concluído' : 'Sem conclusão registrada' }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="summary-empty">Nenhum compromisso registrado neste período.</p>
+        }
+      </section>
+
+      <footer class="summary-footer">
+        Este arquivo contém informações pessoais de saúde. Revise antes de compartilhar e envie somente a quem você escolher.
+        O Planner não envia este resumo automaticamente.
+      </footer>
+    </article>
+  }
+</div>

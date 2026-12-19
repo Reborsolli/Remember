@@ -21,7 +21,17 @@
               "src/assets",
               { "glob": "_headers", "input": "src", "output": "/" }
             ],
-            "styles": ["src/styles.scss"]
+           "styles": ["src/styles.scss"],
+          "optimization": {
+            "scripts": true,
+            "styles": {
+              "minify": true,
+              "inlineCritical": true
+            },
+            "fonts": {
+              "inline": false
+            }
+          }
           },
           "configurations": {
             "production": {"budgets": [{"type":"initial","maximumWarning":"1MB","maximumError":"2MB"}], "outputHashing":"all"},
