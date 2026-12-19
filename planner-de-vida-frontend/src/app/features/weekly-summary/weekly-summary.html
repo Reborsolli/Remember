@@ -60,6 +60,7 @@
 
       <div class="summary-stats" aria-label="Resumo do período">
         <div><strong>{{ summary.moods.length }}</strong><span>registros de humor</span></div>
+        <div><strong>{{ summary.energy.length }}</strong><span>registros de energia</span></div>
         <div><strong>{{ medicationTakenCount }}</strong><span>doses marcadas</span></div>
         <div><strong>{{ medicationUnrecordedCount }}</strong><span>doses sem registro</span></div>
         <div><strong>{{ habitCompletionCount }}</strong><span>marcações de hábitos</span></div>
@@ -84,6 +85,22 @@
           </ul>
         } @else {
           <p class="summary-empty">Nenhum registro de humor neste período.</p>
+        }
+      </section>
+
+      <section class="summary-section">
+        <div class="summary-section-heading">
+          <div><span class="summary-section-kicker">BEM-ESTAR</span><h3>Energia e fadiga</h3></div>
+          <strong>{{ summary.energy.length }} {{ summary.energy.length === 1 ? 'registro' : 'registros' }}</strong>
+        </div>
+        @if (summary.energy.length) {
+          <ul class="summary-list">
+            @for (entry of summary.energy; track entry.date) {
+              <li><time>{{ formatDate(entry.date) }}</time><span>{{ energyIcon(entry.energyLevel || '') }} Energia {{ energyLabel(entry.energyLevel || '') }}</span></li>
+            }
+          </ul>
+        } @else {
+          <p class="summary-empty">Nenhum registro de energia neste período.</p>
         }
       </section>
 

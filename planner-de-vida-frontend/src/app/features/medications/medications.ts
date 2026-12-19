@@ -48,12 +48,14 @@ export class Medications implements OnInit {
   emergencyContact: EmergencyContactSettings = {
     contactName: '',
     phoneE164: '',
+    emailAddress: '',
     enabled: false,
     consent: false,
     medicationLateMinutes: 30,
     urgentReminderMinutes: 60,
     timeZone: '',
-    whatsappConfigured: false
+    whatsappConfigured: false,
+    emailConfigured: false
   };
 
   form: Medication = {
@@ -182,9 +184,18 @@ export class Medications implements OnInit {
 
   saveEmergencyContactSettings() {
     const phoneE164 = this.emergencyContact.phoneE164.trim().replace(/[\s()-]/g, '');
+    const emailAddress = this.emergencyContact.emailAddress.trim().toLowerCase();
+    if (phoneE164 && !/^\+[1-9]\d{7,14}$/.test(phoneE164)) {
+      this.emergencyContactError = 'Confira o WhatsApp no formato internacional, por exemplo +55 11 99999-9999.';
+      return;
+    }
+    if (emailAddress && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress)) {
+      this.emergencyContactError = 'Informe um endereço de e-mail válido.';
+      return;
+    }
     if (this.emergencyContact.enabled &&
-      (!this.emergencyContact.contactName.trim() || !phoneE164 || !this.emergencyContact.consent)) {
-      this.emergencyContactError = 'Informe o contato e confirme a autorização para ativar os avisos.';
+      (!this.emergencyContact.contactName.trim() || (!phoneE164 && !emailAddress) || !this.emergencyContact.consent)) {
+      this.emergencyContactError = 'Informe o nome, pelo menos um canal de contato e confirme a autorização.';
       return;
     }
 
@@ -193,6 +204,7 @@ export class Medications implements OnInit {
     const payload = {
       contactName: this.emergencyContact.contactName.trim(),
       phoneE164,
+      emailAddress,
       enabled: this.emergencyContact.enabled,
       consent: this.emergencyContact.consent,
       medicationLateMinutes: this.emergencyContact.medicationLateMinutes,
@@ -211,7 +223,7 @@ export class Medications implements OnInit {
       error: error => {
         console.error('Erro ao salvar contato de emergência:', error);
         this.emergencyContactSaving = false;
-        this.emergencyContactError = 'Não foi possível salvar. Confira o telefone no formato internacional, por exemplo +55 11 99999-9999.';
+        this.emergencyContactError = 'Não foi possível salvar. Confira o WhatsApp e o e-mail informados.';
         this.cdr.detectChanges();
       }
     });
@@ -225,12 +237,14 @@ export class Medications implements OnInit {
         this.emergencyContact = {
           contactName: '',
           phoneE164: '',
+          emailAddress: '',
           enabled: false,
           consent: false,
           medicationLateMinutes: 30,
           urgentReminderMinutes: 60,
           timeZone: this.browserTimeZone(),
-          whatsappConfigured: this.emergencyContact.whatsappConfigured
+          whatsappConfigured: this.emergencyContact.whatsappConfigured,
+          emailConfigured: this.emergencyContact.emailConfigured
         };
         this.emergencyContactSaving = false;
         this.emergencyContactModalOpen = false;

@@ -2,6 +2,7 @@ package com.plannerdavida.plannerdavida.controller;
 
 import com.plannerdavida.plannerdavida.entity.EmergencyContactSettings;
 import com.plannerdavida.plannerdavida.repository.EmergencyContactSettingsRepository;
+import com.plannerdavida.plannerdavida.service.EmailService;
 import com.plannerdavida.plannerdavida.service.UserService;
 import com.plannerdavida.plannerdavida.service.WhatsAppCloudApiService;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.DateTimeException;
 import java.time.ZoneId;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -23,19 +25,23 @@ import java.util.regex.Pattern;
 @RequestMapping("/api/emergency-contact")
 public class EmergencyContactController {
     private static final Pattern E164_PHONE = Pattern.compile("^\\+[1-9]\\d{7,14}$");
+    private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
     private final EmergencyContactSettingsRepository repository;
     private final UserService users;
     private final WhatsAppCloudApiService whatsapp;
+    private final EmailService email;
 
     public EmergencyContactController(
             EmergencyContactSettingsRepository repository,
             UserService users,
-            WhatsAppCloudApiService whatsapp
+            WhatsAppCloudApiService whatsapp,
+            EmailService email
     ) {
         this.repository = repository;
         this.users = users;
         this.whatsapp = whatsapp;
+        this.email = email;
     }
 
     @GetMapping
@@ -46,20 +52,28 @@ public class EmergencyContactController {
                 .orElseGet(() -> new ContactResponse(
                         "",
                         "",
+                        "",
                         false,
                         false,
                         30,
                         60,
                         "",
-                        whatsapp.isConfigured()
+                        whatsapp.isConfigured(),
+                        email.isEnabled()
                 ));
     }
 
     @PutMapping
     public ContactResponse saveSettings(@RequestBody ContactRequest request) {
+        if (request == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contact details are required");
+        }
         Long userId = users.defaultUser().getId();
         String name = request.contactName() == null ? "" : request.contactName().trim();
         String phone = normalizePhone(request.phoneE164());
+        String emailAddress = request.emailAddress() == null
+                ? ""
+                : request.emailAddress().trim().toLowerCase(Locale.ROOT);
         String timeZone = request.timeZone() == null ? "" : request.timeZone().trim();
         int medicationLateMinutes = request.medicationLateMinutes() == null
                 ? 30
@@ -68,14 +82,19 @@ public class EmergencyContactController {
                 ? 60
                 : request.urgentReminderMinutes();
 
-        if (name.length() > 120 || phone.length() > 16) {
+        if (name.length() > 120 || phone.length() > 16 || emailAddress.length() > 254) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contact details are too long");
         }
         if (!phone.isBlank() && !E164_PHONE.matcher(phone).matches()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Phone must use international E.164 format");
         }
-        if (request.enabled() && (name.isBlank() || phone.isBlank() || !request.consent())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A contact and consent are required to enable alerts");
+        if (!emailAddress.isBlank() && !EMAIL.matcher(emailAddress).matches()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a valid contact e-mail");
+        }
+        if (request.enabled() && (name.isBlank()
+                || (phone.isBlank() && emailAddress.isBlank())
+                || !request.consent())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A contact channel and consent are required to enable alerts");
         }
         if (medicationLateMinutes < 5 || medicationLateMinutes > 240
                 || urgentReminderMinutes < 5 || urgentReminderMinutes > 1440) {
@@ -96,6 +115,7 @@ public class EmergencyContactController {
                 });
         settings.setContactName(name);
         settings.setPhoneE164(phone);
+        settings.setEmailAddress(emailAddress);
         settings.setEnabled(request.enabled());
         settings.setConsent(request.consent());
         settings.setMedicationLateMinutes(medicationLateMinutes);
@@ -116,12 +136,14 @@ public class EmergencyContactController {
         return new ContactResponse(
                 settings.getContactName(),
                 settings.getPhoneE164(),
+                settings.getEmailAddress(),
                 settings.isEnabled(),
                 settings.isConsent(),
                 settings.getMedicationLateMinutes(),
                 settings.getUrgentReminderMinutes(),
                 settings.getTimeZone(),
-                whatsapp.isConfigured()
+                whatsapp.isConfigured(),
+                email.isEnabled()
         );
     }
 
@@ -133,6 +155,7 @@ public class EmergencyContactController {
     public record ContactRequest(
             String contactName,
             String phoneE164,
+            String emailAddress,
             boolean enabled,
             boolean consent,
             Integer medicationLateMinutes,
@@ -143,11 +166,13 @@ public class EmergencyContactController {
     public record ContactResponse(
             String contactName,
             String phoneE164,
+            String emailAddress,
             boolean enabled,
             boolean consent,
             int medicationLateMinutes,
             int urgentReminderMinutes,
             String timeZone,
-            boolean whatsappConfigured
+            boolean whatsappConfigured,
+            boolean emailConfigured
     ) {}
 }

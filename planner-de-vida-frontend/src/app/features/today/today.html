@@ -39,7 +39,83 @@
 }
 
 @if (!loading && !error && data) {
-<div class="dashboard" [class.board-first]="screenPreferences.homeOrder === 'board'" [class.weekly-first]="screenPreferences.homeOrder === 'weekly'" [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId" [class.compact-agenda]="!screenPreferences.medications && !screenPreferences.habits">
+<div class="dashboard" [class.board-first]="screenPreferences.homeOrder === 'board'" [class.weekly-first]="screenPreferences.homeOrder === 'weekly'" [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId" [class.compact-agenda]="!screenPreferences.medications && !screenPreferences.habits" [class.focus-now-mode]="focusNow">
+  <section class="where-stopped-card" aria-labelledby="where-stopped-title">
+    <div class="where-stopped-copy">
+      <h2 id="where-stopped-title">🧭 Onde Parei</h2>
+      @if (whereStoppedLoading) {
+        <p role="status">Carregando seu último registro…</p>
+      } @else if (whereStopped) {
+        <p class="where-stopped-note">{{ whereStopped.noteText }}</p>
+        <time>{{ formatWhereStoppedAt(whereStopped.recordedAt) }}</time>
+      } @else if (!whereStoppedError) {
+        <p>Registre uma frase para lembrar onde retomar.</p>
+      }
+      @if (whereStoppedError) {
+        <p class="where-stopped-error" role="alert">{{ whereStoppedError }}</p>
+        @if (!whereStoppedEditing) {
+          <button type="button" class="where-stopped-retry" (click)="loadWhereStopped()">🔄 Tentar novamente</button>
+        }
+      }
+    </div>
+    @if (whereStoppedEditing) {
+      <form class="where-stopped-form" (ngSubmit)="saveWhereStopped()">
+        <label for="where-stopped-note">O que você estava fazendo?</label>
+        <textarea id="where-stopped-note" name="whereStoppedNote" [(ngModel)]="whereStoppedDraft" maxlength="280" rows="2" placeholder="Ex.: Estava organizando a mesa"></textarea>
+        <div>
+          <button type="button" class="where-stopped-cancel" [disabled]="whereStoppedSaving" (click)="cancelWhereStoppedEdit()">↩️ Cancelar</button>
+          <button type="submit" class="where-stopped-save" [disabled]="whereStoppedSaving || !whereStoppedDraft.trim()">{{ whereStoppedSaving ? 'Salvando…' : '💾 Salvar registro' }}</button>
+        </div>
+      </form>
+    } @else {
+      <button type="button" class="where-stopped-add" [disabled]="whereStoppedLoading" (click)="openWhereStoppedEditor()">✍️ Registrar onde parei</button>
+    }
+  </section>
+
+  @if (focusNow) {
+    <section class="focus-now-panel" aria-labelledby="focus-now-title">
+      <header>
+        <div><span>UM PASSO DE CADA VEZ</span><h2 id="focus-now-title">🎯 Foco no Agora</h2></div>
+        <button type="button" (click)="toggleFocusNow()">📋 Voltar ao dia completo</button>
+      </header>
+      @if (dailyEnergy?.energyLevel === 'low') {
+        <div class="low-energy-focus">
+          <p>🔋 Com energia baixa, priorize apenas medicamentos e descanso.</p>
+          @if (isAgendaToday() && data.medications.length) {
+            <h3>💊 Medicamentos de hoje</h3>
+            @for (medication of data.medications; track medication.id) {
+              <button
+                type="button"
+                class="low-energy-medication"
+                [disabled]="isMedicationSaving(medication.id)"
+                (click)="toggleMedication(medication)">
+                <span>{{ medication.taken ? '✅' : '⬜' }} {{ formatTime(medication.time) }} — {{ medication.name }}</span>
+                <strong>{{ medication.taken ? 'Tomado' : 'Marcar como tomado' }}</strong>
+              </button>
+            }
+          } @else if (isAgendaToday()) {
+            <p>Não há medicamentos programados para hoje.</p>
+          } @else {
+            <p>Para conferir medicamentos, volte para a visão de hoje.</p>
+          }
+          <p class="rest-reminder">🌿 Uma pausa para descansar também é uma prioridade.</p>
+        </div>
+      } @else if (focusNowItems.length) {
+        <div class="focus-now-items">
+          @for (item of focusNowItems; track item.key) {
+            <article>
+              <span>{{ item.label }}</span>
+              <strong>{{ item.title }}</strong>
+              <small>{{ item.kind }}{{ item.time ? ' · ' + item.time : '' }}</small>
+            </article>
+          }
+        </div>
+      } @else {
+        <p class="focus-now-empty">Não há um compromisso ou tarefa pendente agora. Você pode descansar ou escolher algo quando estiver pronta.</p>
+      }
+    </section>
+  }
+
   <section class="welcome">
     <div class="welcome-identity">
       <div class="welcome-info">
@@ -82,6 +158,36 @@
             <small class="mood-save-error" role="alert">{{ moodActionError }}</small>
           }
         </div>
+        <div class="energy-check" aria-labelledby="energy-check-title">
+          <span id="energy-check-title">🔋 Como está sua energia?</span>
+          @if (energyLoading) {
+            <small role="status">Carregando…</small>
+          } @else {
+            <div class="energy-options">
+              @for (option of energyOptions; track option.level) {
+                <button
+                  type="button"
+                  [class.selected]="dailyEnergy?.energyLevel === option.level"
+                  [attr.aria-pressed]="dailyEnergy?.energyLevel === option.level"
+                  [disabled]="energySaving"
+                  (click)="setEnergyLevel(option.level)">
+                  <span aria-hidden="true">{{ option.icon }}</span>
+                  <span>{{ option.label }}</span>
+                </button>
+              }
+            </div>
+          }
+          @if (energySaving) {
+            <small role="status">Salvando energia…</small>
+          }
+          @if (energyError) {
+            <small class="energy-error" role="alert">{{ energyError }}</small>
+          }
+          @if (dailyEnergy?.energyLevel === 'low') {
+            <p class="low-energy-reminder">Com energia baixa, priorize medicamentos e descanso. Um passo de cada vez.</p>
+          }
+        </div>
+        <button type="button" class="focus-now-toggle" (click)="toggleFocusNow()">🎯 Foco no Agora</button>
       </div>
     </div>
 
@@ -363,7 +469,67 @@
     </div>
 
     <div class="column right">
-      
+      <article class="panel reusable-routines" aria-labelledby="routines-title">
+        <div class="routine-heading">
+          <div><span class="routine-kicker">PASSO A PASSO</span><h2 id="routines-title">🔁 Minhas rotinas</h2></div>
+          <button type="button" class="routine-add" (click)="openRoutineEditor()">➕ Nova rotina</button>
+        </div>
+        <p class="routine-help">Checklists que você pode usar novamente todos os dias.</p>
+        @if (routinesError) {
+          <p class="routine-error" role="alert">{{ routinesError }}</p>
+        }
+        @if (routinesLoading) {
+          <p role="status">Carregando suas rotinas…</p>
+        } @else if (routines.length === 0 && !routineEditorOpen) {
+          <p class="routine-empty">Nenhuma rotina criada. Você pode começar com etapas simples.</p>
+        }
+        @for (routine of routines; track routine.id) {
+          <section class="routine-card" [attr.aria-label]="'Rotina: ' + routine.title">
+            <h3>{{ routine.title }}</h3>
+            <div class="routine-steps">
+              @for (step of routine.steps; track step.id) {
+                <button
+                  type="button"
+                  class="routine-step"
+                  [class.completed]="step.completed"
+                  [attr.aria-pressed]="step.completed"
+                  [disabled]="isRoutineStepBusy(routine.id, step.id)"
+                  (click)="toggleRoutineStep(routine, step.id, step.completed)">
+                  <span aria-hidden="true">{{ step.completed ? '✅' : '⬜' }}</span>
+                  <span>{{ step.title }}</span>
+                </button>
+              }
+            </div>
+            @if (routineDeleteConfirmId === routine.id) {
+              <div class="routine-delete-confirm" role="group" aria-label="Confirmar exclusão da rotina">
+                <span>Excluir esta rotina?</span>
+                <button type="button" (click)="deleteRoutine(routine.id)" [disabled]="routineBusyIds.has(routine.id)">🗑️ Sim, excluir</button>
+                <button type="button" (click)="cancelDeleteRoutine()">↩️ Manter</button>
+              </div>
+            } @else {
+              <div class="routine-actions">
+                <button type="button" (click)="openRoutineEditor(routine)">✏️ Editar</button>
+                <button type="button" (click)="resetRoutine(routine.id)" [disabled]="routineBusyIds.has(routine.id)">↻ Reiniciar hoje</button>
+                <button type="button" (click)="requestDeleteRoutine(routine.id)">🗑️ Excluir</button>
+              </div>
+            }
+          </section>
+        }
+        @if (routineEditorOpen) {
+          <form class="routine-editor" (ngSubmit)="saveRoutine()">
+            <h3>{{ editingRoutineId === null ? 'Criar uma rotina' : 'Editar rotina' }}</h3>
+            <label for="routine-title">Nome da rotina</label>
+            <input id="routine-title" name="routineTitle" [(ngModel)]="routineTitleDraft" maxlength="80" placeholder="Ex.: Antes de sair de casa" required>
+            <label for="routine-steps">Uma etapa por linha (até 12)</label>
+            <textarea id="routine-steps" name="routineSteps" [(ngModel)]="routineStepsDraft" rows="5" placeholder="Conferir a chave&#10;Pegar os medicamentos"></textarea>
+            <div class="routine-editor-actions">
+              <button type="button" (click)="cancelRoutineEditor()" [disabled]="routineSaving">↩️ Cancelar</button>
+              <button type="submit" [disabled]="routineSaving">{{ routineSaving ? 'Salvando…' : '💾 Salvar rotina' }}</button>
+            </div>
+          </form>
+        }
+      </article>
+
       @if (screenPreferences.habits) {
       <article class="panel habits">
         <div class="panel-title">

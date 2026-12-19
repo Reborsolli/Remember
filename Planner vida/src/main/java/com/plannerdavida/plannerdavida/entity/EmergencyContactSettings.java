@@ -23,6 +23,9 @@ public class EmergencyContactSettings {
     @Column(name = "phone_e164", nullable = false, length = 16)
     private String phoneE164 = "";
 
+    @Column(name = "email_address", nullable = false, length = 254)
+    private String emailAddress = "";
+
     @Column(nullable = false)
     private boolean enabled;
 
@@ -45,6 +48,8 @@ public class EmergencyContactSettings {
     public void setContactName(String contactName) { this.contactName = contactName; }
     public String getPhoneE164() { return phoneE164; }
     public void setPhoneE164(String phoneE164) { this.phoneE164 = phoneE164; }
+    public String getEmailAddress() { return emailAddress; }
+    public void setEmailAddress(String emailAddress) { this.emailAddress = emailAddress; }
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
     public boolean isConsent() { return consent; }

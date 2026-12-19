@@ -4,7 +4,7 @@ import { filter } from 'rxjs/operators';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from './core/api.service';
+import { ApiService, EmergencyAlertStatus } from './core/api.service';
 import { AuthStorage } from './core/auth-storage';
 
 @Component({
@@ -26,6 +26,13 @@ export class App {
   showBackButton = false;
   dailyPhrase = '';
   userName = 'Usuário';
+  sosDialogOpen = false;
+  sosSending = false;
+  sosHistoryLoading = false;
+  sosError = '';
+  sosOutcome = '';
+  sosAccepted: boolean | null = null;
+  sosHistory: EmergencyAlertStatus[] = [];
 
   get userInitial(): string {
     return (this.userName.trim().charAt(0) || 'U').toUpperCase();
@@ -130,6 +137,81 @@ export class App {
     this.api.logout().subscribe({ error: () => {} });
     this.authStorage.clearSession();
     this.router.navigateByUrl('/login');
+  }
+
+  openSosDialog() {
+    this.sosDialogOpen = true;
+    this.sosError = '';
+    this.sosOutcome = '';
+    this.sosAccepted = null;
+    this.loadEmergencyAlertHistory();
+  }
+
+  closeSosDialog() {
+    if (this.sosSending) return;
+    this.sosDialogOpen = false;
+  }
+
+  sendEmergencyHelp() {
+    if (this.sosSending) return;
+    this.sosSending = true;
+    this.sosError = '';
+    this.sosOutcome = '';
+    this.sosAccepted = null;
+    this.api.requestEmergencyHelp().subscribe({
+      next: result => {
+        this.sosOutcome = result.message;
+        this.sosAccepted = result.accepted;
+        this.sosSending = false;
+        this.loadEmergencyAlertHistory();
+      },
+      error: error => {
+        console.error('Erro ao pedir ajuda:', error);
+        this.sosSending = false;
+        this.sosError = 'Não foi possível enviar o pedido. Verifique a conexão e o contato de emergência.';
+      }
+    });
+  }
+
+  loadEmergencyAlertHistory() {
+    this.sosHistoryLoading = true;
+    this.api.emergencyAlertHistory().subscribe({
+      next: history => {
+        this.sosHistory = history;
+        this.sosHistoryLoading = false;
+      },
+      error: error => {
+        console.error('Erro ao carregar histórico de alertas:', error);
+        this.sosHistoryLoading = false;
+        this.sosError = 'Não foi possível carregar o histórico de alertas.';
+      }
+    });
+  }
+
+  formatAlertTime(value: string) {
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(new Date(value));
+  }
+
+  alertChannelLabel(channel: EmergencyAlertStatus['channel']) {
+    return channel === 'whatsapp' ? 'WhatsApp' : channel === 'email' ? 'E-mail' : 'Sem canal';
+  }
+
+  alertStatusLabel(status: EmergencyAlertStatus['status']) {
+    return status === 'sent' ? 'Enviado' : status === 'pending' ? 'Pendente' : 'Falha';
+  }
+
+  alertTypeLabel(type: string) {
+    if (type === 'manual_sos') return 'Pedido manual de ajuda';
+    if (type === 'medication late') return 'Dose não confirmada';
+    if (type === 'urgent event created') return 'Compromisso importante adicionado';
+    if (type === 'urgent event reminder') return 'Lembrete de compromisso';
+    return 'Alerta automático';
   }
 
   openScreenPreferences() {

@@ -1,16 +1,15 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { forkJoin } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import {
   ApiService,
-  Habit,
-  HabitCompletion,
+  DailyEnergy,
   MedicationReport,
   MoodEntry,
   MoodType,
-  PlannerEvent
+  PlannerEvent,
+  WeeklySummaryHabit
 } from '../../core/api.service';
 
 interface MoodOption {
@@ -19,19 +18,14 @@ interface MoodOption {
   label: string;
 }
 
-interface HabitSummary {
-  id: number;
-  name: string;
-  completionDates: string[];
-}
-
 interface WeeklySummaryData {
   from: string;
   to: string;
   generatedAt: Date;
   moods: MoodEntry[];
+  energy: DailyEnergy[];
   medications: MedicationReport;
-  habits: HabitSummary[];
+  habits: WeeklySummaryHabit[];
   events: PlannerEvent[];
 }
 
@@ -82,6 +76,14 @@ export class WeeklySummary implements OnInit {
       : 0;
   }
 
+  energyLabel(level: string): string {
+    return level === 'low' ? 'Baixa' : level === 'medium' ? 'Média' : 'Alta';
+  }
+
+  energyIcon(level: string): string {
+    return level === 'low' ? '🔋' : level === 'medium' ? '🔋' : '⚡';
+  }
+
   loadSummary(): void {
     if (!this.endDate || this.endDate > this.today) {
       this.error = 'Escolha uma data final válida, até hoje.';
@@ -95,41 +97,25 @@ export class WeeklySummary implements OnInit {
     this.error = '';
     this.summary = null;
 
-    forkJoin({
-      moods: this.api.moodEntries(),
-      medications: this.api.medicationReport(from, to),
-      habits: this.api.habits(),
-      completions: this.api.habitCompletionsMonth(from, to),
-      events: this.api.eventRange(from, to)
-    }).pipe(
+    this.api.weeklySummary(from, to).pipe(
       finalize(() => {
         this.loading = false;
         this.cdr.detectChanges();
       })
     ).subscribe({
       next: data => {
-        const fromTime = new Date(`${from}T00:00:00`).getTime();
-        const toExclusive = new Date(`${this.daysAfter(to, 1)}T00:00:00`).getTime();
-        const moods = data.moods
-          .filter(entry => {
-            const recordedAt = Date.parse(entry.recordedAt);
-            return Number.isFinite(recordedAt) && recordedAt >= fromTime && recordedAt < toExclusive;
-          })
+        const moods = [...data.moods]
           .sort((a, b) => Date.parse(a.recordedAt) - Date.parse(b.recordedAt));
 
-        const habits = this.buildHabitSummaries(data.habits, data.completions);
         const events = [...data.events].sort((a, b) =>
           a.eventDate.localeCompare(b.eventDate) ||
           (a.startTime ?? '').localeCompare(b.startTime ?? '')
         );
 
         this.summary = {
-          from,
-          to,
-          generatedAt: new Date(),
+          ...data,
+          generatedAt: new Date(data.generatedAt),
           moods,
-          medications: data.medications,
-          habits,
           events
         };
         this.moodTotals = this.moodOptions
@@ -138,7 +124,7 @@ export class WeeklySummary implements OnInit {
             count: moods.filter(entry => entry.mood === option.mood).length
           }))
           .filter(option => option.count > 0);
-        this.habitCompletionCount = habits.reduce(
+        this.habitCompletionCount = data.habits.reduce(
           (total, habit) => total + habit.completionDates.length,
           0
         );
@@ -201,32 +187,4 @@ export class WeeklySummary implements OnInit {
     return this.api.localIsoDate(value);
   }
 
-  private daysAfter(date: string, days: number): string {
-    const value = new Date(`${date}T12:00:00`);
-    value.setDate(value.getDate() + days);
-    return this.api.localIsoDate(value);
-  }
-
-  private buildHabitSummaries(habits: Habit[], completions: HabitCompletion[]): HabitSummary[] {
-    const summaries = new Map<number, HabitSummary>();
-    for (const habit of habits) {
-      summaries.set(habit.id, { id: habit.id, name: habit.name, completionDates: [] });
-    }
-    for (const completion of completions) {
-      const habitId = completion.habit.id;
-      const summary = summaries.get(habitId) ?? {
-        id: habitId,
-        name: completion.habit.name,
-        completionDates: []
-      };
-      summary.completionDates.push(completion.completionDate);
-      summaries.set(habitId, summary);
-    }
-    return [...summaries.values()]
-      .map(habit => ({
-        ...habit,
-        completionDates: [...new Set(habit.completionDates)].sort()
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-  }
 }

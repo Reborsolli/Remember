@@ -15,6 +15,74 @@
     </div>
   </header>
 
+  <section class="essential-info-section" aria-labelledby="essential-info-title">
+    <header class="essential-info-heading">
+      <div>
+        <span>ACESSO RÁPIDO</span>
+        <h2 id="essential-info-title">🧰 Cofre de Informações Essenciais</h2>
+        <p>Dados importantes para você e para quem ajuda no seu cuidado.</p>
+      </div>
+      @if (!essentialInfoEditing) {
+        <button type="button" class="essential-info-edit" (click)="editEssentialInfo()">✏️ Editar informações</button>
+      }
+    </header>
+
+    @if (essentialInfoLoading) {
+      <p class="essential-info-status" role="status">Carregando informações…</p>
+    } @else if (essentialInfoEditing) {
+      <form class="essential-info-form" (ngSubmit)="saveEssentialInfo()">
+        <label>
+          <span>☎️ Contatos importantes</span>
+          <textarea name="importantContacts" [(ngModel)]="essentialInfoDraft.importantContacts" maxlength="4000" rows="2" placeholder="Nome e telefone de quem pode ajudar"></textarea>
+        </label>
+        <label>
+          <span>⚠️ Alergias</span>
+          <textarea name="allergies" [(ngModel)]="essentialInfoDraft.allergies" maxlength="4000" rows="2" placeholder="Registre alergias conhecidas"></textarea>
+        </label>
+        <label>
+          <span>🩸 Tipo sanguíneo</span>
+          <input name="bloodType" [(ngModel)]="essentialInfoDraft.bloodType" maxlength="20" placeholder="Ex.: O+">
+        </label>
+        <label>
+          <span>💊 Medicamentos contínuos de referência</span>
+          <textarea name="continuousMedications" [(ngModel)]="essentialInfoDraft.continuousMedications" maxlength="4000" rows="2" placeholder="Nome e orientação de referência"></textarea>
+        </label>
+        <label>
+          <span>📍 Locais e dicas importantes</span>
+          <textarea name="importantLocations" [(ngModel)]="essentialInfoDraft.importantLocations" maxlength="4000" rows="2" placeholder="Ex.: chave reserva na caixa azul; senha guardada no gerenciador"></textarea>
+        </label>
+        <label>
+          <span>🆘 Instruções de emergência</span>
+          <textarea name="emergencyInstructions" [(ngModel)]="essentialInfoDraft.emergencyInstructions" maxlength="4000" rows="2" placeholder="Informações úteis em uma emergência"></textarea>
+        </label>
+        <p class="essential-info-privacy">Por segurança, não escreva senhas reais. Anote apenas onde elas estão guardadas.</p>
+        @if (essentialInfoError) { <p class="essential-info-error" role="alert">{{ essentialInfoError }}</p> }
+        <div class="essential-info-actions">
+          <button type="button" class="essential-info-cancel" [disabled]="essentialInfoSaving" (click)="cancelEssentialInfoEdit()">Cancelar</button>
+          <button type="submit" class="essential-info-save" [disabled]="essentialInfoSaving">{{ essentialInfoSaving ? 'Salvando…' : '💾 Salvar informações' }}</button>
+        </div>
+      </form>
+    } @else if (essentialInfoError && !essentialInfo.updatedAt) {
+      <div class="essential-info-status essential-info-error" role="alert">
+        <span>{{ essentialInfoError }}</span>
+        <button type="button" (click)="loadEssentialInfo()">Tentar novamente</button>
+      </div>
+    } @else {
+      <div class="essential-info-grid">
+        @for (card of essentialInfoCards; track card.key) {
+          <article class="essential-info-card">
+            <header><h3>{{ card.icon }} {{ card.label }}</h3>
+              <button type="button" [disabled]="!essentialInfo[card.key].trim()" (click)="copyEssentialInfo(card)">📋 Copiar</button>
+            </header>
+            <p>{{ essentialInfo[card.key] || 'Ainda não preenchido.' }}</p>
+          </article>
+        }
+      </div>
+      <p class="essential-info-privacy">Por segurança, não escreva senhas reais. Anote apenas onde elas estão guardadas.</p>
+      @if (essentialInfoNotice) { <p class="essential-info-notice" role="status">{{ essentialInfoNotice }}</p> }
+    }
+  </section>
+
   @if (!selectedFolderId) {
     <section class="folders-section">
       <div class="section-title">
@@ -153,13 +221,26 @@
           }
           <label class="modal-label" for="note-content">Texto (opcional)</label>
           <textarea id="note-content" class="modal-textarea" [(ngModel)]="modalContent" placeholder="Escreva um texto para acompanhar o áudio, se quiser."></textarea>
+          <div class="note-speech-tools" aria-label="Ferramentas de voz para a nota">
+            <button type="button" [disabled]="isSavingNote || isAudioRecording || isStartingAudioRecording" (click)="toggleDictation()">
+              <span>{{ isDictating ? '⏹️' : '🎙️' }}</span>
+              <strong>{{ isDictating ? 'Parar ditado' : 'Ditar nota' }}</strong>
+            </button>
+            <button type="button" [disabled]="isSavingNote || isAudioRecording || isStartingAudioRecording || isDictating" (click)="toggleSpeechPlayback()">
+              <span>{{ isSpeaking ? '⏹️' : '🔊' }}</span>
+              <strong>{{ isSpeaking ? 'Parar leitura' : 'Ouvir nota' }}</strong>
+            </button>
+          </div>
+          @if (speechStatus) {
+            <small class="note-speech-status" role="status">{{ speechStatus }}</small>
+          }
           @if (saveError) {
             <small class="note-error">{{ saveError }}</small>
           }
         }
         <div class="modal-actions">
           <button type="button" class="modal-cancel" [disabled]="isSavingNote || isAudioRecording || isStartingAudioRecording" (click)="closeModal()">Cancelar</button>
-          <button type="button" class="modal-save" [disabled]="!modalTitle.trim() || isSavingNote || isAudioRecording || isStartingAudioRecording" (click)="saveModal()">{{ isSavingNote ? 'Salvando...' : (modal === 'folder' ? 'Criar pasta' : (editingNote ? 'Salvar alterações' : 'Salvar nota')) }}</button>
+          <button type="button" class="modal-save" [disabled]="!modalTitle.trim() || isSavingNote || isAudioRecording || isStartingAudioRecording || isDictating" (click)="saveModal()">{{ isSavingNote ? 'Salvando...' : (modal === 'folder' ? 'Criar pasta' : (editingNote ? 'Salvar alterações' : 'Salvar nota')) }}</button>
         </div>
       </section>
     </div>

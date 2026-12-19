@@ -1,9 +1,43 @@
-import { ChangeDetectorRef, Component, inject, NgZone } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnDestroy, NgZone } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { concatMap, forkJoin, from, tap, toArray } from 'rxjs';
-import { ApiService, Note } from '../../core/api.service';
+import { ApiService, EssentialInfo, Note } from '../../core/api.service';
 
 interface NoteFolder { id: string; name: string; fixed: boolean; }
+interface SpeechRecognitionResultLike {
+  readonly isFinal: boolean;
+  readonly length: number;
+  readonly [index: number]: { readonly transcript: string };
+}
+interface SpeechRecognitionEventLike {
+  readonly resultIndex: number;
+  readonly results: ArrayLike<SpeechRecognitionResultLike>;
+}
+interface SpeechRecognitionErrorLike {
+  readonly error?: string;
+}
+interface SpeechRecognitionLike {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorLike) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+type WindowWithSpeechRecognition = Window & {
+  SpeechRecognition?: SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: SpeechRecognitionConstructor;
+};
+type EssentialInfoField = Exclude<keyof EssentialInfo, 'updatedAt'>;
+interface EssentialInfoCard {
+  key: EssentialInfoField;
+  icon: string;
+  label: string;
+}
 interface NoteAudioDraft {
   key: string;
   id: number | null;
@@ -13,7 +47,7 @@ interface NoteAudioDraft {
 }
 
 @Component({ selector: 'app-notes', standalone: true, imports: [FormsModule], templateUrl: './notes.html', styleUrl: './notes.scss' })
-export class Notes {
+export class Notes implements OnDestroy {
   api = inject(ApiService);
   private zone = inject(NgZone);
   private changeDetector = inject(ChangeDetectorRef);
@@ -31,6 +65,9 @@ export class Notes {
   isAudioLoading = false;
   isSavingNote = false;
   audioError = '';
+  isDictating = false;
+  isSpeaking = false;
+  speechStatus = '';
   saveError = '';
   audioItems: NoteAudioDraft[] = [];
   audioDurationSeconds = 0;
@@ -43,13 +80,36 @@ export class Notes {
   private audioRecordingStartedAt = 0;
   private audioTimer: number | null = null;
   private audioLoadRequestId = 0;
+  private speechRecognition: SpeechRecognitionLike | null = null;
+  private speechUtterance: SpeechSynthesisUtterance | null = null;
   private audioStartRequestId = 0;
+  essentialInfo: EssentialInfo = this.emptyEssentialInfo();
+  essentialInfoDraft: EssentialInfo = this.emptyEssentialInfo();
+  essentialInfoLoading = true;
+  essentialInfoSaving = false;
+  essentialInfoEditing = false;
+  essentialInfoError = '';
+  essentialInfoNotice = '';
+  readonly essentialInfoCards: EssentialInfoCard[] = [
+    { key: 'importantContacts', icon: '☎️', label: 'Contatos importantes' },
+    { key: 'allergies', icon: '⚠️', label: 'Alergias' },
+    { key: 'bloodType', icon: '🩸', label: 'Tipo sanguíneo' },
+    { key: 'continuousMedications', icon: '💊', label: 'Medicamentos contínuos' },
+    { key: 'importantLocations', icon: '📍', label: 'Locais e dicas importantes' },
+    { key: 'emergencyInstructions', icon: '🆘', label: 'Instruções de emergência' }
+  ];
   private readonly foldersKey = 'remember-note-folders';
   private readonly noteFoldersKey = 'remember-note-folder-map';
 
   constructor() {
     this.loadFolders();
     this.load();
+    this.loadEssentialInfo();
+  }
+
+  ngOnDestroy() {
+    this.stopSpeechRecognition(true);
+    this.stopSpeechPlayback();
   }
   get audioDurationLabel(): string {
     const minutes = Math.floor(this.audioDurationSeconds / 60).toString().padStart(2, '0');
@@ -63,6 +123,85 @@ export class Notes {
   get folderNotes(): Note[] { if (!this.selectedFolderId) return []; return this.items.filter(note => this.folderIdFor(note.id) === this.selectedFolderId); }
   get uncategorizedCount(): number { return this.items.filter(note => !this.folderIdFor(note.id)).length; }
   load() { this.api.notes().subscribe({ next: notes => this.items = notes ?? [] }); }
+
+  private emptyEssentialInfo(): EssentialInfo {
+    return {
+      importantContacts: '',
+      allergies: '',
+      bloodType: '',
+      continuousMedications: '',
+      importantLocations: '',
+      emergencyInstructions: '',
+      updatedAt: null
+    };
+  }
+
+  loadEssentialInfo() {
+    this.essentialInfoLoading = true;
+    this.essentialInfoError = '';
+    this.api.essentialInfo().subscribe({
+      next: info => {
+        this.essentialInfo = { ...this.emptyEssentialInfo(), ...info };
+        this.essentialInfoLoading = false;
+      },
+      error: error => {
+        console.error('Erro ao carregar informações essenciais:', error);
+        this.essentialInfoError = 'Não foi possível carregar as informações essenciais.';
+        this.essentialInfoLoading = false;
+      }
+    });
+  }
+
+  editEssentialInfo() {
+    this.essentialInfoDraft = { ...this.essentialInfo };
+    this.essentialInfoError = '';
+    this.essentialInfoNotice = '';
+    this.essentialInfoEditing = true;
+  }
+
+  cancelEssentialInfoEdit() {
+    if (this.essentialInfoSaving) return;
+    this.essentialInfoEditing = false;
+    this.essentialInfoError = '';
+  }
+
+  saveEssentialInfo() {
+    if (this.essentialInfoSaving) return;
+    this.essentialInfoSaving = true;
+    this.essentialInfoError = '';
+    this.essentialInfoNotice = '';
+    this.api.saveEssentialInfo(this.essentialInfoDraft).subscribe({
+      next: info => {
+        this.essentialInfo = info;
+        this.essentialInfoDraft = { ...info };
+        this.essentialInfoSaving = false;
+        this.essentialInfoEditing = false;
+        this.essentialInfoNotice = 'Informações salvas.';
+      },
+      error: error => {
+        console.error('Erro ao salvar informações essenciais:', error);
+        this.essentialInfoSaving = false;
+        this.essentialInfoError = 'Não foi possível salvar. Tente novamente.';
+      }
+    });
+  }
+
+  async copyEssentialInfo(card: EssentialInfoCard) {
+    const value = this.essentialInfo[card.key].trim();
+    if (!value) return;
+    if (!navigator.clipboard?.writeText) {
+      this.essentialInfoNotice = 'A cópia não está disponível neste navegador.';
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(value);
+      this.essentialInfoNotice = `${card.label} copiado.`;
+    } catch (error) {
+      console.error('Erro ao copiar informação essencial:', error);
+      this.essentialInfoNotice = 'Não foi possível copiar. Selecione e copie o texto manualmente.';
+    }
+  }
 
   loadFolders() {
     if (typeof window === 'undefined') return;
@@ -176,6 +315,10 @@ export class Notes {
   async toggleAudioRecording() {
     if (this.isAudioRecording) {
       this.stopAudioRecording();
+      return;
+    }
+    if (this.isDictating) {
+      this.speechStatus = 'Pare o ditado antes de iniciar uma gravação de áudio.';
       return;
     }
     if (this.isStartingAudioRecording || this.isSavingNote) return;
@@ -293,6 +436,9 @@ export class Notes {
   }
 
   private resetAudioDraft() {
+    this.stopSpeechRecognition(true);
+    this.stopSpeechPlayback();
+    this.speechStatus = '';
     this.audioLoadRequestId++;
     this.audioStartRequestId++;
     this.stopAudioRecording(true);
@@ -348,8 +494,142 @@ export class Notes {
     this.modalContent = '';
     this.editingNote = null;
   }
+
+  toggleDictation() {
+    if (this.isDictating) {
+      this.stopSpeechRecognition();
+      return;
+    }
+    if (this.isSavingNote) return;
+    if (this.isAudioRecording || this.isStartingAudioRecording) {
+      this.speechStatus = 'Pare a gravação de áudio antes de ditar.';
+      return;
+    }
+    if (typeof window === 'undefined') {
+      this.speechStatus = 'O ditado por voz não está disponível neste ambiente.';
+      return;
+    }
+
+    const speechWindow = window as WindowWithSpeechRecognition;
+    const Recognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+    if (!Recognition) {
+      this.speechStatus = 'Este navegador não oferece ditado por voz. Você ainda pode digitar ou gravar áudio.';
+      return;
+    }
+
+    this.stopSpeechPlayback();
+    this.speechStatus = '';
+    const recognition = new Recognition();
+    recognition.lang = 'pt-BR';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.onresult = event => this.zone.run(() => {
+      let transcript = '';
+      for (let index = event.resultIndex; index < event.results.length; index++) {
+        const result = event.results[index];
+        if (result?.isFinal) transcript += result[0]?.transcript ?? '';
+      }
+      const finalText = transcript.trim();
+      if (finalText) {
+        const separator = this.modalContent && !/\s$/.test(this.modalContent) ? ' ' : '';
+        this.modalContent += separator + finalText;
+      }
+      this.changeDetector.detectChanges();
+    });
+    recognition.onerror = event => this.zone.run(() => {
+      this.speechRecognition = null;
+      this.isDictating = false;
+      this.speechStatus = event.error === 'not-allowed' || event.error === 'service-not-allowed'
+        ? 'Permita o acesso ao microfone para usar o ditado.'
+        : event.error === 'no-speech'
+          ? 'Nenhuma fala foi reconhecida. Tente novamente.'
+          : 'O ditado foi interrompido. Tente novamente ou digite sua nota.';
+      this.changeDetector.detectChanges();
+    });
+    recognition.onend = () => this.zone.run(() => {
+      if (this.speechRecognition === recognition) this.speechRecognition = null;
+      this.isDictating = false;
+      this.changeDetector.detectChanges();
+    });
+
+    this.speechRecognition = recognition;
+    try {
+      recognition.start();
+      this.isDictating = true;
+    } catch (error) {
+      console.error('Erro ao iniciar ditado:', error);
+      this.speechRecognition = null;
+      this.isDictating = false;
+      this.speechStatus = 'Não foi possível iniciar o ditado. Tente novamente.';
+    }
+  }
+
+  stopDictation() {
+    this.stopSpeechRecognition();
+  }
+
+  private stopSpeechRecognition(abort = false) {
+    const recognition = this.speechRecognition;
+    this.speechRecognition = null;
+    this.isDictating = false;
+    if (!recognition) return;
+
+    try {
+      if (abort) recognition.abort();
+      else recognition.stop();
+    } catch (error) {
+      console.error('Erro ao parar ditado:', error);
+      this.speechStatus = 'O ditado parou, mas o navegador informou um erro.';
+    }
+  }
+
+  toggleSpeechPlayback() {
+    if (this.isSpeaking) {
+      this.stopSpeechPlayback();
+      return;
+    }
+    if (typeof window === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined' || !window.speechSynthesis) {
+      this.speechStatus = 'A leitura em voz alta não está disponível neste navegador.';
+      return;
+    }
+    const text = this.modalContent.trim();
+    if (!text) {
+      this.speechStatus = 'Escreva ou dite o texto antes de ouvir a nota.';
+      return;
+    }
+
+    this.stopSpeechRecognition(true);
+    this.speechStatus = '';
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'pt-BR';
+    utterance.onend = () => this.zone.run(() => {
+      if (this.speechUtterance === utterance) this.speechUtterance = null;
+      this.isSpeaking = false;
+      this.changeDetector.detectChanges();
+    });
+    utterance.onerror = event => this.zone.run(() => {
+      if (this.speechUtterance === utterance) this.speechUtterance = null;
+      this.isSpeaking = false;
+      this.speechStatus = event.error === 'canceled' || event.error === 'interrupted'
+        ? 'Leitura interrompida.'
+        : 'Não foi possível ler a nota em voz alta.';
+      this.changeDetector.detectChanges();
+    });
+    this.speechUtterance = utterance;
+    this.isSpeaking = true;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  stopSpeechPlayback() {
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+    this.speechUtterance = null;
+    this.isSpeaking = false;
+  }
+
   saveModal() {
-    if (this.isSavingNote || this.isAudioRecording || this.isStartingAudioRecording) return;
+    if (this.isSavingNote || this.isAudioRecording || this.isStartingAudioRecording || this.isDictating) return;
     const title = this.modalTitle.trim();
     if (!title) return;
     if (this.modal === 'folder') {
