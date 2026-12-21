@@ -18,7 +18,7 @@
           <div class="nav-section">
             @if(section.title){<div class="section-title">{{section.title}}</div>}
             @for(item of section.items;track item.route){
-              <a class="nav-item" (click)="closeMobileMenu()" [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+              <a class="nav-item" (click)="onNavItemClick(item)" [routerLink]="item.route" [fragment]="item.fragment" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
                 <mat-icon>{{item.icon}}</mat-icon><span>{{item.label}}</span>
               </a>
             }
@@ -162,6 +162,9 @@
             <p class="profile-dialog-error" role="alert">{{ profileError }}</p>
           }
           <footer class="profile-dialog-actions">
+            <button type="button" class="profile-delete" (click)="deleteAccount()" [disabled]="profileSaving || accountDeleting">
+              {{ accountDeleting ? 'Excluindo…' : 'Excluir conta' }}
+            </button>
             <button type="button" class="profile-cancel" (click)="closeProfileDialog()" [disabled]="profileSaving">Cancelar</button>
             <button type="button" class="profile-save" (click)="saveProfileAndEmergencySettings()" [disabled]="!profileLoaded || profileSaving">
               {{ profileSaving ? 'Salvando…' : 'Salvar perfil e avisos' }}

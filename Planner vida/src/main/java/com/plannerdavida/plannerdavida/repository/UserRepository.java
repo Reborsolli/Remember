@@ -9,4 +9,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findFirstByEmailIgnoreCase(String email);
     Optional<User> findFirstByGoogleSubject(String googleSubject);
     Optional<User> findFirstByEmailVerificationTokenHash(String tokenHash);
+    Optional<User> findFirstByPasswordResetTokenHash(String tokenHash);
 }

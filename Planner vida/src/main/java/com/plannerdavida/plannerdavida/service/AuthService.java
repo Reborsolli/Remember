@@ -16,6 +16,7 @@ public class AuthService {
     private final UserService users;
     private final SessionService sessions;
     private final EmailVerificationService verification;
+    private final PasswordResetService passwordReset;
     private final RestClient restClient = RestClient.create();
 
     @Value("${app.google.client-id:}")
@@ -24,11 +25,13 @@ public class AuthService {
     public AuthService(
             UserService users,
             SessionService sessions,
-            EmailVerificationService verification
+            EmailVerificationService verification,
+            PasswordResetService passwordReset
     ) {
         this.users = users;
         this.sessions = sessions;
         this.verification = verification;
+        this.passwordReset = passwordReset;
     }
 
     public LoginAttempt login(String email, String password, boolean rememberMe) {
@@ -124,6 +127,28 @@ public class AuthService {
                 issue.retryAfterSeconds()
         );
         return new LoginAttempt(issue.status(), null, challenge);
+    }
+
+    public PasswordResetService.Issue requestPasswordReset(String email) {
+        return passwordReset.request(email);
+    }
+
+    public PasswordResetService.Issue resendPasswordReset(String token) {
+        return passwordReset.resend(token);
+    }
+
+    public PasswordResetService.Result resetPassword(String token, String code, String password) {
+        return passwordReset.reset(token, code, password);
+    }
+
+    public boolean deleteAccount(String token) {
+        Long userId = sessions.validate(token);
+        if (userId == null) return false;
+        User user = users.findById(userId);
+        if (user == null) return false;
+        passwordReset.softDelete(user);
+        sessions.logoutAll(userId);
+        return true;
     }
 
     public String googleClientId() {

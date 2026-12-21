@@ -42,7 +42,8 @@
 }
 
 @if (!loading && !error && data) {
-<div class="dashboard" [class.board-first]="screenPreferences.homeOrder === 'board'" [class.weekly-first]="screenPreferences.homeOrder === 'weekly'" [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId" [class.compact-agenda]="!screenPreferences.medications && !screenPreferences.habits" [class.focus-now-mode]="focusNow">
+<div class="dashboard" [class.board-first]="screenPreferences.homeOrder === 'board'" [class.weekly-first]="screenPreferences.homeOrder === 'weekly'" [class.magnet-placement-mode]="selectedBoardId || selectedRecurringId" [class.compact-agenda]="!screenPreferences.medications && !screenPreferences.habits" [class.focus-now-mode]="screenPreferences.focusNow && focusNow">
+  @if (screenPreferences.whereStopped) {
   <section class="where-stopped-card" aria-labelledby="where-stopped-title">
     <div class="where-stopped-copy">
       <h2 id="where-stopped-title">🧭 Onde Parei</h2>
@@ -74,8 +75,9 @@
       <button type="button" class="where-stopped-add" [disabled]="whereStoppedLoading" (click)="openWhereStoppedEditor()">✍️ Registrar onde parei</button>
     }
   </section>
+  }
 
-  @if (focusNow) {
+  @if (screenPreferences.focusNow && focusNow) {
     <section class="focus-now-panel" aria-labelledby="focus-now-title">
       <header>
         <div><span>UM PASSO DE CADA VEZ</span><h2 id="focus-now-title">🎯 Foco no Agora</h2></div>
@@ -161,6 +163,7 @@
             <small class="mood-save-error" role="alert">{{ moodActionError }}</small>
           }
         </div>
+        @if (screenPreferences.energy) {
         <div class="energy-check" aria-labelledby="energy-check-title">
           <span id="energy-check-title">🔋 Como está sua energia?</span>
           @if (energyLoading) {
@@ -170,11 +173,14 @@
               @for (option of energyOptions; track option.level) {
                 <button
                   type="button"
+                  [class.energy-low]="option.level === 'low'"
+                  [class.energy-medium]="option.level === 'medium'"
+                  [class.energy-high]="option.level === 'high'"
                   [class.selected]="dailyEnergy?.energyLevel === option.level"
                   [attr.aria-pressed]="dailyEnergy?.energyLevel === option.level"
                   [disabled]="energySaving"
                   (click)="setEnergyLevel(option.level)">
-                  <span aria-hidden="true">{{ option.icon }}</span>
+                  <mat-icon class="energy-icon" aria-hidden="true">{{ option.icon }}</mat-icon>
                   <span>{{ option.label }}</span>
                 </button>
               }
@@ -190,13 +196,17 @@
             <p class="low-energy-reminder">Com energia baixa, priorize medicamentos e descanso. Um passo de cada vez.</p>
           }
         </div>
-        <button type="button" class="focus-now-toggle" (click)="toggleFocusNow()">🎯 Foco no Agora</button>
+        }
+        @if (screenPreferences.focusNow) {
+          <button type="button" class="focus-now-toggle" (click)="toggleFocusNow()">🎯 Foco no Agora</button>
+        }
       </div>
     </div>
 
     <div class="welcome-spacer" aria-hidden="true"></div>
   </section>
 
+  @if (screenPreferences.moodHistory) {
   <details class="mood-history-panel" (toggle)="scrollMoodChartToToday()">
     <summary>
       <span>Como meus sentimentos têm mudado?</span>
@@ -287,6 +297,7 @@
       </section>
     }
   </details>
+  }
 
   @if (undoMessage) {
     <div class="undo-bar" role="status">
@@ -472,10 +483,14 @@
     </div>
 
     <div class="column right">
-      <article class="panel reusable-routines" aria-labelledby="routines-title">
+      @if (screenPreferences.routines) {
+      <article class="panel reusable-routines" id="my-routines" aria-labelledby="routines-title">
         <div class="routine-heading">
-          <div><span class="routine-kicker">PASSO A PASSO</span><h2 id="routines-title">🔁 Minhas rotinas</h2></div>
-          <button type="button" class="routine-add" (click)="openRoutineEditor()">➕ Nova rotina</button>
+          <div class="routine-heading-copy">
+            <span class="routine-heading-icon"><mat-icon aria-hidden="true">repeat</mat-icon></span>
+            <div><span class="routine-kicker">PASSO A PASSO</span><h2 id="routines-title">Minhas rotinas</h2></div>
+          </div>
+          <button type="button" class="routine-add" (click)="openRoutineEditor()"><mat-icon aria-hidden="true">add</mat-icon><span>Nova rotina</span></button>
         </div>
         <p class="routine-help">Checklists que você pode usar novamente todos os dias.</p>
         @if (routinesError) {
@@ -532,6 +547,7 @@
           </form>
         }
       </article>
+      }
 
       @if (screenPreferences.habits) {
       <article class="panel habits">
@@ -651,6 +667,31 @@
           <input type="checkbox" [(ngModel)]="screenPreferences.habits">
           <span class="preference-icon">🌱</span>
           <span><strong>Hábitos</strong><small>Acompanhe seus hábitos e o progresso do mês.</small></span>
+        </label>
+        <label class="screen-preference">
+          <input type="checkbox" [(ngModel)]="screenPreferences.whereStopped">
+          <span class="preference-icon">🧭</span>
+          <span><strong>Onde parei</strong><small>Mostra seu último registro para retomar uma tarefa.</small></span>
+        </label>
+        <label class="screen-preference">
+          <input type="checkbox" [(ngModel)]="screenPreferences.energy">
+          <span class="preference-icon">🔋</span>
+          <span><strong>Energia</strong><small>Registre como está sua disposição hoje.</small></span>
+        </label>
+        <label class="screen-preference">
+          <input type="checkbox" [(ngModel)]="screenPreferences.focusNow">
+          <span class="preference-icon">🎯</span>
+          <span><strong>Foco no Agora</strong><small>Mostra o atalho para uma tela mais simples.</small></span>
+        </label>
+        <label class="screen-preference">
+          <input type="checkbox" [(ngModel)]="screenPreferences.routines">
+          <span class="preference-icon">🔁</span>
+          <span><strong>Minhas rotinas</strong><small>Mostra seus checklists reutilizáveis.</small></span>
+        </label>
+        <label class="screen-preference">
+          <input type="checkbox" [(ngModel)]="screenPreferences.moodHistory">
+          <span class="preference-icon">📈</span>
+          <span><strong>Histórico de humor</strong><small>Mostra seu histórico e gráfico de sentimentos.</small></span>
         </label>
         <label class="screen-preference">
           <input type="checkbox" [(ngModel)]="screenPreferences.weeklyPlanner">

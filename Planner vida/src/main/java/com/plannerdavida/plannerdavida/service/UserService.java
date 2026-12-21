@@ -9,6 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.util.Base64;
 
 @Service
@@ -40,6 +41,7 @@ public class UserService {
 
         User user = repository.findFirstByEmailIgnoreCase(email.trim()).orElse(null);
         if (user == null) return AuthenticationResult.USER_NOT_FOUND;
+        if (user.getDeletedAt() != null) return AuthenticationResult.USER_NOT_FOUND;
 
         if (user.getPasswordHash() == null || user.getPasswordHash().isBlank()) {
             return AuthenticationResult.INVALID_PASSWORD;

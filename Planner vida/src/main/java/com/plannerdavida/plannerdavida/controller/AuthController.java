@@ -129,6 +129,51 @@ public class AuthController {
         auth.logout(extractToken(authorization));
     }
 
+    @PostMapping("/password/reset/request")
+    public ResponseEntity<Map<String, Object>> requestPasswordReset(@RequestBody PasswordResetRequestRequest request) {
+        var issue = auth.requestPasswordReset(request.email());
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("resetRequested", true);
+        body.put("message", issue.status());
+        if (issue.token() != null) body.put("resetToken", issue.token());
+        if (issue.email() != null) body.put("email", issue.email());
+        body.put("retryAfterSeconds", issue.retryAfterSeconds());
+        return ResponseEntity.ok(body);
+    }
+
+    @PostMapping("/password/reset/resend")
+    public ResponseEntity<Map<String, Object>> resendPasswordReset(@RequestBody PasswordResetResendRequest request) {
+        var issue = auth.resendPasswordReset(request.token());
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("resetRequested", issue.token() != null);
+        body.put("message", issue.status());
+        if (issue.token() != null) body.put("resetToken", issue.token());
+        if (issue.email() != null) body.put("email", issue.email());
+        body.put("retryAfterSeconds", issue.retryAfterSeconds());
+        HttpStatus status = "RESET_RESEND_TOO_SOON".equals(issue.status())
+                ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.OK;
+        return ResponseEntity.status(status).body(body);
+    }
+
+    @PostMapping("/password/reset/confirm")
+    public ResponseEntity<Map<String, Object>> confirmPasswordReset(@RequestBody PasswordResetConfirmRequest request) {
+        var result = auth.resetPassword(request.token(), request.code(), request.password());
+        if ("SUCCESS".equals(result.status())) {
+            return ResponseEntity.ok(Map.of("success", true, "message", "PASSWORD_RESET"));
+        }
+        return ResponseEntity.badRequest().body(Map.of("success", false, "message", result.status()));
+    }
+
+    @DeleteMapping("/account")
+    public ResponseEntity<Map<String, Object>> deleteAccount(
+            @RequestHeader(value = "Authorization", required = false) String authorization
+    ) {
+        boolean deleted = auth.deleteAccount(extractToken(authorization));
+        if (!deleted) return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("deleted", false, "message", "Sessão inválida."));
+        return ResponseEntity.ok(Map.of("deleted", true));
+    }
+
     private Map<String, Object> successBody(AuthService.LoginResult result) {
         return Map.of(
                 "authenticated", true,
@@ -181,4 +226,7 @@ public class AuthController {
     public record GoogleRequest(String credential, Boolean rememberMe) {}
     public record VerifyEmailRequest(String token, String code, Boolean rememberMe) {}
     public record ResendVerificationRequest(String token) {}
+    public record PasswordResetRequestRequest(String email) {}
+    public record PasswordResetResendRequest(String token) {}
+    public record PasswordResetConfirmRequest(String token, String code, String password) {}
 }

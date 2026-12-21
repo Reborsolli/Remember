@@ -94,6 +94,39 @@ public class EmailService {
         }
     }
 
+    public boolean sendPasswordResetCode(String name, String email, String code) {
+        if (!enabled) {
+            log.info("E-mail de recuperação de senha desativado. Destinatário: {}", email);
+            return false;
+        }
+
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
+            helper.setFrom(from);
+            helper.setTo(email);
+            helper.setSubject("Redefinição de senha da Rê.Member");
+            String safeName = name == null || name.isBlank() ? "Olá" : name.trim();
+
+            helper.setText("""
+                    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#334044;line-height:1.6">
+                      <h2 style="color:#527b68">Recupere sua conta 💚</h2>
+                      <p>Olá, %s!</p>
+                      <p>Use este código para criar uma nova senha:</p>
+                      <div style="font-size:32px;font-weight:bold;letter-spacing:8px;text-align:center;margin:28px 0;color:#527b68">%s</div>
+                      <p>Este código é válido por <strong>10 minutos</strong>.</p>
+                      <p>Se você não solicitou esta alteração, ignore este e-mail.</p>
+                    </div>
+                    """.formatted(escapeHtml(safeName), escapeHtml(code)), true);
+            mailSender.send(message);
+            log.info("E-mail de recuperação enviado para {}", email);
+            return true;
+        } catch (Exception ex) {
+            log.error("Não foi possível enviar o e-mail de recuperação para {}", email, ex);
+            return false;
+        }
+    }
+
     public boolean sendWelcomeEmail(String name, String email) {
         if (!enabled) {
             log.info("E-mail de boas-vindas desativado. Destinatário: {}", email);

@@ -6,6 +6,7 @@ export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./features/login/login').then(m => m.Login) },
   { path: 'signup', loadComponent: () => import('./features/signup/signup').then(m => m.Signup) },
   { path: 'confirm-email', loadComponent: () => import('./features/confirm-email/confirm-email').then(m => m.ConfirmEmail) },
+  { path: 'password-reset', loadComponent: () => import('./features/password-reset/password-reset').then(m => m.PasswordReset) },
   { path: 'today', canActivate: [authGuard], loadComponent: () => import('./features/today/today').then(m => m.Today) },
   { path: 'weekly-planner', canActivate: [authGuard], loadComponent: () => import('./features/weekly-planner/weekly-planner').then(m => m.WeeklyPlanner) },
   { path: 'monthly-planner', canActivate: [authGuard], loadComponent: () => import('./features/monthly-planner/monthly-planner').then(m => m.MonthlyPlanner) },

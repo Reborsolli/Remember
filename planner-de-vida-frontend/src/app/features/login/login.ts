@@ -263,6 +263,10 @@ export class Login implements AfterViewInit {
     this.router.navigateByUrl('/signup');
   }
 
+  goToPasswordReset() {
+    this.router.navigateByUrl('/password-reset');
+  }
+
   private showPopup(message: string, type: 'user' | 'password' | 'connection') {
     this.popupMessage = message;
     this.popupType = type;

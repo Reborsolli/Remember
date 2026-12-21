@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
 import { timeout } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { WeeklyPlanner } from '../weekly-planner/weekly-planner';
 import {
@@ -108,6 +108,7 @@ interface FocusNowItem {
 export class Today {
   private api = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
 
   data: Dashboard | null = null;
   whereStopped: WhereStoppedState | null = null;
@@ -122,9 +123,9 @@ export class Today {
   energySaving = false;
   energyError = '';
   readonly energyOptions: { level: EnergyLevel; label: string; icon: string }[] = [
-    { level: 'low', label: 'Baixa', icon: '🔋' },
-    { level: 'medium', label: 'Média', icon: '🔋' },
-    { level: 'high', label: 'Alta', icon: '⚡' }
+    { level: 'low', label: 'Baixa', icon: 'battery_1_bar' },
+    { level: 'medium', label: 'Média', icon: 'battery_4_bar' },
+    { level: 'high', label: 'Alta', icon: 'bolt' }
   ];
   routines: ReusableRoutine[] = [];
   routinesLoading = true;
@@ -204,6 +205,11 @@ export class Today {
     medications: true,
     habits: true,
     weeklyPlanner: true,
+    whereStopped: true,
+    energy: true,
+    focusNow: true,
+    routines: true,
+    moodHistory: true,
     homeOrder: 'weekly' as 'board' | 'weekly'
   };
   showScreenPreferences = false;
@@ -567,6 +573,11 @@ export class Today {
         medications: parsed.medications !== false,
         habits: parsed.habits !== false,
         weeklyPlanner: parsed.weeklyPlanner !== false,
+        whereStopped: parsed.whereStopped !== false,
+        energy: parsed.energy !== false,
+        focusNow: parsed.focusNow !== false,
+        routines: parsed.routines !== false,
+        moodHistory: parsed.moodHistory !== false,
         homeOrder: parsed.homeOrder === 'weekly' ? 'weekly' : 'board'
       };
     } catch {
@@ -1131,6 +1142,17 @@ export class Today {
     const d = new Date(`${date}T12:00:00`);
     d.setDate(d.getDate() - d.getDay());
     return this.api.localIsoDate(d);
+  }
+
+  private scrollToRoutinesFromMenu() {
+    if (this.route.snapshot.fragment !== 'my-routines' || !this.screenPreferences.routines || typeof window === 'undefined') {
+      return;
+    }
+
+    window.setTimeout(() => {
+      const target = document.getElementById('my-routines');
+      if (target) window.scrollBy({ top: target.getBoundingClientRect().top - 140, behavior: 'smooth' });
+    }, 500);
   }
 
   constructor() {
@@ -1706,6 +1728,7 @@ export class Today {
         this.loading = false;
         this.refreshError = '';
         this.cdr.detectChanges();
+        this.scrollToRoutinesFromMenu();
         if (this.agendaDate === this.api.isoToday()) {
           this.lastMedicationAlarmRefresh = Date.now();
           this.checkMedicationAlarm();

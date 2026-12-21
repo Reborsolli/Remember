@@ -53,6 +53,10 @@ public class SessionService {
         }
     }
 
+    public void logoutAll(Long userId) {
+        if (userId != null) sessions.deleteByUserId(userId);
+    }
+
     public Long currentUserId() {
         ServletRequestAttributes attrs =
                 (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();

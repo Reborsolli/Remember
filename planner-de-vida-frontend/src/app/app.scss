@@ -545,6 +545,13 @@
   color: #fff;
 }
 
+.profile-dialog-actions .profile-delete {
+  margin-right: auto;
+  border-color: #dfaaa5;
+  background: #fff7f6;
+  color: #a84f47;
+}
+
 .profile-dialog-actions button:disabled,
 .profile-dialog-close:disabled {
   cursor: wait;

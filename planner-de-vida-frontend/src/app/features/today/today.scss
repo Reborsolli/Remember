@@ -92,6 +92,9 @@
 
 .screen-preferences-modal {
   width: min(480px, 100%);
+  max-height: min(90vh, 760px);
+  display: flex;
+  flex-direction: column;
   background: #fff;
   border: 1px solid #e2ebe6;
   border-radius: 22px;
@@ -104,6 +107,8 @@
   display: grid;
   gap: 9px;
   padding: 20px 24px 12px;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .screen-preference {
@@ -10203,9 +10208,10 @@ html.dark-mode .mood-timeline-entry {
 }
 
 .energy-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 520px);
 }
 
 .energy-options button,
@@ -10225,15 +10231,62 @@ html.dark-mode .mood-timeline-entry {
 }
 
 .energy-options button {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 82px;
+  width: 100%;
+  padding: 10px 8px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.energy-options button .energy-icon {
+  width: 28px;
+  height: 28px;
+  font-size: 28px;
+  line-height: 28px;
+}
+
+.energy-options button.energy-low .energy-icon {
+  color: #b86138;
+}
+
+.energy-options button.energy-medium .energy-icon {
+  color: #a37b1b;
+}
+
+.energy-options button.energy-high .energy-icon {
+  color: #38835d;
 }
 
 .energy-options button.selected {
   border-color: #53a67c;
   background: #e6f5ec;
   box-shadow: 0 0 0 2px rgba(83, 166, 124, .14);
+}
+
+.energy-options button.energy-low.selected {
+  border-color: #c77b56;
+  background: #fff0e8;
+}
+
+.energy-options button.energy-medium.selected {
+  border-color: #c0a04c;
+  background: #fff8df;
+}
+
+.energy-options button.energy-high.selected {
+  border-color: #53a67c;
+  background: #e6f5ec;
+}
+
+.energy-options button:focus-visible,
+.routine-add:focus-visible {
+  outline: 3px solid #227b58;
+  outline-offset: 2px;
 }
 
 .energy-options button:disabled,
@@ -10309,6 +10362,7 @@ html.dark-mode .mood-timeline-entry {
   display: grid;
   align-content: start;
   gap: 12px;
+  scroll-margin-top: 16px;
 }
 
 .routine-heading,
@@ -10320,6 +10374,43 @@ html.dark-mode .mood-timeline-entry {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 9px;
+}
+
+.routine-heading-copy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.routine-heading-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #e8f4ec;
+  color: #38835d;
+}
+
+.routine-heading-icon mat-icon {
+  width: 23px;
+  height: 23px;
+  font-size: 23px;
+}
+
+.routine-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.routine-add mat-icon {
+  width: 19px;
+  height: 19px;
+  font-size: 19px;
 }
 
 .routine-kicker {
@@ -10448,6 +10539,38 @@ html.dark-mode .mood-timeline-entry {
   background: #2d4738;
 }
 
+:host-context(.dark-mode) .energy-options button.energy-low .energy-icon {
+  color: #f0a27d;
+}
+
+:host-context(.dark-mode) .energy-options button.energy-medium .energy-icon {
+  color: #e5c76e;
+}
+
+:host-context(.dark-mode) .energy-options button.energy-high .energy-icon {
+  color: #87c99d;
+}
+
+:host-context(.dark-mode) .energy-options button.energy-low.selected {
+  border-color: #b87352;
+  background: #47352d;
+}
+
+:host-context(.dark-mode) .energy-options button.energy-medium.selected {
+  border-color: #b69a48;
+  background: #453e2c;
+}
+
+:host-context(.dark-mode) .energy-options button.energy-high.selected {
+  border-color: #5da77b;
+  background: #2d4738;
+}
+
+:host-context(.dark-mode) .routine-heading-icon {
+  background: #2d4738;
+  color: #a9d8b8;
+}
+
 :host-context(.dark-mode) .routine-card,
 :host-context(.dark-mode) .routine-editor {
   border-color: #3e4c44;
@@ -10479,12 +10602,6 @@ html.dark-mode .mood-timeline-entry {
 }
 
 @media (max-width: 600px) {
-  .energy-options {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-  }
-
   .energy-options button {
     justify-content: center;
     padding-inline: 8px;

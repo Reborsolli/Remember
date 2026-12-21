@@ -210,6 +210,37 @@ export class ApiService {
     }>(`${this.base}/auth/email/resend`, { token });
   }
 
+  requestPasswordReset(email: string) {
+    return this.http.post<{
+      resetRequested: boolean;
+      resetToken?: string;
+      email?: string;
+      retryAfterSeconds?: number;
+      message?: string;
+    }>(`${this.base}/auth/password/reset/request`, { email });
+  }
+
+  resendPasswordReset(token: string) {
+    return this.http.post<{
+      resetRequested: boolean;
+      resetToken?: string;
+      email?: string;
+      retryAfterSeconds?: number;
+      message?: string;
+    }>(`${this.base}/auth/password/reset/resend`, { token });
+  }
+
+  confirmPasswordReset(token: string, code: string, password: string) {
+    return this.http.post<{ success: boolean; message: string }>(
+      `${this.base}/auth/password/reset/confirm`,
+      { token, code, password }
+    );
+  }
+
+  deleteAccount() {
+    return this.http.delete<{ deleted: boolean }>(`${this.base}/auth/account`);
+  }
+
   logout() {
     return this.http.post<void>(`${this.base}/auth/logout`, {});
   }

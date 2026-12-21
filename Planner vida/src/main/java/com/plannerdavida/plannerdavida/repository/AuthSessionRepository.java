@@ -9,4 +9,6 @@ import java.time.Instant;
 public interface AuthSessionRepository extends JpaRepository<AuthSession, String> {
     @Transactional
     void deleteByExpiresAtBefore(Instant now);
+    @Transactional
+    void deleteByUserId(Long userId);
 }

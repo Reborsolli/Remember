@@ -38,6 +38,7 @@ export class App {
   profileLoading = false;
   profileLoaded = false;
   profileSaving = false;
+  accountDeleting = false;
   profileError = '';
   profile: UserProfile = { fullName: '', dateOfBirth: null, diagnoses: '' };
   profileEmergencyContact: EmergencyContactSettings = {
@@ -110,7 +111,7 @@ export class App {
   }
 
   private isAuthPage(url = this.router.url): boolean {
-    return url === '/login' || url === '/signup';
+    return url === '/login' || url === '/signup' || url === '/confirm-email' || url === '/password-reset';
   }
 
   private updateBackButton() {
@@ -294,10 +295,44 @@ export class App {
     this.mobileMenuOpen = false;
   }
 
+  onNavItemClick(item: { route: string; fragment?: string }) {
+    this.closeMobileMenu();
+    const fragment = item.fragment;
+
+    if (!fragment || this.router.url.split('#')[0] !== item.route || typeof window === 'undefined') {
+      return;
+    }
+
+    window.setTimeout(() => {
+      const target = document.getElementById(fragment);
+      if (target) window.scrollBy({ top: target.getBoundingClientRect().top - 140, behavior: 'smooth' });
+    }, 150);
+  }
+
   logout() {
     this.api.logout().subscribe({ error: () => {} });
     this.authStorage.clearSession();
     this.router.navigateByUrl('/login');
+  }
+
+  deleteAccount() {
+    if (this.accountDeleting) return;
+    if (!window.confirm('Excluir sua conta permanentemente da Rê.Member? Essa ação não pode ser desfeita.')) return;
+
+    this.accountDeleting = true;
+    this.profileError = '';
+    this.api.deleteAccount().subscribe({
+      next: () => {
+        this.accountDeleting = false;
+        this.profileDialogOpen = false;
+        this.authStorage.clearSession();
+        void this.router.navigateByUrl('/signup');
+      },
+      error: () => {
+        this.accountDeleting = false;
+        this.profileError = 'Não foi possível excluir a conta. Tente novamente.';
+      }
+    });
   }
 
   openSosDialog() {
@@ -410,7 +445,10 @@ export class App {
     this.api.search(q).subscribe({next: r => this.searchResults = r, error: () => this.searchResults = []});
   }
 
-  navSections = [
+  navSections: {
+    title: string;
+    items: { label: string; icon: string; route: string; fragment?: string }[];
+  }[] = [
     {
       title: 'PLANEJAR',
       items: [
@@ -423,6 +461,7 @@ export class App {
       title: 'CUIDAR',
       items: [
         { label: 'Bloco de Notas', icon: 'edit_note', route: '/notes' },
+        { label: 'Minhas rotinas', icon: 'checklist', route: '/today', fragment: 'my-routines' },
         { label: 'Hábitos', icon: 'check_circle', route: '/habits' },
         { label: 'Medicamentos', icon: 'medication', route: '/medications' }
       ]
